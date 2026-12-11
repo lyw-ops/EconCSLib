@@ -45,6 +45,15 @@ jobs:
       - name: Build examples
         run: lake build EconCSLib.Examples
 
+      - name: Build opt-in finite probability measure bridge
+        run: lake build EconCSLib.Math.Probability.FiniteLaw.Measure
+
+      - name: Validate finite probability
+        run: |
+          lake env lean tests/FiniteLawSmoke.lean
+          lake env lean tests/FiniteLawAudit.lean
+          lake env lean tests/FiniteLawMeasureSmoke.lean
+
       - name: Check Lean sources for placeholders
         run: python3 scripts/check_lean_placeholders.py EconCSLib
 
