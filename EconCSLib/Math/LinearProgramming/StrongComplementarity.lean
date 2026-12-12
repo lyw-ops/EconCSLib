@@ -271,6 +271,56 @@ row. The proof is by classical case analysis:
 -/
 
 omit [DecidableEq I] in
+-- Decompose the augmented Farkas certificate into row, column and value multipliers.
+private lemma row_multiplier_certificate
+    (A : I → Fin n → 𝕜) (b : I → 𝕜) (c : Fin n → 𝕜) (v : 𝕜) (i₀ : I)
+    (hAug_feas : EconCSLib.LinearAlgebra.IsFeasible (optAugA A c) (optAugB b v))
+    (hCaseA' : ∀ x : Fin n → 𝕜,
+      (∀ idx, optAugB b v idx ≤ ∑ j, optAugA A c idx j * x j) →
+        -b i₀ ≤ ∑ j, (-A i₀ j) * x j) :
+    ∃ (μ : I → 𝕜) (ν : Fin n → 𝕜) (lam : 𝕜),
+      (∀ i, 0 ≤ μ i) ∧ (∀ j, 0 ≤ ν j) ∧ 0 ≤ lam ∧
+      (∀ j, (∑ i, μ i * A i j) + ν j - lam * c j = -A i₀ j) ∧
+      (∑ i, μ i * b i) - lam * v ≥ -b i₀ := by
+  classical
+  have hCert :=
+    (EconCSLib.LinearAlgebra.farkas_lemma (optAugA A c) (optAugB b v)
+      (fun j => -A i₀ j) (-b i₀) hAug_feas).mp hCaseA'
+  obtain ⟨w, hw_nn, hw_col, hw_b⟩ := hCert
+  -- Decompose w into (μ, ν, λ) over (I, Fin n, Unit).
+  set μ : I → 𝕜 := fun i => w (Sum.inl (Sum.inl i)) with hμ_def
+  set ν : Fin n → 𝕜 := fun j' => w (Sum.inl (Sum.inr j')) with hν_def
+  set lam : 𝕜 := w (Sum.inr ()) with hlam_def
+  have hμ_nn : ∀ i, 0 ≤ μ i := fun i => hw_nn (Sum.inl (Sum.inl i))
+  have hν_nn : ∀ j', 0 ≤ ν j' := fun j' => hw_nn (Sum.inl (Sum.inr j'))
+  have hlam_nn : 0 ≤ lam := hw_nn (Sum.inr ())
+  -- Helper: reduce the OptAugRow sum to its three components.
+  have sum_split : ∀ (f : OptAugRow I n → 𝕜),
+      (∑ idx, f idx) = (∑ i, f (Sum.inl (Sum.inl i)))
+        + (∑ j', f (Sum.inl (Sum.inr j'))) + f (Sum.inr ()) := by
+    intro f
+    rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
+    have hunit : (∑ u : Unit, f (Sum.inr u)) = f (Sum.inr ()) := by
+      rw [show (Finset.univ : Finset Unit) = {()} from rfl, Finset.sum_singleton]
+    rw [hunit]
+  -- Translate the column condition into `(μ + e_{i₀})ᵀ A + ν - lam c = -A i₀`.
+  have hcol : ∀ j, (∑ i, μ i * A i j) + ν j - lam * c j = -A i₀ j := by
+    intro j
+    have h := hw_col j
+    rw [sum_split] at h
+    simp only [optAugA_inl_inl, optAugA_inl_inr, optAugA_inr, mul_ite, mul_one,
+               mul_zero, Fintype.sum_ite_eq] at h
+    linarith [h]
+  -- Translate the RHS condition: ⟨μ, b⟩ - lam * v ≥ -b_{i₀}.
+  have hb : (∑ i, μ i * b i) - lam * v ≥ -b i₀ := by
+    have h := hw_b
+    rw [sum_split] at h
+    simp only [optAugB_inl_inl, optAugB_inl_inr, mul_zero, Finset.sum_const_zero,
+               optAugB_inr] at h
+    linarith [h]
+  exact ⟨μ, ν, lam, hμ_nn, hν_nn, hlam_nn, hcol, hb⟩
+
+omit [DecidableEq I] in
 /-- **Per-row strict-CS witness**: for each row `i₀`, there exists an
 optimal primal-dual pair with `(Ax - b)_{i₀} + u_{i₀} > 0`.
 
@@ -325,42 +375,8 @@ theorem exists_row_strict_pair
     -- Apply Farkas. First, feasibility of the augmented system:
     have hAug_feas : EconCSLib.LinearAlgebra.IsFeasible (optAugA A c) (optAugB b v) :=
       ⟨x₀, (optAug_feasible_iff A b c v x₀).mpr ⟨hx₀A, hx₀nn, hx₀_val.le⟩⟩
-    -- Farkas yields the certificate.
-    have hCert :=
-      (EconCSLib.LinearAlgebra.farkas_lemma (optAugA A c) (optAugB b v)
-        (fun j => -A i₀ j) (-b i₀) hAug_feas).mp hCaseA'
-    obtain ⟨w, hw_nn, hw_col, hw_b⟩ := hCert
-    -- Decompose w into (μ, ν, λ) over (I, Fin n, Unit).
-    set μ : I → 𝕜 := fun i => w (Sum.inl (Sum.inl i)) with hμ_def
-    set ν : Fin n → 𝕜 := fun j' => w (Sum.inl (Sum.inr j')) with hν_def
-    set lam : 𝕜 := w (Sum.inr ()) with hlam_def
-    have hμ_nn : ∀ i, 0 ≤ μ i := fun i => hw_nn (Sum.inl (Sum.inl i))
-    have hν_nn : ∀ j', 0 ≤ ν j' := fun j' => hw_nn (Sum.inl (Sum.inr j'))
-    have hlam_nn : 0 ≤ lam := hw_nn (Sum.inr ())
-    -- Helper: reduce the OptAugRow sum to its three components.
-    have sum_split : ∀ (f : OptAugRow I n → 𝕜),
-        (∑ idx, f idx) = (∑ i, f (Sum.inl (Sum.inl i)))
-          + (∑ j', f (Sum.inl (Sum.inr j'))) + f (Sum.inr ()) := by
-      intro f
-      rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
-      have hunit : (∑ u : Unit, f (Sum.inr u)) = f (Sum.inr ()) := by
-        rw [show (Finset.univ : Finset Unit) = {()} from rfl, Finset.sum_singleton]
-      rw [hunit]
-    -- Translate the column condition into `(μ + e_{i₀})ᵀ A + ν - lam c = -A i₀`.
-    have hcol : ∀ j, (∑ i, μ i * A i j) + ν j - lam * c j = -A i₀ j := by
-      intro j
-      have h := hw_col j
-      rw [sum_split] at h
-      simp only [optAugA_inl_inl, optAugA_inl_inr, optAugA_inr, mul_ite, mul_one,
-                 mul_zero, Fintype.sum_ite_eq] at h
-      linarith [h]
-    -- Translate the RHS condition: ⟨μ, b⟩ - lam * v ≥ -b_{i₀}.
-    have hb : (∑ i, μ i * b i) - lam * v ≥ -b i₀ := by
-      have h := hw_b
-      rw [sum_split] at h
-      simp only [optAugB_inl_inl, optAugB_inl_inr, mul_zero, Finset.sum_const_zero,
-                 optAugB_inr] at h
-      linarith [h]
+    obtain ⟨μ, ν, lam, hμ_nn, hν_nn, hlam_nn, hcol, hb⟩ :=
+      row_multiplier_certificate A b c v i₀ hAug_feas hCaseA'
     -- Now case-split on lam.
     by_cases hlam_pos : 0 < lam
     · -- Sub-case B.1: lam > 0. Set u = (μ + e_{i₀}) / lam.
@@ -756,6 +772,16 @@ strict at each row and each column. Convex combination (averaging)
 preserves optimality and gives a single pair strict at every index.
 -/
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [DecidableEq I] in
+-- Evaluating a linear functional commutes with averaging the two witness families.
+private lemma sum_mul_witness_average {K : Type*} [Fintype K] (w : K → 𝕜)
+    (r : I → K → 𝕜) (s : Fin n → K → 𝕜) (N : 𝕜) :
+    (∑ k, w k * (((∑ i, r i k) + (∑ j, s j k)) / N)) =
+      ((∑ i, ∑ k, w k * r i k) + (∑ j, ∑ k, w k * s j k)) / N := by
+  simp only [mul_div_assoc', mul_add, Finset.mul_sum, ← Finset.sum_div, Finset.sum_add_distrib]
+  rw [Finset.sum_comm, @Finset.sum_comm _ _ _ _ Finset.univ Finset.univ
+    (fun k j => w k * s j k)]
+
 omit [DecidableEq I] in
 /-- **LP Strong Complementarity** [MFoGT, Section 2.8, Exercise 11]:
 given an optimal primal-dual pair `(x₀, u₀)` with common value `v`,
@@ -800,53 +826,18 @@ theorem exists_strong_complementary_pair
   have hAx_avg : ∀ i, (∑ j, A i j * x_avg j)
       = ((∑ i', ∑ j, A i j * xR i' j) + (∑ j', ∑ j, A i j * xC j' j)) / N := by
     intro i
-    simp only [hx_avg_def, mul_div_assoc']
-    rw [← Finset.sum_div]
-    congr 1
-    rw [show (∑ j, A i j * ((∑ i', xR i' j) + (∑ j', xC j' j)))
-        = (∑ j, ∑ i', A i j * xR i' j) + (∑ j, ∑ j', A i j * xC j' j) from by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl (fun j _ => ?_)
-      rw [mul_add, Finset.mul_sum, Finset.mul_sum]]
-    rw [Finset.sum_comm, @Finset.sum_comm _ _ _ _ Finset.univ Finset.univ
-          (fun j j' => A i j * xC j' j)]
+    exact sum_mul_witness_average (A i) xR xC N
   have hcx_avg : (∑ j, c j * x_avg j)
       = ((∑ i', ∑ j, c j * xR i' j) + (∑ j', ∑ j, c j * xC j' j)) / N := by
-    simp only [hx_avg_def, mul_div_assoc']
-    rw [← Finset.sum_div]
-    congr 1
-    rw [show (∑ j, c j * ((∑ i', xR i' j) + (∑ j', xC j' j)))
-        = (∑ j, ∑ i', c j * xR i' j) + (∑ j, ∑ j', c j * xC j' j) from by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl (fun j _ => ?_)
-      rw [mul_add, Finset.mul_sum, Finset.mul_sum]]
-    rw [Finset.sum_comm, @Finset.sum_comm _ _ _ _ Finset.univ Finset.univ
-          (fun j j' => c j * xC j' j)]
+    exact sum_mul_witness_average c xR xC N
   have huA_avg : ∀ j, (∑ i, u_avg i * A i j)
       = ((∑ i', ∑ i, uR i' i * A i j) + (∑ j', ∑ i, uC j' i * A i j)) / N := by
     intro j
-    simp only [hu_avg_def, div_mul_eq_mul_div]
-    rw [← Finset.sum_div]
-    congr 1
-    rw [show (∑ i, ((∑ i', uR i' i) + (∑ j', uC j' i)) * A i j)
-        = (∑ i, ∑ i', uR i' i * A i j) + (∑ i, ∑ j', uC j' i * A i j) from by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl (fun i _ => ?_)
-      rw [add_mul, Finset.sum_mul, Finset.sum_mul]]
-    rw [Finset.sum_comm, @Finset.sum_comm _ _ _ _ Finset.univ Finset.univ
-          (fun i j' => uC j' i * A i j)]
+    simpa only [hu_avg_def, mul_comm] using
+      sum_mul_witness_average (fun i => A i j) uR uC N
   have hub_avg : (∑ i, u_avg i * b i)
       = ((∑ i', ∑ i, uR i' i * b i) + (∑ j', ∑ i, uC j' i * b i)) / N := by
-    simp only [hu_avg_def, div_mul_eq_mul_div]
-    rw [← Finset.sum_div]
-    congr 1
-    rw [show (∑ i, ((∑ i', uR i' i) + (∑ j', uC j' i)) * b i)
-        = (∑ i, ∑ i', uR i' i * b i) + (∑ i, ∑ j', uC j' i * b i) from by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl (fun i _ => ?_)
-      rw [add_mul, Finset.sum_mul, Finset.sum_mul]]
-    rw [Finset.sum_comm, @Finset.sum_comm _ _ _ _ Finset.univ Finset.univ
-          (fun i j' => uC j' i * b i)]
+    simpa only [hu_avg_def, mul_comm] using sum_mul_witness_average b uR uC N
   refine ⟨x_avg, u_avg, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   -- (1) (Ax_avg)_i ≥ b_i.
   · intro i

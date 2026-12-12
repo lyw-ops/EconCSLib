@@ -35,7 +35,7 @@ The underlying reachability relation lives in the canonical
 
 namespace ExtensiveGame
 
-variable {N iota : Type*} {U : Type*}
+variable {N U iota : Type*}
 
 /-- The subgame starting at state `s`: same arena, different starting point. -/
 abbrev subgameAt (G : ExtensiveGame N U) (s : G.State) : ExtensiveGame N U :=

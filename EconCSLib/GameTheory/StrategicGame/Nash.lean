@@ -259,7 +259,7 @@ end NashMap
 
 /-- Nash equilibrium predicate at the mixed-profile level: `σ` is a Nash equilibrium of `G`
     if no player `i` can improve by unilaterally deviating to any mixed strategy `τ`. -/
-def mixedNashEquilibrium (G : StrategicGame N ℝ) [Fintype N] [DecidableEq N] [∀ i,
+def mixedNashEquilibrium [DecidableEq N] (G : StrategicGame N ℝ) [Fintype N] [∀ i,
     Fintype (G.strategy i)] :
     MixedS G → Prop :=
   fun σ => ∀ i (τ : simplexWeights ℝ (G.strategy i)),

@@ -15,6 +15,7 @@ limitations under the License.
 -/
 module
 
+public meta import Lean.Elab.InfoTree.Util
 public meta import Lean.Elab.SyntheticMVars
 public import EconCSLib.OpenProblem.Util.AnswerSyntax
 
@@ -82,7 +83,7 @@ def findAnswerExpr (e : Expr) : Option Expr :=
 
 /-- Collect all subexpressions carrying the `answer` annotation,
 returning the inner expressions. -/
-partial def findAnswerExprs (e : Expr) : Array Expr :=
+def findAnswerExprs (e : Expr) : Array Expr :=
   go e #[]
 where
   go (e : Expr) (acc : Array Expr) : Array Expr :=
@@ -153,19 +154,21 @@ def AnswerInfo.format (a : AnswerInfo) : Elab.Term.TermElabM MessageData :=
     let m ← Meta.mkFreshExprMVar t
     addMessageContextFull m!"{a.term.expr} in context:{indentD m.mvarId!}"
 
-/-- Find answers by inspecting an `InfoTree`. -/
-partial def getAnswers {m} [Monad m] (i : InfoTree) : m (Array AnswerInfo) :=
-  go none i
+/-- Collect the outermost answers in tree order. An answer inside another
+answer belongs to its parent and should not be reported twice. -/
+def getAnswers {m} [Monad m] (i : InfoTree) : m (Array AnswerInfo) := do
+  -- A stand-alone node has no elaboration context to attach to an answer.
+  unless i matches .context .. do return #[]
+  let results ← i.visitM (m := m) (α := Array AnswerInfo)
+    (preNode := fun _ info _ => pure <| !(isAnswer info))
+    (postNode := fun ctx info _ children => do
+      if let .ofTermInfo term := info then
+        if term.elaborator == ``answerElab then return #[⟨ctx, term⟩]
+      return (children.filterMap id).toArray.flatten)
+  return results.getD #[]
 where
-  go : _ → InfoTree → _
-  | ctx?, context ctx t => go (ctx.mergeIntoOuter? ctx?) t
-  | some ctx, node i cs => do
-    let ctx := i.updateContext? ctx
-    if let .ofTermInfo t := i then
-      if t.elaborator == ``answerElab then
-        if let some ctx := ctx then
-          return #[⟨ctx, t⟩]
-    return (← cs.mapM (go <| i.updateContext? ctx)).toArray.flatten
-  | _, _ => pure #[]
+  isAnswer : Info → Bool
+    | .ofTermInfo term => term.elaborator == ``answerElab
+    | _ => false
 
 end EconCSLib.OpenProblem

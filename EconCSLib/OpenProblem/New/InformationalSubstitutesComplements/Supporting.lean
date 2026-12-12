@@ -2997,7 +2997,7 @@ open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal
 noncomputable section
 
-variable {Index : Type*} {Signal : Index → Type*}
+variable {State Index : Type*} {Signal : Index → Type*}
 
 /-- Use the discrete measurable space for optional signal profiles. -/
 local instance : MeasurableSpace (Option (SignalProfile Index Signal)) := ⊤
@@ -3006,8 +3006,7 @@ local instance : MeasurableSingletonClass (Option (SignalProfile Index Signal)) 
   change @MeasurableSingletonClass (Option (SignalProfile Index Signal)) ⊤
   infer_instance
 
-variable {State : Type*}
-  [Fintype State] [Fintype Index] [DecidableEq Index]
+variable [Fintype State] [Fintype Index] [DecidableEq Index]
   [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] [∀ i, Nonempty (Signal i)]
   (source : FiniteBayesianInformation State Index Signal)
 

@@ -63,24 +63,8 @@ variable [DecidableEq I] [DecidableEq J]
 variable (A : MatrixGame I J ℝ)
 
 omit [DecidableEq I] [DecidableEq J] in
-/-- **Matrix-game strong complementarity** [MFoGT Prop. 2.4.1(c)].
-
-There exists an optimal pair `(xx, yy) ∈ X(A) × Y(A)` such that for every
-row `i`, `xx_i > 0 ↔ A.Ei i yy = A.value`, and for every column `j`,
-`yy_j > 0 ↔ A.Ej xx j = A.value`.
-
-The forward direction is `support_complementarity_row/column`. The
-reverse direction comes from LP strong complementarity
-(`EconCSLib.LinearProgramming.exists_strong_complementary_pair`)
-applied to the shifted matrix-game LP. See module docstring for the
-detailed proof outline. -/
-theorem exists_strong_complementary_pair :
-    ∃ (xx : simplexWeights ℝ I) (yy : simplexWeights ℝ J),
-      xx ∈ A.optimalRowStrategies ∧ yy ∈ A.optimalColumnStrategies ∧
-      (∀ i, 0 < xx.val i ↔ A.Ei i yy = A.value) ∧
-      (∀ j, 0 < yy.val j ↔ A.Ej xx j = A.value) := by
-  classical
-  -- ===== Step 1: Shift constant K and shifted value v'. =====
+private lemma positive_shift :
+    ∃ K : ℝ, (∀ i j, 0 < A.g i j + K) ∧ 0 < A.value + K := by
   set Kmax : ℝ := Finset.sup' (Finset.univ : Finset (I × J))
       ⟨⟨Classical.arbitrary I, Classical.arbitrary J⟩, Finset.mem_univ _⟩
       (fun p => |A.g p.1 p.2|) with hKmax_def
@@ -98,8 +82,14 @@ theorem exists_strong_complementary_pair :
     have hKmax_nn : 0 ≤ Kmax := le_trans (abs_nonneg _)
       (hKmax_ge (Classical.arbitrary I) (Classical.arbitrary J))
     rw [hv'_def, hK_def]; linarith
-  have hv'_ne : v' ≠ 0 := hv'_pos.ne'
-  -- ===== Step 2: Shifted-payoff identities. =====
+  exact ⟨K, hA'_pos, hv'_pos⟩
+
+omit [DecidableEq I] [DecidableEq J] [Nonempty I] [Nonempty J] in
+private lemma shifted_payoffs (K : ℝ) :
+    (∀ (xx : simplexWeights ℝ I) (j : J),
+      ∑ i, (A.g i j + K) * xx.val i = A.Ej xx j + K) ∧
+    (∀ (yy : simplexWeights ℝ J) (i : I),
+      ∑ j, (A.g i j + K) * yy.val j = A.Ei i yy + K) := by
   have hA'_Ej : ∀ (xx : simplexWeights ℝ I) (j : J),
       ∑ i, (A.g i j + K) * xx.val i = A.Ej xx j + K := by
     intro xx j
@@ -126,6 +116,21 @@ theorem exists_strong_complementary_pair :
             Finset.sum_congr rfl (fun j _ => by ring)]
       rw [Finset.sum_add_distrib, ← Finset.mul_sum]]
     rw [yy.property.2, mul_one, hEi_eq]
+  exact ⟨hA'_Ej, hA'_Ei⟩
+
+omit [DecidableEq I] [DecidableEq J] in
+-- Transport an optimal game pair to the shifted linear program and apply strict CS.
+private lemma shifted_lp_pair (K : ℝ) (v' : ℝ) (hv'_def : v' = A.value + K)
+    (hv'_pos : 0 < v') (e : I ≃ Fin (Fintype.card I)) :
+    let M := fun j k => A.g (e.symm k) j + K
+    ∃ (x : Fin (Fintype.card I) → ℝ) (u : J → ℝ),
+      (∀ j, 1 ≤ ∑ k, M j k * x k) ∧ (∀ k, 0 ≤ x k) ∧
+      EconCSLib.LinearProgramming.DualFeasible M (fun _ => 1) u ∧
+      (∑ k, 1 * x k = 1 / v') ∧ (∑ j, u j * 1 = 1 / v') ∧
+      (∀ j, 0 < (∑ k, M j k * x k - 1) + u j) ∧
+      (∀ k, 0 < x k + (1 - ∑ j, u j * M j k)) := by
+  classical
+  obtain ⟨hA'_Ej, hA'_Ei⟩ := A.shifted_payoffs K
   -- ===== Step 3: Matrix-game optimal pair via existing infrastructure. =====
   obtain ⟨xx₀, yy₀, hxx₀_row, hyy₀_col⟩ : ∃ xx yy,
       xx ∈ A.optimalRowStrategies ∧ yy ∈ A.optimalColumnStrategies := by
@@ -149,9 +154,7 @@ theorem exists_strong_complementary_pair :
       change wsum (stdSimplex.pure i) (fun i' => wsum yy₀ (A.g i')) = wsum yy₀ (A.g i)
       rw [wsum_pure_apply]
     linarith
-  -- ===== Step 4: I ≃ Fin (card I), setup LP. =====
-  let e : I ≃ Fin (Fintype.card I) := Fintype.equivFin I
-  set n : ℕ := Fintype.card I with hn_def
+  let n := Fintype.card I
   let M : J → Fin n → ℝ := fun j k => A.g (e.symm k) j + K
   let bvec : J → ℝ := fun _ => 1
   let cvec : Fin n → ℝ := fun _ => 1
@@ -202,13 +205,43 @@ theorem exists_strong_complementary_pair :
     have : 0 < Fintype.card J + n := by
       have : 0 < Fintype.card J := Fintype.card_pos; omega
     exact_mod_cast this
-  -- ===== Step 5: Apply LP strong CS. =====
+  exact EconCSLib.LinearProgramming.exists_strong_complementary_pair
+    M bvec cvec (1 / v') hN_pos hx'₀_feas hx'₀_nn hx'₀_val hu'₀_du hu'₀_val
+
+omit [DecidableEq I] [DecidableEq J] in
+/-- **Matrix-game strong complementarity** [MFoGT Prop. 2.4.1(c)].
+
+There exists an optimal pair `(xx, yy) ∈ X(A) × Y(A)` such that for every
+row `i`, `xx_i > 0 ↔ A.Ei i yy = A.value`, and for every column `j`,
+`yy_j > 0 ↔ A.Ej xx j = A.value`.
+
+The forward direction is `support_complementarity_row/column`. The
+reverse direction comes from LP strong complementarity
+(`EconCSLib.LinearProgramming.exists_strong_complementary_pair`)
+applied to the shifted matrix-game LP. See module docstring for the
+detailed proof outline. -/
+theorem exists_strong_complementary_pair :
+    ∃ (xx : simplexWeights ℝ I) (yy : simplexWeights ℝ J),
+      xx ∈ A.optimalRowStrategies ∧ yy ∈ A.optimalColumnStrategies ∧
+      (∀ i, 0 < xx.val i ↔ A.Ei i yy = A.value) ∧
+      (∀ j, 0 < yy.val j ↔ A.Ej xx j = A.value) := by
+  classical
+  obtain ⟨K, _, hv'_pos⟩ := A.positive_shift
+  set v' := A.value + K with hv'_def
+  have hv'_ne := hv'_pos.ne'
+  obtain ⟨hA'_Ej, hA'_Ei⟩ := A.shifted_payoffs K
+  let e : I ≃ Fin (Fintype.card I) := Fintype.equivFin I
+  let n := Fintype.card I
+  let M : J → Fin n → ℝ := fun j k => A.g (e.symm k) j + K
+  let bvec : J → ℝ := fun _ => 1
+  let cvec : Fin n → ℝ := fun _ => 1
+  -- Sum-equivalence helper: ∑ k : Fin n, f (e.symm k) = ∑ i : I, f i.
+  have hsum_eq : ∀ (f : I → ℝ), (∑ k, f (e.symm k)) = ∑ i, f i := by
+    intro f
+    exact Fintype.sum_equiv e.symm (fun k => f (e.symm k)) f (fun k => rfl)
   obtain ⟨x'_star, u'_star, hx_feas_str, hx_nn_str, hu_du_str, hcx_str, hub_str,
           hrow_str, hcol_str⟩ :=
-    EconCSLib.LinearProgramming.exists_strong_complementary_pair
-      M bvec cvec (1/v') hN_pos
-      hx'₀_feas hx'₀_nn hx'₀_val
-      hu'₀_du hu'₀_val
+    A.shifted_lp_pair K v' hv'_def hv'_pos e
   -- ===== Step 6: Sum identities for the strong-pair. =====
   have hx'_star_sum_eq : ∑ k, x'_star k = 1 / v' := by
     have h1 : (∑ k, cvec k * x'_star k) = ∑ k, x'_star k :=
@@ -329,8 +362,6 @@ theorem exists_strong_complementary_pair :
       field_simp at this
       exact this
     rw [hsum_eq_one] at hcol
-    have hcvec : cvec (e i) = 1 := rfl
-    rw [hcvec] at hcol
     linarith
   · -- Column biconditional: ∀ j, 0 < yy_star.val j ↔ A.Ej xx_star j = A.value.
     intro j
@@ -371,8 +402,6 @@ theorem exists_strong_complementary_pair :
       have hh : (∑ i, (A.g i j + K) * x'_star (e i)) * v' = 1 * v' := by rw [h, one_mul]
       exact mul_right_cancel₀ hv'_ne hh
     rw [hsum_eq_one] at hrow
-    have hbvec : bvec j = 1 := rfl
-    rw [hbvec] at hrow
     linarith
 
 end MatrixGame

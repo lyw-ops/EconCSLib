@@ -529,6 +529,137 @@ private theorem xB_extendDropRow [DecidableEq I] (j : J) (B : I → J → ℝ)
 
 /-! ### The strong induction `loomis_value_eq` -/
 
+-- A positive column offset lets us drop that column, apply the smaller-game
+-- hypothesis and mix its optimizer back into the original strategy.
+private theorem contradict_gap_of_strict_column.{u, v} {n : ℕ}
+    {I : Type u} {J : Type v} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J]
+    (IH : ∀ {I' : Type u} {J' : Type v}
+      [Fintype I'] [Fintype J'] [Nonempty I'] [Nonempty J'],
+      n = Fintype.card I' + Fintype.card J' →
+      ∀ (A B : I' → J' → ℝ), IsPositive B → lamB0 A B = muB0 A B)
+    (Hn : n + 1 = Fintype.card I + Fintype.card J)
+    (A B : I → J → ℝ) (hB : IsPositive B) (hlt : lamB0 A B < muB0 A B)
+    (xx : simplexWeights ℝ I)
+    (HxxOff : ∀ j, 0 ≤ colOffset A B (lamB0 A B) xx j)
+    (j₀ : J) (HJ : 0 < colOffset A B (lamB0 A B) xx j₀) : False := by
+  classical
+  -- |J| ≥ 2 because strict ineq at j₀ ⇒ otherwise lamB.aux xx > lamB0,
+  -- contradicting lamB.aux ≤ lamB0.
+  have cardJ_ne_one : Fintype.card J ≠ 1 := by
+    intro hcardJ
+    obtain ⟨j, hj⟩ := Finset.card_eq_one.1 (Finset.card_univ.trans hcardJ)
+    have hj0_eq : j₀ = j := by
+      have hmem : j₀ ∈ (Finset.univ : Finset J) := Finset.mem_univ _
+      rw [hj] at hmem
+      exact Finset.mem_singleton.1 hmem
+    -- lamB.aux xx evaluated at the unique column j₀
+    have hlamB_xx : lamB.aux A B xx = colRatio A B xx j₀ := by
+      simp [lamB.aux, hj0_eq, hj]
+    have hxxB : 0 < xB B xx j₀ := xB_pos hB xx j₀
+    have hratio_gt : lamB0 A B < colRatio A B xx j₀ := by
+      unfold colRatio
+      rw [lt_div_iff₀ hxxB]
+      have hHJ := HJ; unfold colOffset at hHJ; linarith
+    have hle : lamB.aux A B xx ≤ lamB0 A B := lamB.aux.le_lamB0 hB xx
+    rw [hlamB_xx] at hle
+    linarith
+  have cardJ_ge_two : 2 ≤ Fintype.card J := by
+    have hpos : 1 ≤ Fintype.card J := Fintype.card_pos
+    omega
+  have nonempty_J' : Nonempty {j : J // j ≠ j₀} := by
+    obtain ⟨j, hj⟩ : ∃ j : J, j ≠ j₀ := by
+      by_contra H1
+      push Not at H1
+      have hsubsing : Fintype.card J ≤ 1 := by
+        have hsingle : (Finset.univ : Finset J) = {j₀} := by ext; simp [H1]
+        simp [← Finset.card_univ, hsingle]
+      omega
+    exact ⟨⟨j, hj⟩⟩
+  have : Nonempty {j : J // j ≠ j₀} := nonempty_J'
+  have cardn : n = Fintype.card I + Fintype.card {j : J // j ≠ j₀} := by
+    have hJ' : Fintype.card {j : J // j ≠ j₀} = Fintype.card J - 1 := by
+      simp [Fintype.card_subtype_compl]
+    have hposJ : 1 ≤ Fintype.card J := Fintype.card_pos
+    omega
+  -- Apply IH to the column-dropped game.
+  let A' : I → {j : J // j ≠ j₀} → ℝ := dropCol A j₀
+  let B' : I → {j : J // j ≠ j₀} → ℝ := dropCol B j₀
+  have hB' : IsPositive B' := dropCol.IsPositive hB j₀
+  have IH' : lamB0 A' B' = muB0 A' B' := IH cardn A' B' hB'
+  -- Show muB0 A B ≤ muB0 A' B' via the extend-by-zero trick.
+  have h_mu_mono : muB0 A B ≤ muB0 A' B' := by
+    apply le_ciInf
+    intro y'
+    have hwsum_Ay : ∀ i,
+        Ay A (MinimaxLoomis.extendDropColumn j₀ y') i = Ay A' y' i :=
+      fun i => Ay_extendDropColumn i A j₀ y'
+    have hwsum_By : ∀ i,
+        By B (MinimaxLoomis.extendDropColumn j₀ y') i = By B' y' i :=
+      fun i => By_extendDropColumn i B j₀ y'
+    have hmuA' : muB.aux A' B' y'
+        = muB.aux A B (MinimaxLoomis.extendDropColumn j₀ y') := by
+      simp only [muB.aux]
+      congr 1
+      ext i
+      unfold rowRatio
+      rw [hwsum_Ay i, hwsum_By i]
+    rw [hmuA']
+    exact muB.aux.ge_muB0 hB (MinimaxLoomis.extendDropColumn j₀ y')
+  have lamB0_lt_lamB0' : lamB0 A B < lamB0 A' B' := by
+    calc lamB0 A B < muB0 A B := hlt
+      _ ≤ muB0 A' B' := h_mu_mono
+      _ = lamB0 A' B' := IH'.symm
+  -- Get the inductive optimiser `xx'` for the restricted game.
+  obtain ⟨xx', Hxx'⟩ := exists_xx_lamB0 A' B' hB'
+  -- On non-j₀ columns, `colOffset A B lamB0 xx' j > 0`.
+  have HxxOff' : ∀ j : J, j ≠ j₀ →
+      0 < colOffset A B (lamB0 A B) xx' j := by
+    intro j hj
+    have hxx'_j : lamB0 A' B' * xB B' xx' ⟨j, hj⟩
+        ≤ xA A' xx' ⟨j, hj⟩ := Hxx' ⟨j, hj⟩
+    have : lamB0 A B * xB B xx' j < xA A xx' j := by
+      have hxB'_xB : xB B' xx' ⟨j, hj⟩ = xB B xx' j := rfl
+      have hxA'_xA : xA A' xx' ⟨j, hj⟩ = xA A xx' j := rfl
+      have hxBpos : 0 < xB B xx' j := xB_pos hB xx' j
+      calc lamB0 A B * xB B xx' j
+          < lamB0 A' B' * xB B xx' j := by
+            exact (mul_lt_mul_iff_of_pos_right hxBpos).mpr lamB0_lt_lamB0'
+        _ ≤ xA A xx' j := by
+            rw [← hxB'_xB, ← hxA'_xA]; exact hxx'_j
+    unfold colOffset; linarith
+  -- For j = j₀ use the neighborhood-of-1 continuity lemma; for j ≠ j₀
+  -- the convex combination keeps strict positivity.
+  obtain ⟨t, ht0pos, ht1lt, hstrict_j0_raw⟩ :
+      ∃ t : ℝ, 0 < t ∧ t < 1 ∧
+        0 < t * colOffset A B (lamB0 A B) xx j₀
+          + (1 - t) * colOffset A B (lamB0 A B) xx' j₀ :=
+    mix_gt_of_gt_nbh _ _ _ HJ
+  have ht₀ : 0 ≤ t := le_of_lt ht0pos
+  have ht₁ : t ≤ 1 := le_of_lt ht1lt
+  have hstrict_j0 :
+      0 < colOffset A B (lamB0 A B)
+            (stdSimplex.mix t ht₀ ht₁ xx xx') j₀ := by
+    rw [colOffset_mix]; exact hstrict_j0_raw
+  -- Assemble strict on every j.
+  have hAll : ∀ j,
+      0 < colOffset A B (lamB0 A B)
+            (stdSimplex.mix t ht₀ ht₁ xx xx') j := by
+    intro j
+    by_cases hj : j = j₀
+    · rw [hj]; exact hstrict_j0
+    · rw [colOffset_mix]
+      exact linear_comb_gt_of_ge_gt
+        (colOffset A B (lamB0 A B) xx j)
+        (colOffset A B (lamB0 A B) xx' j) 0
+        (HxxOff j) (HxxOff' j hj) ht₀ ht1lt
+  -- Hence lamB.aux at the combination strictly exceeds lamB0, contradiction.
+  have hgt : lamB0 A B
+      < lamB.aux A B (stdSimplex.mix t ht₀ ht₁ xx xx') :=
+    lamB.aux_gt_of_colOffset_pos hB hAll
+  have hle : lamB.aux A B (stdSimplex.mix t ht₀ ht₁ xx xx') ≤ lamB0 A B :=
+    lamB.aux.le_lamB0 hB _
+  linarith
+
 /-- **Loomis induction**: `lamB0 A B = muB0 A B` for any finite positive-`B`
 matrix pair with `2 ≤ |I| + |J|`, by strong induction on the total dimension. -/
 private theorem loomis_value_eq_aux :
@@ -606,123 +737,7 @@ private theorem loomis_value_eq_aux :
           exact mul_right_cancel₀ hxxByy_pos.ne' hcombo
         linarith
       rcases exits_ij with ⟨j₀, HJ⟩ | ⟨i₀, HI⟩
-      · -------------------- Column-drop case --------------------
-        -- |J| ≥ 2 because strict ineq at j₀ ⇒ otherwise lamB.aux xx > lamB0,
-        -- contradicting lamB.aux ≤ lamB0.
-        have cardJ_ne_one : Fintype.card J ≠ 1 := by
-          intro hcardJ
-          obtain ⟨j, hj⟩ := Finset.card_eq_one.1 (Finset.card_univ.trans hcardJ)
-          have hj0_eq : j₀ = j := by
-            have hmem : j₀ ∈ (Finset.univ : Finset J) := Finset.mem_univ _
-            rw [hj] at hmem
-            exact Finset.mem_singleton.1 hmem
-          -- lamB.aux xx evaluated at the unique column j₀
-          have hlamB_xx : lamB.aux A B xx = colRatio A B xx j₀ := by
-            simp [lamB.aux, hj0_eq, hj]
-          have hxxB : 0 < xB B xx j₀ := xB_pos hB xx j₀
-          have hratio_gt : lamB0 A B < colRatio A B xx j₀ := by
-            unfold colRatio
-            rw [lt_div_iff₀ hxxB]
-            have hHJ := HJ; unfold colOffset at hHJ; linarith
-          have hle : lamB.aux A B xx ≤ lamB0 A B := lamB.aux.le_lamB0 hB xx
-          rw [hlamB_xx] at hle
-          linarith
-        have cardJ_ge_two : 2 ≤ Fintype.card J := by
-          have hpos : 1 ≤ Fintype.card J := Fintype.card_pos
-          omega
-        have nonempty_J' : Nonempty {j : J // j ≠ j₀} := by
-          obtain ⟨j, hj⟩ : ∃ j : J, j ≠ j₀ := by
-            by_contra H1
-            push Not at H1
-            have hsubsing : Fintype.card J ≤ 1 := by
-              have hsingle : (Finset.univ : Finset J) = {j₀} := by ext; simp [H1]
-              simp [← Finset.card_univ, hsingle]
-            omega
-          exact ⟨⟨j, hj⟩⟩
-        have : Nonempty {j : J // j ≠ j₀} := nonempty_J'
-        have cardn : n = Fintype.card I + Fintype.card {j : J // j ≠ j₀} := by
-          have hJ' : Fintype.card {j : J // j ≠ j₀} = Fintype.card J - 1 := by
-            simp [Fintype.card_subtype_compl]
-          have hposJ : 1 ≤ Fintype.card J := Fintype.card_pos
-          omega
-        -- Apply IH to the column-dropped game.
-        let A' : I → {j : J // j ≠ j₀} → ℝ := dropCol A j₀
-        let B' : I → {j : J // j ≠ j₀} → ℝ := dropCol B j₀
-        have hB' : IsPositive B' := dropCol.IsPositive hB j₀
-        have IH' : lamB0 A' B' = muB0 A' B' := IH cardn A' B' hB'
-        -- Show muB0 A B ≤ muB0 A' B' via the extend-by-zero trick.
-        have h_mu_mono : muB0 A B ≤ muB0 A' B' := by
-          apply le_ciInf
-          intro y'
-          have hwsum_Ay : ∀ i,
-              Ay A (MinimaxLoomis.extendDropColumn j₀ y') i = Ay A' y' i :=
-            fun i => Ay_extendDropColumn i A j₀ y'
-          have hwsum_By : ∀ i,
-              By B (MinimaxLoomis.extendDropColumn j₀ y') i = By B' y' i :=
-            fun i => By_extendDropColumn i B j₀ y'
-          have hmuA' : muB.aux A' B' y'
-              = muB.aux A B (MinimaxLoomis.extendDropColumn j₀ y') := by
-            simp only [muB.aux]
-            congr 1
-            ext i
-            unfold rowRatio
-            rw [hwsum_Ay i, hwsum_By i]
-          rw [hmuA']
-          exact muB.aux.ge_muB0 hB (MinimaxLoomis.extendDropColumn j₀ y')
-        have lamB0_lt_lamB0' : lamB0 A B < lamB0 A' B' := by
-          calc lamB0 A B < muB0 A B := hlt
-            _ ≤ muB0 A' B' := h_mu_mono
-            _ = lamB0 A' B' := IH'.symm
-        -- Get the inductive optimiser `xx'` for the restricted game.
-        obtain ⟨xx', Hxx'⟩ := exists_xx_lamB0 A' B' hB'
-        -- On non-j₀ columns, `colOffset A B lamB0 xx' j > 0`.
-        have HxxOff' : ∀ j : J, j ≠ j₀ →
-            0 < colOffset A B (lamB0 A B) xx' j := by
-          intro j hj
-          have hxx'_j : lamB0 A' B' * xB B' xx' ⟨j, hj⟩
-              ≤ xA A' xx' ⟨j, hj⟩ := Hxx' ⟨j, hj⟩
-          have : lamB0 A B * xB B xx' j < xA A xx' j := by
-            have hxB'_xB : xB B' xx' ⟨j, hj⟩ = xB B xx' j := rfl
-            have hxA'_xA : xA A' xx' ⟨j, hj⟩ = xA A xx' j := rfl
-            have hxBpos : 0 < xB B xx' j := xB_pos hB xx' j
-            calc lamB0 A B * xB B xx' j
-                < lamB0 A' B' * xB B xx' j := by
-                  exact (mul_lt_mul_iff_of_pos_right hxBpos).mpr lamB0_lt_lamB0'
-              _ ≤ xA A xx' j := by
-                  rw [← hxB'_xB, ← hxA'_xA]; exact hxx'_j
-          unfold colOffset; linarith
-        -- For j = j₀ use the neighborhood-of-1 continuity lemma; for j ≠ j₀
-        -- the convex combination keeps strict positivity.
-        obtain ⟨t, ht0pos, ht1lt, hstrict_j0_raw⟩ :
-            ∃ t : ℝ, 0 < t ∧ t < 1 ∧
-              0 < t * colOffset A B (lamB0 A B) xx j₀
-                + (1 - t) * colOffset A B (lamB0 A B) xx' j₀ :=
-          mix_gt_of_gt_nbh _ _ _ HJ
-        have ht₀ : 0 ≤ t := le_of_lt ht0pos
-        have ht₁ : t ≤ 1 := le_of_lt ht1lt
-        have hstrict_j0 :
-            0 < colOffset A B (lamB0 A B)
-                  (stdSimplex.mix t ht₀ ht₁ xx xx') j₀ := by
-          rw [colOffset_mix]; exact hstrict_j0_raw
-        -- Assemble strict on every j.
-        have hAll : ∀ j,
-            0 < colOffset A B (lamB0 A B)
-                  (stdSimplex.mix t ht₀ ht₁ xx xx') j := by
-          intro j
-          by_cases hj : j = j₀
-          · rw [hj]; exact hstrict_j0
-          · rw [colOffset_mix]
-            exact linear_comb_gt_of_ge_gt
-              (colOffset A B (lamB0 A B) xx j)
-              (colOffset A B (lamB0 A B) xx' j) 0
-              (HxxOff j) (HxxOff' j hj) ht₀ ht1lt
-        -- Hence lamB.aux at the combination strictly exceeds lamB0, contradiction.
-        have hgt : lamB0 A B
-            < lamB.aux A B (stdSimplex.mix t ht₀ ht₁ xx xx') :=
-          lamB.aux_gt_of_colOffset_pos hB hAll
-        have hle : lamB.aux A B (stdSimplex.mix t ht₀ ht₁ xx xx') ≤ lamB0 A B :=
-          lamB.aux.le_lamB0 hB _
-        linarith
+      · exact contradict_gap_of_strict_column IH Hn A B hB hlt xx HxxOff j₀ HJ
       · -------------------- Row-drop case --------------------
         have cardI_ne_one : Fintype.card I ≠ 1 := by
           intro hcardI

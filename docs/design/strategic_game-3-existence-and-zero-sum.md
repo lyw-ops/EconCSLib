@@ -85,7 +85,7 @@ un-normalized multilinear form, then transferred to `evaluateAtMixed` via
 
 ```lean
 theorem nash_map_cont : Continuous (nashMap G)
-def mixedNashEquilibrium (G) … : MixedS G → Prop :=
+def mixedNashEquilibrium [DecidableEq N] (G) … : MixedS G → Prop :=
   fun σ => ∀ i (τ : simplexWeights ℝ (G.strategy i)),
     evaluateAtMixed G i (update σ i τ) ≤ evaluateAtMixed G i σ
 theorem exists_mixed_nash_equilibrium_finite (G) … [Inhabited N] :
@@ -95,8 +95,8 @@ theorem exists_mixed_nash_equilibrium_finite (G) … [Inhabited N] :
 | name | Minimal assumptions | Meaning |
 |------|--------------------|---------|
 | `nash_map_cont` | ℝ block | `nashMap G` is a continuous self-map of `MixedS G`. |
-| `mixedNashEquilibrium G σ` | `[Fintype N] [∀ i, Fintype (G.strategy i)]` | No player improves by deviating to any **mixed** strategy `τ`. |
-| `exists_mixed_nash_equilibrium_finite` | `+ [DecidableEq N] [∀ i, DecidableEq] [∀ i, Inhabited] [Inhabited N]` | Every finite n-player game has a mixed Nash equilibrium. |
+| `mixedNashEquilibrium G σ` | `[DecidableEq N] [Fintype N] [∀ i, Fintype (G.strategy i)]` | No player improves by deviating to any **mixed** strategy `τ`. |
+| `exists_mixed_nash_equilibrium_finite` | `+ [∀ i, Inhabited (G.strategy i)] [Inhabited N]` | Every finite n-player game has a mixed Nash equilibrium. |
 
 Two things to note about the existence theorem:
 

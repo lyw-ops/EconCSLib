@@ -79,8 +79,8 @@ def IsEfficient [Fintype N] [AddCommMonoid U] (G : CoalitionalGame N U) (x : Pay
 
 /-- A payoff vector is individually rational if each player gets at least
     their singleton worth. Requires `[LE U]`. -/
-def IsIndividuallyRational [LE U] [AddZeroClass U] (G : CoalitionalGame N U) (x : PayoffVector N U)
-    : Prop :=
+def IsIndividuallyRational [AddZeroClass U] (G : CoalitionalGame N U) [LE U]
+    (x : PayoffVector N U) : Prop :=
   ∀ i : N, x i ≥ G.v {i}
 
 /-- An imputation is an efficient and individually rational payoff vector. [MSZ 17.1] -/
