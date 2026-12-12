@@ -7,6 +7,7 @@ module
 
 public import EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSG
 public import EconCSLib.GameTheory.ExtensiveGame.Observed.Behavior
+public import EconCSLib.GameTheory.ExtensiveGame.Observed.WellFormed
 public import EconCSLib.GameTheory.GameForm.Basic
 public import Mathlib.Tactic.Order
 
@@ -194,27 +195,46 @@ theorem boundary_of_not_terminal
         (PartialAction.empty G history.1) := by
   simp [boundary, hnonterminal]
 
-/-- The serializer macro-boundary constructor retains the complete source
-FOSG history state. -/
+/-- Read the source history exactly at terminal states and before the first
+player moves. The initialization, later players and chance are internal steps. -/
+def boundarySource : State G → Option G.HistoryState
+  | .terminal history _ | .player history _ 0 _ _ => some history
+  | _ => none
+
+/-- The executable boundary test recognizes the image of the serializer.
+At the first player the collected prefix is uniquely empty. -/
+theorem boundarySource_eq_some_iff
+    [(world : G.WorldState) → Decidable (G.isTerminal world)]
+    {state : State G} {source : G.HistoryState} :
+    boundarySource G state = some source ↔ state = boundary G source := by
+  constructor
+  · cases state with
+    | root | chance => simp [boundarySource]
+    | terminal history ht =>
+      intro h
+      obtain rfl := Option.some.inj h
+      exact (boundary_of_terminal G history ht).symm
+    | player history hnt count hc collected =>
+      cases count with
+      | succ => simp [boundarySource]
+      | zero =>
+        intro h
+        obtain rfl := Option.some.inj h
+        have hempty : collected = PartialAction.empty G history.1 :=
+          funext fun _ => funext fun hi => (Nat.not_lt_zero _ hi).elim
+        rw [boundary_of_not_terminal G history hnt, hempty]
+  · rintro rfl
+    unfold boundary
+    split <;> rfl
+
+/-- The serializer retains the complete source history at a macro boundary. -/
 theorem boundary_injective
     [(world : G.WorldState) → Decidable (G.isTerminal world)] :
     Function.Injective (boundary G) := by
-  intro source₁ source₂ heq
-  by_cases hterminal₁ : G.isTerminal source₁.1
-  · by_cases hterminal₂ : G.isTerminal source₂.1
-    · rw [boundary_of_terminal G source₁ hterminal₁,
-          boundary_of_terminal G source₂ hterminal₂] at heq
-      injection heq
-    · rw [boundary_of_terminal G source₁ hterminal₁,
-          boundary_of_not_terminal G source₂ hterminal₂] at heq
-      contradiction
-  · by_cases hterminal₂ : G.isTerminal source₂.1
-    · rw [boundary_of_not_terminal G source₁ hterminal₁,
-          boundary_of_terminal G source₂ hterminal₂] at heq
-      contradiction
-    · rw [boundary_of_not_terminal G source₁ hterminal₁,
-          boundary_of_not_terminal G source₂ hterminal₂] at heq
-      injection heq
+  intro left right h
+  have hl : boundarySource G (boundary G left) = some left :=
+    (boundarySource_eq_some_iff G).mpr rfl
+  exact Option.some.inj (hl.symm.trans ((boundarySource_eq_some_iff G).mpr h))
 
 /-- Canonical player-collection state for a fixed joint action prefix. -/
 def playerState (source : G.HistoryState)
@@ -567,6 +587,24 @@ structure BehavioralStrategyEquivalence
         (observedChanceGame G D rootPayoff
           sourceDeclaredRoot).observed.RepresentedInfo i),
       strategyEquiv i strategy information = strategy information.1
+
+/-- If every raw coordinate occurs at a serialized decision, restriction
+has a computable inverse. Only the existence of witnesses is needed, since
+strategies use the information value and never inspect a witness. -/
+def BehavioralStrategyEquivalence.ofAllDecisionInfoRepresented
+    [(world : G.WorldState) → Decidable (G.isTerminal world)]
+    (D : G.DecisionModel)
+    (rootPayoff : Fin (n + 1) → U)
+    (sourceDeclaredRoot : G.HistoryState → Prop)
+    (h : (observedChanceGame G D rootPayoff
+      sourceDeclaredRoot).observed.AllDecisionInfoRepresented) :
+    BehavioralStrategyEquivalence G D rootPayoff sourceDeclaredRoot where
+  strategyEquiv i :=
+    { toFun := serializedObservedBehavioralStrategy G D rootPayoff sourceDeclaredRoot i
+      invFun := fun strategy info => strategy ⟨info, h i info⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  strategyEquiv_apply _ _ _ := rfl
 
 /-- A supplied playerwise certificate induces an equivalence of complete
 behavioral profiles. -/

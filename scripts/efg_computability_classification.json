@@ -18,6 +18,7 @@
     "EconCSLib.Examples.ExtensiveGame.StructuralCoreImportBoundary",
     "EconCSLib.Examples.ExtensiveGame.TerminalMoverIgnored",
     "EconCSLib.Examples.ExtensiveGame.TerminalStoppedExecution",
+    "EconCSLib.Examples.ExtensiveGame.WinningChoice",
     "EconCSLib.GameTheory.ExtensiveGame.BackwardInduction",
     "EconCSLib.GameTheory.ExtensiveGame.Basic",
     "EconCSLib.GameTheory.ExtensiveGame.BehaviorStrategy",
@@ -230,6 +231,13 @@
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/AbsentMinded.lean",
         "sha256": "b4aaf64e4d1374f655165085d7df684618448b74237369738134a2696ed9f3c4"
+      }
+    },
+    {
+      "checks": "Backward induction selects player zero as the winner. The point mass on the losing action gives player one an almost-sure win.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/WinningChoice.lean",
+        "sha256": "ad79c82d2136e450069351f426be9eb3eb2c5cd901acb6c0b2e0d08bacf6f0c6"
       }
     },
     {

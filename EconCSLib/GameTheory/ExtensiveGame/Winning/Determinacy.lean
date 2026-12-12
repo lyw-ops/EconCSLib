@@ -819,52 +819,6 @@ theorem FiniteTwoPlayerHypotheses.isTwoPlayerDetermined
         Classical.choice information.2 }
   exact h.toWellFounded.isTwoPlayerDetermined data
 
-/-- Structural assumptions for well-founded prefix determinacy on the
-payoff-free carrier. -/
-structure WellFoundedPrefixHypotheses
-    (G : ControlledObservedGame (Fin 2))
-    (W : G.base.WinningCondition) : Type _ where
-  /-- Every legal history branch is structurally well founded. -/
-  wellFounded :
-    G.base.toArena.IsWellFoundedFrom G.base.init
-  /-- Every nonterminal history is player controlled. -/
-  noChance : G.base.NoChanceOnHistories
-  /-- Decision information determines the complete history. -/
-  perfectInformation : G.PerfectInformation
-  /-- Exactly one player wins each complete play. -/
-  zeroSum : W.IsTwoPlayerZeroSum
-  /-- Every play reaches a persistent finite decision prefix. -/
-  prefixDecision :
-    Arena.WinningConditionFrom.PrefixDecision W
-
-/-- Forget the prefix certificate and retain the hypotheses used by
-well-founded backward induction. -/
-theorem WellFoundedPrefixHypotheses.toWellFounded
-    {G : ControlledObservedGame (Fin 2)}
-    {W : G.base.WinningCondition}
-    (h : G.WellFoundedPrefixHypotheses W) :
-    G.WellFoundedTwoPlayerHypotheses W where
-  wellFounded := h.wellFounded
-  noChance := h.noChance
-  perfectInformation := h.perfectInformation
-  zeroSum := h.zeroSum
-
-/-- Well-founded prefix games satisfying the no-chance, perfect-information,
-and zero-sum hypotheses, and equipped with `BackwardInductionData` including
-complete finite action lists, are determined.
-
-The prefix-decision certificate is retained because it exposes the objective
-as a clopen/prefix-decidable game for later topological comparison. The
-backward proof uses the stronger structural fact that well-foundedness forces
-every complete play to terminate. -/
-theorem WellFoundedPrefixHypotheses.isTwoPlayerDetermined
-    {G : ControlledObservedGame (Fin 2)}
-    {W : G.base.WinningCondition}
-    (h : G.WellFoundedPrefixHypotheses W)
-    (data : G.BackwardInductionData W) :
-    G.IsTwoPlayerDetermined W :=
-  h.toWellFounded.isTwoPlayerDetermined data
-
 /-- In a payoff-free no-chance game with exclusive objectives, the two
 players cannot both have robust pathwise winning strategies. -/
 theorem not_both_havePathwiseWinningStrategy

@@ -24,6 +24,7 @@ public import EconCSLib.Examples.ExtensiveGame.RootScopedKuhn
 public import EconCSLib.Examples.ExtensiveGame.StructuralCoreImportBoundary
 public import EconCSLib.Examples.ExtensiveGame.TerminalMoverIgnored
 public import EconCSLib.Examples.ExtensiveGame.TerminalStoppedExecution
+public import EconCSLib.Examples.ExtensiveGame.WinningChoice
 public import EconCSLib.Examples.FiniteMarkovChain
 public import EconCSLib.Examples.MatchingPennies
 public import EconCSLib.Examples.PrisonersDilemma

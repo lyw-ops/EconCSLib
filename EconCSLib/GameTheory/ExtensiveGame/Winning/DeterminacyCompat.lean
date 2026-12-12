@@ -14,7 +14,7 @@ public import EconCSLib.GameTheory.ExtensiveGame.Winning.Determinacy
 # Payoff-aware logical-determinacy compatibility
 
 The proved finite determinacy theorem is owned by the payoff-free controlled
-carrier.  This module retains the legacy `ObservedGame` predicate and
+carrier.  This module retains the finite `ObservedGame` predicate and
 hypothesis names without making the canonical theorem import payoffs.
 -/
 
@@ -83,19 +83,6 @@ structure FiniteTwoPlayerHypotheses
   perfectInformation : G.PerfectInformation
   zeroSum : W.IsTwoPlayerZeroSum
 
-/-- Legacy payoff-aware well-founded prefix hypothesis package. -/
-structure WellFoundedPrefixHypotheses
-    (G : ObservedGame (Fin 2) U)
-    (W : G.base.toArena.WinningCondition G.base.init (Fin 2)) : Type _ where
-  wellFounded : G.base.toArena.IsWellFoundedFrom G.base.init
-  noChance : G.base.NoChanceOnHistories
-  perfectInformation : G.PerfectInformation
-  zeroSum : W.IsTwoPlayerZeroSum
-  allDecisionInfoRepresented : G.AllDecisionInfoRepresented
-  decisionMoverCoherent : G.DecisionMoverCoherent
-  /-- Persistent finite winning decisions along each complete play. -/
-  prefixDecision : Arena.WinningConditionFrom.PrefixDecision W
-
 /-- Forget state payoffs from the legacy finite determinacy package. -/
 def FiniteTwoPlayerHypotheses.toControlled
     {G : ObservedGame (Fin 2) U}
@@ -107,18 +94,6 @@ def FiniteTwoPlayerHypotheses.toControlled
   perfectInformation := h.perfectInformation
   zeroSum := h.zeroSum
 
-/-- Forget state payoffs from the legacy well-founded-prefix package. -/
-def WellFoundedPrefixHypotheses.toControlled
-    {G : ObservedGame (Fin 2) U}
-    {W : G.base.toArena.WinningCondition G.base.init (Fin 2)}
-    (h : G.WellFoundedPrefixHypotheses W) :
-    G.toControlledObservedGame.WellFoundedPrefixHypotheses W where
-  wellFounded := h.wellFounded
-  noChance := h.noChance
-  perfectInformation := h.perfectInformation
-  zeroSum := h.zeroSum
-  prefixDecision := h.prefixDecision
-
 /-- Legacy payoff-aware finite determinacy is the canonical payoff-free
 theorem under definitional payoff erasure. -/
 theorem FiniteTwoPlayerHypotheses.isTwoPlayerDetermined
@@ -127,17 +102,6 @@ theorem FiniteTwoPlayerHypotheses.isTwoPlayerDetermined
     (h : G.FiniteTwoPlayerHypotheses W) :
     G.IsTwoPlayerDetermined W :=
   h.toControlled.isTwoPlayerDetermined
-
-/-- Legacy payoff-aware well-founded-prefix determinacy is the canonical
-payoff-free theorem under definitional payoff erasure. -/
-theorem WellFoundedPrefixHypotheses.isTwoPlayerDetermined
-    {G : ObservedGame (Fin 2) U}
-    {W : G.base.toArena.WinningCondition G.base.init (Fin 2)}
-    (h : G.WellFoundedPrefixHypotheses W)
-    (data :
-      G.toControlledObservedGame.BackwardInductionData W) :
-    G.IsTwoPlayerDetermined W :=
-  h.toControlled.isTwoPlayerDetermined data
 
 /-- Exclusive no-chance two-player objectives cannot give both players a
 pathwise winning strategy. -/

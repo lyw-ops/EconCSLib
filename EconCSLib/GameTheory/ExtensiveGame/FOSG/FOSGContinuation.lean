@@ -11,11 +11,16 @@ public import EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSGBehavioralSerializatio
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSGContinuation
 
-Continuation-family semantics for finite-player FOSG sequentialization.
+This transfer uses `Fin (n + 1)` players, worlds and actions in the same
+universe, terminal decisions and fallback policies. The caller must supply
+a behavioral strategy equivalence. The constructor
+`BehavioralStrategyEquivalence.ofAllDecisionInfoRepresented` suffices if
+each information state occurs at a serialized decision. Without coverage,
+restriction can forget choices at unrepresented information states.
 
 `Sequentialization.Equilibrium` proves exact initialized finite-horizon behavioral
-Nash transfer and exact coupling from every related macro boundary.  This
-module combines those facts for caller-declared continuation roots.
+Nash transfer. This module proves equality against rational payoff tests
+from each related macro boundary and transfers Nash at caller-declared roots.
 
 * the source payoff-law continuation family on augmented FOSG histories;
 * the target payoff-law continuation family on genuine serialized EFG
@@ -28,14 +33,11 @@ serialization relates an augmented macro history to any genuine target
 history reaching its serialized boundary.  No arbitrary canonical target
 history is selected merely to fit a function-shaped morphism.
 
-The weakness is only temporal and structural.  At every related macro root,
-the source executes `horizon` simultaneous steps while the target executes
-`horizon * (n + 2)` genuine micro steps.  Their optional terminal-payoff
-finite laws are semantically equivalent exactly: `none` denotes horizon
-exhaustion before termination. Strategy compilation is an equivalence, the caller-declared
-macro roots correspond exactly, and finite-horizon behavioral Nash on those
-declared roots therefore transfers in both directions through the generic
-continuation simulation theorem.
+At every related macro root, the source executes `horizon` simultaneous steps
+while the target executes `horizon * (n + 2)` genuine micro steps.  The payoff laws
+agree on every rational test function, with `none` recording horizon exhaustion
+before termination. Under the supplied strategy equivalence the generic
+continuation simulation theorem transfers behavioral Nash in both directions.
 
 The synthetic randomized initialization root is handled by the existing
 initialized game-form isomorphism.  `IsSourceBehavioralMacroNashOnDeclaredContinuations` and
@@ -180,8 +182,8 @@ def sourceBehavioralMacroContinuationFamily
 /-- A genuine serialized history is an admissible proper declared macro root
 when it is related to a caller-declared augmented FOSG history.
 
-This excludes only the synthetic initialization root, whose random initial
-world is represented by the separate initialized game form. -/
+The separate initialized game form handles the synthetic initialization
+root. Intermediate steps and undeclared boundaries are also excluded. -/
 def IsSerializedDeclaredMacroRoot
     [(world : G.WorldState) →
       Decidable (G.isTerminal world)]

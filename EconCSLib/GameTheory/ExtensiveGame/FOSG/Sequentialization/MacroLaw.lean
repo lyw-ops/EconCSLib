@@ -500,7 +500,7 @@ theorem macroTargetNonterminal
 
 /-- Runtime inputs needed to totalize the macro-policy compiler.
 
-The resolver returns a relation witness as data at genuine macro boundaries.
+The serializer reads the source history directly at genuine macro boundaries.
 The explicit fallback macro policy handles unrelated target states. -/
 structure MacroPolicyData
     [(world : G.WorldState) → Decidable (G.isTerminal world)]
@@ -509,26 +509,13 @@ structure MacroPolicyData
     (sourceDeclaredRoot : G.HistoryState → Prop) where
   /-- Micro-step policy outside the specified macro prefix. -/
   micro : FallbackHistoryPolicy G rootPayoff
-  /-- Recover a related source history at a macro boundary. -/
-  resolve :
-    (target :
-      (macroExecutionKernelArena G D rootPayoff
-        sourceDeclaredRoot).State) →
-      Option {source : G.HistoryState // Rel G source target}
-  resolve_complete :
-    ∀ (source : G.HistoryState)
-      (target :
-        (macroExecutionKernelArena G D rootPayoff
-          sourceDeclaredRoot).State),
-      Rel G source target →
-        ∃ resolved, resolve target = some resolved
   /-- Policy used when the target history has no related source. -/
   fallback :
     (macroExecutionKernelArena G D rootPayoff
       sourceDeclaredRoot).Policy
 
-/-- Compile a randomized FOSG macro policy using an explicit boundary
-resolver and fallback policy. -/
+/-- Compile a randomized FOSG macro policy by reading the target boundary
+and using the fallback policy elsewhere. -/
 def serializedMacroPolicy
     [(world : G.WorldState) → Decidable (G.isTerminal world)]
     (D : G.DecisionModel)
@@ -539,10 +526,9 @@ def serializedMacroPolicy
     (macroExecutionKernelArena G D rootPayoff
       sourceDeclaredRoot).Policy :=
   fun target htarget =>
-    match hresolve : data.resolve target with
-    | some resolved =>
-      let source := resolved.1
-      let hrelated : Rel G source target := resolved.2
+    match hresolve : boundarySource G target.1 with
+    | some source =>
+      have hrelated : Rel G source target := (boundarySource_eq_some_iff G).mp hresolve
       have hsource :
           ¬ IsEmpty (G.historyKernelArena.Action source) := by
         intro hterminal
@@ -586,14 +572,14 @@ theorem serializedMacroPolicy_eq_map
           source jointAction target
             (macroTargetNonterminal G D rootPayoff
               sourceDeclaredRoot target htarget) := by
-  obtain ⟨resolved, hresolve⟩ :=
-    data.resolve_complete source target hrelated
-  rcases resolved with ⟨chosen, hchosenRelated⟩
-  have hchosen : chosen = source :=
-    Rel.left_unique G hchosenRelated hrelated
-  subst chosen
+  have hresolve : boundarySource G target.1 = some source :=
+    (boundarySource_eq_some_iff G).mpr hrelated
   unfold serializedMacroPolicy
-  rw [hresolve]
-
+  split
+  · rename_i chosen hchosen
+    obtain rfl := Option.some.inj (hchosen.symm.trans hresolve)
+    rfl
+  · rename_i hnone
+    cases hnone.symm.trans hresolve
 
 end ExtensiveGame.FOSG.Sequentialization

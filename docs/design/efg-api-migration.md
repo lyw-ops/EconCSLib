@@ -244,14 +244,21 @@ The stable finite-execution import is unchanged.
   `Winning.Topology` identifies prefix and Borel measurable spaces under
   second countability. `Winning.Chance` evaluates a supplied probability
   measure. The policy theorem requires correct marginals and legal steps.
+  [WinningChoice](../../EconCSLib/Examples/ExtensiveGame/WinningChoice.lean)
+  computes the backward winner and gives the other player probability one
+  of winning under a law concentrated on the losing move.
 - `FOSG.FOSGContinuation` serializes a joint move of `Fin (n + 1)` players
   into `n + 2` micro steps including the chance transition. Random
   initialization costs one extra step. A finite horizon can leave the
   payoff absent. Utilities act on expectations against rational test
   functions, so equivalent finite laws yield identical utility inputs.
   The concrete two-way Nash theorem requires a terminal decision, policy
-  data with a resolver and fallbacks, and a playerwise behavioral strategy
-  equivalence compatible with compilation. It covers initialization and
+  fallbacks and a playerwise behavioral strategy equivalence compatible
+  with compilation. `boundarySource` computes the macro resolver from the
+  hidden state. `BehavioralStrategyEquivalence.ofAllDecisionInfoRepresented`
+  constructs the equivalence when every raw coordinate is represented.
+  Unused coordinates may prevent injectivity. Players are `Fin (n + 1)` and
+  actions and worlds share a universe. Transfer covers initialization and
   caller-declared macro roots. It gives no SPE guarantee at intermediate
   micro steps. The abstract `WeakSerialization.BehavioralBridge` takes
   payoff-law compatibility and source-root coverage as hypotheses.
@@ -261,9 +268,12 @@ The stable finite-execution import is unchanged.
 Use `toExtensiveGameTerminalDecidable` in both tree namespaces.
 The root-bound plans are `endpointTerminationPlanOnAllContinuations`,
 `occurrenceTerminationPlanOnAllContinuations` and `occurrenceTerminationPlanOn`.
-`ObservedCompiler.ofInfoWellFormed`, both `toWellFounded` projections and
+`ObservedCompiler.ofInfoWellFormed`, the finite `toWellFounded` projection and
 `macroTargetNonterminal` are theorems. `WellFoundedTwoPlayerHypotheses`
-is a proposition. The exclusivity lemma no longer requires a terminal
+is a proposition. Use it on the controlled game with `BackwardInductionData`
+in place of `WellFoundedPrefixHypotheses`. The separate `PrefixDecision`
+certificate yields prefix openness and closedness for exclusive objectives.
+The exclusivity lemma no longer requires a terminal
 decision. Pass a bundled `ProbabilityMeasure` to
 `WinningConditionFrom.IsAlmostSurelyWinningUnder` and its measurable
 certificate. Use that predicate directly in place of the policy-indexed
@@ -294,4 +304,4 @@ relations and historical real simplex profiles stay outside the root import.
 The inventory now also covers twelve compiler, serialization, winning and
 unfolding modules. Re-scanning the unchanged previous sources with the shared
 Lean lexer recovers 32 missed declarations and corrects `Reachable.step'`.
-The previous 1,328 records become 1,360. The twelve modules add 383.
+The previous 1,328 records become 1,360. The twelve modules add 380.

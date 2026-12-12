@@ -34,6 +34,8 @@ layer:
 * a target initialized payoff law exactly matching random FOSG
   initialization.
 
+The playerwise equivalence is an assumption. If some raw information
+states never occur, restriction can identify distinct strategies.
 From these fields this module constructs, generically:
 
 * source and target continuation families;
