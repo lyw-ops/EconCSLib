@@ -313,7 +313,7 @@ theorem measure_finitePrefixLawFrom_map_states_eq_statePathMeasure_map_frestrict
     (Preorder.measurable_frestrictLe horizon)
     MeasurableKernelArena.measurable_eventPathStates]
   unfold MeasurableKernelArena.EventHistoryActionPolicy.pathMeasure
-  erw [← Kernel.traj_map_frestrictLe_apply
+  rw [← Kernel.traj_map_frestrictLe_apply
     (κ := (presentation.compiledPolicy profile).pathStepKernel
       (MeasurableHistoryModel.discrete G).toArena_terminalSet_measurable)
     0 (0 + horizon) initialPrefix.toAnalytic]

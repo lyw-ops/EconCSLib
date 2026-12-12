@@ -82,12 +82,8 @@ example (policy : A.StochasticHistoryPolicy start)
     Arena.pathLaw policy current supplied =
       policy.toKernelPolicy.toMeasurable.pathMeasure
         (A.historyKernelArena start).toMeasurable_measurableSet_terminalSet current := by
-  apply Arena.pathLaw_eq_historyKernelArena_toMeasurable_pathMeasure
-  have : IsProbabilityMeasure (policy.toKernelPolicy.toMeasurable.pathMeasure
-      (A.historyKernelArena start).toMeasurable_measurableSet_terminalSet current) :=
-    MeasurableKernelArena.ActionPolicy.pathMeasure_isProbability _ _ _
-  exact (@MeasurableKernelArena.probabilityMeasure_eq_iff_map_frestrictLe_eq
-    (A.HistoryFrom start) _ _ _ supplied.property this).2 prefixes
+  exact (Arena.pathLaw_eq_historyKernelArena_toMeasurable_pathMeasure_iff
+    policy current supplied).2 prefixes
 
 end History
 
@@ -97,6 +93,7 @@ example {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     (hf : AEMeasurable (fun a => (f a).toMeasure) p.toMeasure) :
     (p.bind f).toMeasure {true} =
       ∫⁻ a, (f a).toMeasure {true} ∂p.toMeasure := by
-  rw [PMF.toMeasure_bind_eq_bind_toMeasure p f hf, Measure.bind_apply (measurableSet_singleton _) hf]
+  rw [PMF.toMeasure_bind_eq_bind_toMeasure p f hf,
+    Measure.bind_apply (measurableSet_singleton _) hf]
 
 end SimulationClients

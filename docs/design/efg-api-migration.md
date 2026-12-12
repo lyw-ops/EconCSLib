@@ -322,19 +322,27 @@ Use explicit imports for these interfaces. The aggregate import stays unchanged.
 | Module suffix | What the caller supplies or obtains |
 |---|---|
 | `Simulation.Kernel.Arena` and `Execution` | A measurable state projection, a Markov transition on legal bundles and an action kernel with almost-sure legality. The stopped step needs a measurable terminal set. |
-| `Simulation.Kernel.Endpoint` and `StatePath` | `ActionPolicy.EndpointExecution` and `PathExecution` package laws with their defining equations. Their `nonempty` theorems prove existence. |
+| `Simulation.Kernel.Endpoint` and `StatePath` | `ActionPolicy.EndpointExecution` and `PathExecution` package laws with their defining equations. Their `nonempty` theorems prove existence and their `Subsingleton` instances prove uniqueness. |
 | `Simulation.Kernel.EventPath` | Event histories retain selected actions. Projection to states forgets them. |
 | `Simulation.Presentation.Chance.Countable` | Supply a terminal decision and, for action decoding, decidable tag equality. Wrong tags return `none`. Enumeration requires an encoding. |
 | `Simulation.Presentation.Kernel.ProfileAssembly` | Supply the measurable realization and player kernels for an assembled profile. |
 | `Observed.Controlled.Compat.AnalyticLaw` | Import the downstream adapter for observed games with payoffs. The resulting controlled law forgets payoffs. The caller proves almost-sure legal play, while the execution supplies normalization. |
 
-`Arena.pathLaw_eq_historyKernelArena_toMeasurable_pathMeasure` consumes an
-equality for the supplied full law. For two probability measures on paths,
-use `MeasurableKernelArena.probabilityMeasure_eq_iff_map_frestrictLe_eq` in
-`Simulation.Kernel.StatePath` to reduce that premise to equality on **joint**
-initial prefixes. Any finite set of times lies in such a prefix, so the
-two measures agree on the generating cylinders. No countability of the
-state type or terminal decision is needed by this compatibility lemma.
+`Arena.pathLaw_eq_historyKernelArena_toMeasurable_pathMeasure_iff` reduces
+equality of the supplied and analytic history laws to agreement on **joint**
+initial prefixes. Use its forward direction to recover any prefix or its
+reverse direction to identify a law. The older lemma without `_iff` still
+accepts a full path-law certificate. Neither requires a countable state
+space or a terminal decision.
+
+The general result `MeasureTheory.ProbabilityMeasure.ext_iff_map_frestrictLe`
+in `EconCSLib.Math.Probability.JointPrefixes` applies to arbitrary sequences.
+Every finite set of times lies in some prefix. Mathlib's
+`IsProjectiveLimit.unique` then gives equality of measures.
+`MeasurableKernelArena.probabilityMeasure_eq_iff_map_frestrictLe_eq`
+retains the unbundled interface. The supplied execution classes keep
+projections separate from measure construction. The classes have no
+global choice of execution and their equations fix all the data.
 
 Finite transitions use the existing weighted Dirac interpretation of
 `FiniteLaw`. Import `EconCSLib.Math.Probability.PMF.ToMeasure` separately

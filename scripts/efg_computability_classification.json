@@ -1100,8 +1100,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Kernel/StatePath.lean",
           "declaration": "MeasurableKernelArena.ActionPolicy.pathStepKernel",
-          "line": 122,
-          "end_line": 130,
+          "line": 96,
+          "end_line": 104,
           "sha256": "51668641b6ad34a451a2ffcb08eb27a3ec921f89083a4ed65b00f84ad135c437"
         }
       ]
@@ -1513,6 +1513,7 @@
     "EconCSLib.Math.Probability.FiniteLaw.Product",
     "EconCSLib.Math.Probability.FiniteMarkovChain",
     "EconCSLib.Math.Probability.FiniteMarkovChain.Semantics",
+    "EconCSLib.Math.Probability.JointPrefixes",
     "EconCSLib.Math.Probability.PMF.ToMeasure",
     "EconCSLib.Math.Probability.RationalIntervalUnion",
     "EconCSLib.Math.Probability.RationalIntervalUnion.Volume"
@@ -1598,7 +1599,7 @@
       "requirements": "The supplied endpoint kernels obey the identity and successor equations. Existence follows by iteration.",
       "evidence": {
         "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Kernel/Endpoint.lean",
-        "sha256": "c427cf685727dd6bd18bc106c17fb92032224b1592560f2ff345a37f10a68e62"
+        "sha256": "1fe59796b7116566408d20f869349a4ec09b77173484d3d6e6dea915f777279c"
       }
     },
     {
@@ -1607,7 +1608,7 @@
       "requirements": "The supplied path, joint prefixes and coordinates must agree with the trajectory and its pushforwards.",
       "evidence": {
         "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Kernel/StatePath.lean",
-        "sha256": "3fe865acd7c6679ca88e1c62d5b8f37827b1bf77471548aae45b5298c4f01353"
+        "sha256": "01172cbe297d3247c761d17129eae7b1931670b3a2048b40de5c2592eefb51e9"
       }
     },
     {
@@ -1616,7 +1617,7 @@
       "requirements": "Both the constant volume transition and the unique-action Dirac kernel are supplied. AnalyticInput.nonempty constructs a witness.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/ContinuousKernelBoundary.lean",
-        "sha256": "d71e6c298245ed0d5a0193c053acc3312aa9c112874d74d9e971d62368419e54"
+        "sha256": "0b799b0c0ba8484cea86218df4e1f6ee72714110c439ed272fdad37077f52d8c"
       }
     },
     {
@@ -1755,7 +1756,7 @@
       "checks": "The supplied kernels exist and the uniform step admits no PMF representation.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/ContinuousKernelBoundary.lean",
-        "sha256": "d71e6c298245ed0d5a0193c053acc3312aa9c112874d74d9e971d62368419e54"
+        "sha256": "0b799b0c0ba8484cea86218df4e1f6ee72714110c439ed272fdad37077f52d8c"
       }
     },
     {
@@ -1811,7 +1812,7 @@
       "checks": "Separate coordinate laws from joint prefixes and apply both the history and PMF bind bridges.",
       "evidence": {
         "path": "tests/SimulationClients.lean",
-        "sha256": "19f8fb14edc025a5cb237fbe3d218a2315d38deae27d8e33214cd5418194a12b"
+        "sha256": "b6d8d5b0b4a5756817eef619aa5fb3de47a8b8300b7954ec95cb082be524f6cd"
       }
     }
   ]

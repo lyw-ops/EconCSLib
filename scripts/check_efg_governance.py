@@ -82,6 +82,7 @@ def in_scope_modules(root: Path) -> set[str]:
     paths += [root / "EconCSLib/Math/DependentFiber.lean"]
     paths += [root / "EconCSLib/GameTheory/GameForm.lean"]
     paths += list((root / "EconCSLib/GameTheory/GameForm").rglob("*.lean"))
+    paths += [root / "EconCSLib/Math/Probability/JointPrefixes.lean"]
     paths += list((root / "EconCSLib/Math/Probability/PMF").rglob("*.lean"))
     paths += [root / "EconCSLib/Math/Probability/FiniteLaw.lean"]
     paths += list((root / "EconCSLib/Math/Probability/FiniteLaw").rglob("*.lean"))
@@ -218,6 +219,7 @@ OPT_IN = {
     EFG_PREFIX + "Execution.Objective",
     "EconCSLib.GameTheory.GameForm.LimitSPE",
     "EconCSLib.Math.Probability.FiniteLaw.Measure",
+    "EconCSLib.Math.Probability.JointPrefixes",
     "EconCSLib.Math.Probability.PMF.ToMeasure",
     "EconCSLib.Math.Probability.Effective.Analytic",
     "EconCSLib.Math.Probability.Effective.Semantics",

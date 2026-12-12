@@ -580,7 +580,6 @@ theorem PlayerKernelProfile.deviate_kernel_same
       (assembly := assembly) profile who strategy).kernel time
         ⟨some who, information⟩ =
       strategy.kernel time information := by
-  classical
   let : DecidableEq (Option N) := assembly.playerTagDecidableEq
   let (time : ℕ) : DecidablePred (· ∈ assembly.deviationSet who time) :=
     fun input => assembly.playerTagDecidableEq input.player (some who)
@@ -601,7 +600,6 @@ theorem PlayerKernelProfile.deviate_kernel_of_ne
       (assembly := assembly) profile who strategy).kernel time
         ⟨some other, information⟩ =
       profile.kernel time ⟨some other, information⟩ := by
-  classical
   let : DecidableEq (Option N) := assembly.playerTagDecidableEq
   let (time : ℕ) : DecidablePred (· ∈ assembly.deviationSet who time) :=
     fun input => assembly.playerTagDecidableEq input.player (some who)
@@ -682,7 +680,6 @@ theorem abstractKernel_apply_terminal
     assembly.abstractKernel profile time
         (presentation.information.informationAt time events) =
       0 := by
-  classical
   let := assembly.terminalInformationDecidable time
   let := assembly.playerInformationDecidable time
   rw [abstractKernel, Kernel.piecewise_apply]
@@ -706,7 +703,6 @@ theorem abstractKernel_apply_player
       profile.kernel time
         ⟨some i,
           presentation.information.informationAt time events⟩ := by
-  classical
   let := assembly.terminalInformationDecidable time
   let := assembly.playerInformationDecidable time
   rcases
@@ -736,7 +732,6 @@ theorem abstractKernel_apply_chance
         (presentation.information.informationAt time events) =
       assembly.chanceAbstractKernel time
         (presentation.information.informationAt time events) := by
-  classical
   let := assembly.terminalInformationDecidable time
   let := assembly.playerInformationDecidable time
   rcases assembly.chance_at time events hnonterminal hmover with

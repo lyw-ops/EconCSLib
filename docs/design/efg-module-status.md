@@ -186,6 +186,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.Math.Probability.FiniteLaw.Product` | Internal | Ordered finite dependent products |
 | `EconCSLib.Math.Probability.FiniteMarkovChain` | Internal | Exact finite absorbing-chain execution, full-domain absorption checking, and rational Bellman solving with explicit failure |
 | `EconCSLib.Math.Probability.FiniteMarkovChain.Semantics` | Internal | Analytic correctness of the exact chain checker and solver via the original first-hit law, reward integral, and duration integral |
+| `EconCSLib.Math.Probability.JointPrefixes` | Internal | Probability laws on sequences determined by joint finite prefixes |
 | `EconCSLib.Math.Probability.PMF.ToMeasure` | Internal | PMF/Giry bridge for analytic consumers |
 | `EconCSLib.Math.Probability.RationalIntervalUnion` | Internal | Pure exact inclusion-exclusion evaluator for finite rational interval-union descriptions |
 | `EconCSLib.Math.Probability.RationalIntervalUnion.Volume` | Internal | Set and unit-interval volume semantics of the rational event evaluator, including probability bounds |

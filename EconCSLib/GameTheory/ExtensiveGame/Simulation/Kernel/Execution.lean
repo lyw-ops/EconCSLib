@@ -325,7 +325,7 @@ theorem Policy.toMeasurable_stepKernel_apply_nonterminal
         0 := by
   let : MeasurableSpace A.State := ⊤
   let : MeasurableSpace (Σ state, A.Action state) := ⊤
-  erw [MeasurableKernelArena.ActionPolicy.stepKernel_apply_nonterminal
+  rw [MeasurableKernelArena.ActionPolicy.stepKernel_apply_nonterminal
     policy.toMeasurable _ state hstate, policy.toMeasurable_kernel_apply_nonterminal state hstate]
   have h := FiniteLaw.measure_bind
     ((policy state hstate).map (Sigma.mk state : A.Action state → Σ s, A.Action s))

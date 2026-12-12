@@ -6,6 +6,7 @@ Authors: EconCSLib contributors
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.Endpoint
+public import EconCSLib.Math.Probability.JointPrefixes
 public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 
 /-!
@@ -59,43 +60,16 @@ universe uS uA
 
 namespace MeasurableKernelArena
 
-section JointPrefixes
-
-open Preorder
-
-variable {S : Type*} [MeasurableSpace S]
-
-variable {μ ν : Measure (ℕ → S)}
-  (hprefix : ∀ n, μ.map (frestrictLe n) = ν.map (frestrictLe n))
-
-include hprefix in
-private lemma map_restrict_eq (I : Finset ℕ) : μ.map I.restrict = ν.map I.restrict := by
-  rw [← Finset.restrict₂_comp_restrict I.subset_Iic_sup_id,
-    ← Measure.map_map (Finset.measurable_restrict₂ _) (Finset.measurable_restrict _),
-    ← Measure.map_map (Finset.measurable_restrict₂ _) (Finset.measurable_restrict _)]
-  exact congrArg (Measure.map _) (hprefix (I.sup id))
-
-/-- Two probability laws on a countable product are equal exactly when all
-their initial finite-prefix marginals are equal. -/
+/-- The sequence-law criterion for unbundled probability measures. This
+specialization keeps the arena API while the proof lives in probability theory. -/
 theorem probabilityMeasure_eq_iff_map_frestrictLe_eq
+    {S : Type*} [MeasurableSpace S]
     (μ ν : Measure (ℕ → S))
-    [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] :
-    μ = ν ↔
-      ∀ horizon,
-        μ.map (frestrictLe horizon) =
-          ν.map (frestrictLe horizon) := by
-  refine ⟨fun h _ => h ▸ rfl, fun h => ?_⟩
-  let laws := fun I : Finset ℕ => μ.map I.restrict
-  have hμ : IsProjectiveLimit μ laws := fun _ => rfl
-  have hν : IsProjectiveLimit ν laws := fun I => (map_restrict_eq h I).symm
-  refine ext_of_generate_finite (measurableCylinders (fun _ : ℕ => S))
-    generateFrom_measurableCylinders.symm isPiSystem_measurableCylinders
-    (fun s hs => ?_) (by rw [measure_univ, measure_univ])
-  obtain ⟨I, event, hevent, rfl⟩ := (mem_measurableCylinders _).mp hs
-  rw [hμ.measure_cylinder _ hevent, hν.measure_cylinder _ hevent]
-
-end JointPrefixes
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    μ = ν ↔ ∀ horizon,
+      μ.map (Preorder.frestrictLe horizon) = ν.map (Preorder.frestrictLe horizon) :=
+  ProbabilityMeasure.toMeasure_injective.eq_iff.trans
+    (ProbabilityMeasure.ext_iff_map_frestrictLe ⟨μ, inferInstance⟩ ⟨ν, inferInstance⟩)
 
 variable {A : MeasurableKernelArena}
 
@@ -159,6 +133,23 @@ class PathExecution (policy : A.ActionPolicy)
   /-- The supplied coordinates are exact evaluations of the complete law. -/
   coordinate_eq : ∀ initialState time, coordinate initialState time =
     (path initialState).map (fun path => path time)
+
+/-- The trajectory and both kinds of observation are fixed by the policy.
+Two supplied implementations therefore agree as data. -/
+instance PathExecution.instSubsingleton (policy : A.ActionPolicy)
+    (hterminal : MeasurableSet A.terminalSet) :
+    Subsingleton (PathExecution policy hterminal) where
+  allEq x y := by
+    have hp : x.path = y.path := funext fun i => (x.path_eq i).trans (y.path_eq i).symm
+    have hf : x.prefixLaw = y.prefixLaw := by
+      funext i n
+      rw [x.prefix_eq, y.prefix_eq, hp]
+    have hc : x.coordinate = y.coordinate := by
+      funext i n
+      rw [x.coordinate_eq, y.coordinate_eq, hp]
+    cases x
+    cases y
+    congr
 
 /-- Infinite extension and its marginal measures exist as mathematical data.
 This theorem provides no executable selection of those measures. -/

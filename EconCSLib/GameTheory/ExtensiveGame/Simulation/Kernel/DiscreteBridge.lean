@@ -14,8 +14,8 @@ public import EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.
 
 The finite discrete executor computes `FiniteLaw` prefixes. A complete path
 measure is supplied separately. This module records equality with an analytic
-kernel presentation only from an explicit realization certificate; it no
-longer constructs a second Ionescu--Tulcea path measure on behalf of callers.
+kernel presentation from agreement of joint prefix laws. The compatibility
+lemma also accepts a full path-law certificate directly.
 -/
 
 @[expose] public section
@@ -31,17 +31,36 @@ local instance historyMeasurableSpace :
     MeasurableSpace (A.HistoryFrom start) :=
   ⊤
 
+section Realization
+
+variable (policy : A.StochasticHistoryPolicy start)
+  [MeasurableKernelArena.ActionPolicy.PathExecution
+    policy.toKernelPolicy.toMeasurable
+    (A.historyKernelArena start).toMeasurable_measurableSet_terminalSet]
+  (current : A.HistoryFrom start)
+  (supplied : ProbabilityMeasure (ℕ → A.HistoryFrom start))
+
+/-- Identify the supplied law with the analytic history process exactly when
+their joint prefix laws agree at every horizon. -/
+theorem pathLaw_eq_historyKernelArena_toMeasurable_pathMeasure_iff :
+    Arena.pathLaw policy current supplied =
+      policy.toKernelPolicy.toMeasurable.pathMeasure
+        (A.historyKernelArena start).toMeasurable_measurableSet_terminalSet current ↔
+      ∀ n, (supplied : Measure (ℕ → A.HistoryFrom start)).map (Preorder.frestrictLe n) =
+        (policy.toKernelPolicy.toMeasurable.pathMeasure
+          (A.historyKernelArena start).toMeasurable_measurableSet_terminalSet
+          current).map (Preorder.frestrictLe n) := by
+  have : IsProbabilityMeasure (policy.toKernelPolicy.toMeasurable.pathMeasure
+      (A.historyKernelArena start).toMeasurable_measurableSet_terminalSet current) :=
+    MeasurableKernelArena.ActionPolicy.pathMeasure_isProbability _ _ _
+  exact @MeasurableKernelArena.probabilityMeasure_eq_iff_map_frestrictLe_eq
+    (A.HistoryFrom start) _ _ _ supplied.property this
+
 /-- This compatibility lemma takes full path equality as a premise.
-`MeasurableKernelArena.probabilityMeasure_eq_iff_map_frestrictLe_eq` gives
+`pathLaw_eq_historyKernelArena_toMeasurable_pathMeasure_iff` gives
 that premise from agreement of all joint prefixes. Agreement of individual
 time marginals alone would be insufficient. -/
 theorem pathLaw_eq_historyKernelArena_toMeasurable_pathMeasure
-    (policy : A.StochasticHistoryPolicy start)
-    [MeasurableKernelArena.ActionPolicy.PathExecution
-      policy.toKernelPolicy.toMeasurable
-      (A.historyKernelArena start).toMeasurable_measurableSet_terminalSet]
-    (current : A.HistoryFrom start)
-    (supplied : ProbabilityMeasure (ℕ → A.HistoryFrom start))
     (realizes :
       (supplied : Measure (ℕ → A.HistoryFrom start)) =
         policy.toKernelPolicy.toMeasurable.pathMeasure
@@ -52,5 +71,7 @@ theorem pathLaw_eq_historyKernelArena_toMeasurable_pathMeasure
         (A.historyKernelArena start).toMeasurable_measurableSet_terminalSet
         current :=
   realizes
+
+end Realization
 
 end Arena

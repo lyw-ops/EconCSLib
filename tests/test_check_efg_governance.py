@@ -96,7 +96,10 @@ class EFGGovernanceTest(unittest.TestCase):
         group = {checks.EFG_PREFIX + name for name in (
             "Compiler.GameTreeOccurrenceObserved", "Winning.Basic", "FOSG.FOSG",
             "Simulation.Kernel.Arena", "Simulation.Presentation.Kernel.ProfileAssembly",
-        )} | {"EconCSLib.Math.Probability.PMF.ToMeasure"}
+        )} | {
+            "EconCSLib.Math.Probability.JointPrefixes",
+            "EconCSLib.Math.Probability.PMF.ToMeasure",
+        }
         self.register.write_text("".join(
             f"| `{name}` | Canonical | Test |\n" for name in sorted(self.registry | group)
         ))

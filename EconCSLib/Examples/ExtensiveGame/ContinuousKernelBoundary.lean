@@ -59,6 +59,18 @@ class AnalyticInput where
     @Measure.dirac (Σ _state : Set.Icc (0 : ℝ) 1, Unit)
       actionBundleMeasurable ⟨state, ()⟩
 
+/-- The specified transition and action laws determine both input kernels. -/
+instance AnalyticInput.instSubsingleton : Subsingleton AnalyticInput where
+  allEq x y := by
+    let := actionBundleMeasurable
+    have ht : x.transition = y.transition :=
+      Kernel.ext fun a => (x.transition_eq a).trans (y.transition_eq a).symm
+    have ha : x.action = y.action :=
+      Kernel.ext fun a => (x.action_eq a).trans (y.action_eq a).symm
+    cases x
+    cases y
+    congr
+
 /-- The supplied certificates are jointly realizable by the constant volume
 kernel and the measurable section of the state projection. -/
 theorem AnalyticInput.nonempty : Nonempty AnalyticInput := by

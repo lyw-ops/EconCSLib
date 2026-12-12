@@ -9,8 +9,9 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from scripts.check_efg_computability import (
-    MARKER,
+    DEFAULT_BASELINE,
     DEFAULT_CLASSIFICATION,
+    MARKER,
     ROOT,
     audited_modules,
     declaration_changes,
@@ -183,13 +184,87 @@ class EFGComputabilityTest(unittest.TestCase):
             },
         )
 
-    def test_all_modules_have_a_zero_boundary(self):
+    def test_only_reviewed_analytic_modules_can_leave_the_zero_boundary(self):
+        modules = audited_modules()
+        entries = load_baseline(DEFAULT_BASELINE)
         policy = json.loads(DEFAULT_CLASSIFICATION.read_text(encoding="utf-8"))
-        self.assertEqual(policy["zero_modules"], audited_modules())
-        self.assertEqual(review_violations(policy, [], audited_modules()), [])
-        sample = (audited_modules()[0], "unexpected")
-        errors = review_violations(policy, [sample], audited_modules())
+        owners = {module for module, _ in entries}
+        self.assertEqual(policy["zero_modules"], sorted(set(modules) - owners))
+        self.assertEqual(review_violations(policy, entries, modules), [])
+
+        # Reserve analytic constructions for these owners. A new entry in an
+        # existing discrete module must fail even if both ledgers are edited.
+        game = "EconCSLib.GameTheory.ExtensiveGame."
+        example = "EconCSLib.Examples.ExtensiveGame."
+        analytic = {
+            game + "Observed.Controlled.Compat.AnalyticLaw",
+            game + "Simulation.Kernel.Arena",
+            game + "Simulation.Kernel.EventPath",
+            game + "Simulation.Kernel.Execution",
+            game + "Simulation.Kernel.HistoryPath",
+            game + "Simulation.Kernel.RealizedInformation",
+            game + "Simulation.Kernel.StatePath",
+            game + "Simulation.Presentation.Chance.Measurable",
+            game + "Simulation.Presentation.Chance.MeasurableHistory",
+            game + "Simulation.Presentation.Chance.Realized",
+            game + "Simulation.Presentation.Kernel.Core",
+            example + "NonmeasurableFiberLegalityBoundary",
+            example + "ObservedChanceKernelBridgeBoundary",
+            example + "ObservedChanceMeasurableUncountableBoundary",
+            example + "ObservedKernelProfileAssemblyBoundary",
+        }
+        self.assertLessEqual(owners, analytic)
+        sample = (game + "Simulation.Kernel.FiniteExecution", "unexpected")
+        errors = review_violations(policy, entries + [sample], modules)
         self.assertTrue(any("protected executable boundary" in e for e in errors))
+
+    def test_unreviewed_baseline_entry_is_rejected(self):
+        policy = json.loads(DEFAULT_CLASSIFICATION.read_text(encoding="utf-8"))
+        record = policy["declarations"].pop()
+        errors = review_violations(policy, load_baseline(DEFAULT_BASELINE), audited_modules())
+        identity = f"{record['module']} :: {record['declaration']}"
+        self.assertIn(f"missing classification: {identity}", errors)
+
+    def test_analytic_module_still_protects_executable_operations(self):
+        policy = json.loads(DEFAULT_CLASSIFICATION.read_text(encoding="utf-8"))
+        identity = (
+            "EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.StatePath",
+            "MeasurableKernelArena.ActionPolicy.pathMeasure",
+        )
+        entries = load_baseline(DEFAULT_BASELINE)
+        self.assertIn(identity[0], {module for module, _ in entries})
+        self.assertNotIn(identity, entries)
+        errors = review_violations(policy, entries + [identity], audited_modules())
+        label = " :: ".join(identity)
+        self.assertIn(f"protected executable boundary regressed: {label}", errors)
+
+    def test_changed_reviewed_body_requires_new_evidence(self):
+        policy = json.loads(DEFAULT_CLASSIFICATION.read_text(encoding="utf-8"))
+        record = next(
+            row for row in policy["declarations"]
+            if row["declaration"] == "KernelArena.toMeasurable"
+        )
+        evidence = record["evidence"][0]
+        relative = Path(evidence["path"])
+        identity = (record["module"], record["declaration"])
+        sample = {
+            "declarations": [record], "zero_modules": [],
+            "protected_declarations": [], "external_data_interfaces": [],
+            "execution_regressions": [],
+        }
+        original = (ROOT / relative).read_text(encoding="utf-8")
+        with TemporaryDirectory() as directory:
+            project = Path(directory)
+            source = project / relative
+            source.parent.mkdir(parents=True)
+            source.write_text(original, encoding="utf-8")
+            with patch("scripts.check_efg_computability.ROOT", project):
+                self.assertEqual(review_violations(sample, [identity], [identity[0]]), [])
+                lines = original.splitlines()
+                lines[evidence["end_line"] - 1] += " -- changed implementation"
+                source.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                errors = review_violations(sample, [identity], [identity[0]])
+                self.assertTrue(any("changed review evidence" in e for e in errors))
 
     def test_generated_audit_uses_lean_environment_attribute(self):
         source = render_audit_source(["EconCSLib.Example"])

@@ -65,6 +65,20 @@ class EndpointExecution (policy : A.ActionPolicy)
   succ_eq : ∀ horizon,
     kernel (horizon + 1) = kernel horizon ∘ₖ policy.stepKernel hterminal
 
+/-- The zero and successor equations determine the supplied kernels uniquely. -/
+instance EndpointExecution.instSubsingleton (policy : A.ActionPolicy)
+    (hterminal : MeasurableSet A.terminalSet) :
+    Subsingleton (EndpointExecution policy hterminal) where
+  allEq x y := by
+    have h : x.kernel = y.kernel := by
+      funext n
+      induction n with
+      | zero => rw [x.zero_eq, y.zero_eq]
+      | succ n ih => rw [x.succ_eq, y.succ_eq, ih]
+    cases x
+    cases y
+    congr
+
 /-- Analytic iteration proves existence without extracting executable kernels. -/
 theorem EndpointExecution.nonempty (policy : A.ActionPolicy)
     (hterminal : MeasurableSet A.terminalSet) :
