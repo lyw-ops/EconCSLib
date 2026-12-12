@@ -233,6 +233,23 @@ def import_cycle(
     return None
 
 
+CONTROLLED = EFG_PREFIX + "Observed.Controlled."
+# Keep narrow imports usable without the stronger hypotheses of adjacent layers.
+CONTROLLED_EXCLUSIONS = {
+    CONTROLLED + "Infrastructure.Recall": {
+        CONTROLLED + "Infrastructure.Finite", EFG_PREFIX + "Execution.Length",
+        CONTROLLED + "Semantics",
+    },
+    CONTROLLED + "Morphism.Core": {
+        CONTROLLED + "Infrastructure.Subgame", CONTROLLED + "Infrastructure.Recall",
+        CONTROLLED + "Infrastructure.Finite", EFG_PREFIX + "Execution.Length",
+        CONTROLLED + "Semantics", CONTROLLED + "Law",
+    },
+    CONTROLLED + "Law.Discrete": {
+        CONTROLLED + "Law", EFG_PREFIX + "Execution.InfiniteTrajectory",
+        EFG_PREFIX + "Execution.Objective", "EconCSLib.Math.Probability.FiniteLaw.Measure",
+    },
+}
 STRUCTURAL_CORE = EFG_PREFIX + "Interface.StructuralCore"
 FINITE = EFG_PREFIX + "Interface.Execution.Finite"
 STRUCTURAL_IMPORTS = {
@@ -268,7 +285,10 @@ def run(root: Path) -> list[str]:
         errors.append("import cycle: " + " -> ".join(cycle))
     for name in sorted(REMOVED_MODULE_PATHS & graph.keys()):
         errors.append(f"retired module reintroduced: {name}")
-    for facade in (STRUCTURAL_CORE, FINITE):
+    facades = [STRUCTURAL_CORE, FINITE]
+    if CONTROLLED + "Morphism" in graph:
+        facades.append(CONTROLLED + "Morphism")
+    for facade in facades:
         if facade not in graph:
             errors.append(f"missing facade {facade}")
             continue
@@ -294,12 +314,17 @@ def run(root: Path) -> list[str]:
     if actual != expected:
         errors.append(f"finite execution dependency change: {sorted(actual ^ expected)}")
 
+    for leaf, excluded in CONTROLLED_EXCLUSIONS.items():
+        if leaf in graph:
+            for dep in sorted(closure(graph, leaf) & excluded):
+                errors.append(f"unexpected dependency of {leaf}: {dep}")
+
     stable = closure(graph, "EconCSLib")
     if FINITE not in graph["EconCSLib"]:
         errors.append(f"root must import {FINITE}")
     for name in sorted(stable | finite):
         if name in OPT_IN or name.startswith((
-            EFG_PREFIX + "Relations.", "EconCSLib.Examples", "EconCSLib.OpenProblem",
+            EFG_PREFIX + "Relations.", CONTROLLED, "EconCSLib.Examples", "EconCSLib.OpenProblem",
         )):
             errors.append(f"opt-in dependency in stable surface: {name}")
     for module in sorted(scoped):

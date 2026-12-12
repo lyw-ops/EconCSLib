@@ -23,6 +23,7 @@ assumptions needed only by particular semantics or algorithms:
 Arena
   → ControlledGame
   → histories and complete plays
+  → ControlledDecisionGame
   → ControlledObservedGame
 ```
 
@@ -38,12 +39,15 @@ Arena
   state remain distinct.
 - `Arena.CompletePlayFromHistory` represents both infinite play and finite play
   by stuttering after a terminal history.
-- `ControlledObservedGame` adds public/private observations, decision
-  information, information-indexed actions, and raw pure strategies.
-  `AllDecisionInfoRepresented` is the optional no-junk certificate asserting
-  that every declared strategy coordinate comes from a concrete nonterminal
-  player decision; the carrier does not bake this modelling assumption into
-  its data.
+- `ControlledDecisionGame` associates each genuine player decision with an
+  information value and an equivalence between abstract and concrete actions.
+  A strategy chooses actions on `RepresentedInfo`, the subtype of values
+  witnessed by a decision history.
+- `ControlledObservedGame` adds private and public observations. The optional
+  `AllDecisionInfoRepresented` hypothesis certifies that all declared values
+  occur. Under it, `rawPureStrategyEquiv` identifies plans on the whole carrier
+  with strategies on represented information. See the
+  [client migration guide](efg-api-migration.md#controlled-decision-information).
 
 Its universe mapping is
 `base : ControlledGame.{uN, uA, uS} N`: both the concrete action fiber and

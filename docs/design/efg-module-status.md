@@ -47,8 +47,22 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.ImperfectInformation` | Frontend | Compact finite-state information-labeled syntax |
 | `EconCSLib.GameTheory.ExtensiveGame.Interface.Execution.Finite` | Canonical | Bounded deterministic and finite-law execution facade |
 | `EconCSLib.GameTheory.ExtensiveGame.Interface.StructuralCore` | Canonical | Six-module structural facade for Arena, reachability, typed histories, complete plays, and payoff-free observed control |
-| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled` | Canonical | Payoff-free observations and information-indexed pure strategies |
-| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.WellFormed` | Canonical | Represented-information certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled` | Canonical | Observation-free decision core, optional private/public observation extension, represented strategy coordinates, bijective player relabeling, pure-profile reindexing, and external root presentations |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Core` | Canonical | Reachable no-chance mover helpers, pure-profile history execution, and player-strategy play compatibility |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Finite` | Canonical | Uniform history-length, finite reachable-action/represented-information, and finite-EFG certificate package |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Quasi` | Canonical | Objective-free quasistrategy permissions, refinement, and play compatibility |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Recall` | Canonical | Personal decisions, own-decision histories, classic recall, event-clock signal/public recall, optional silent-event trace builders, no-absent-mindedness, and recall certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Subgame` | Canonical | Occurrence-sensitive continuations, lawful/complete subgame systems, and bijective player-relabel transport |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.WellFormed` | Canonical | Raw strategy comparison, represented-information certificates and optional mover normalization |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Law` | Canonical | Per-root lawful complete-path marginals, measurable interpretations, honest history-transform/terminal-history laws, execution-coherence certificates, realizations, and strict-Iso bridges |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Law.Discrete` | Canonical | Payoff-free discrete chance kernels, raw `BoundedHistoryLawFamily`, and normalized/legal/absorbing/executor-consistent `CertifiedBehavioralExecutionLaw` |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Law.DiscretePath` | Canonical | Supplied discrete behavioral complete-path laws with exact executable `FiniteLaw` marginal and legality certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism` | Canonical | Declaration-free aggregate facade for payoff-free structural, lawful-subgame, recall, and objective-semantics morphism leaves |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Core` | Canonical | Payoff-free Hom, information refinement, strict Iso, carrier/history/action/strategy maps, root-presentation comparison, inverse, and Iso algebra |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Objective` | Canonical | Pure execution and terminal-objective transport under strict Iso and directional information refinement, each with an explicit objective-compatibility square |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Recall` | Canonical | Strict-Iso preservation of personal decisions, own-decision histories, event-clock signal histories, and classic/event-clock private/public recall |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Subgame` | Canonical | Strict-Iso preservation of occurrence-sensitive continuation, lawful roots, and selected/complete subgame systems |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Semantics` | Canonical | Concrete pure terminal/path-objective continuation and SPE plus payoff-free evaluator-relative continuation transfer |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.KernelWeakSimulation` | Internal | Positive-fuel weak/stuttering kernel simulation |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.Morphism` | Internal | Arena homomorphism, simulation, bisimulation, and weak simulation |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.StochasticNaturality` | Canonical | Exact finite-law history-execution naturality under strict arena isomorphisms |

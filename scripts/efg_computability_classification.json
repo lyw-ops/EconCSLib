@@ -46,7 +46,21 @@
     "EconCSLib.GameTheory.ExtensiveGame.Interface.Execution.Finite",
     "EconCSLib.GameTheory.ExtensiveGame.Interface.StructuralCore",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Core",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Finite",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Quasi",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Recall",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Subgame",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.WellFormed",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Law",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Law.Discrete",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Law.DiscretePath",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Core",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Objective",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Recall",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Subgame",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Semantics",
     "EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.KernelWeakSimulation",
     "EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.Morphism",
     "EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.StochasticNaturality",
@@ -108,7 +122,21 @@
       "checks": "A terminal mover label creates no pure or behavioral strategy obligation.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/TerminalMoverIgnored.lean",
-        "sha256": "54c97cd135803f21dc2d0883786a1413362ed6175f8450bb2e04106f25af68c3"
+        "sha256": "2b2aaab8228d5de1bb8a96f397b2d0644dfb26dc84ed64b4c198ca3d38d1f086"
+      }
+    },
+    {
+      "checks": "A declared empty-action coordinate with no witness blocks raw strategies. A represented profile still exists.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/ObservedInfoRealization.lean",
+        "sha256": "6e869709e7e653ba87391ad5665e0190e504cddc49e03b68b16dc4fd6c1c7130"
+      }
+    },
+    {
+      "checks": "Raw strategy restriction is invertible under full representation. Exact execution follows the player on the first move and the chance kernel on the second.",
+      "evidence": {
+        "path": "tests/ControlledGameClients.lean",
+        "sha256": "8abbed0149556195f1f9cc90e5eb632ee3c558dcfc097eb108d0f773735ae890"
       }
     }
   ]

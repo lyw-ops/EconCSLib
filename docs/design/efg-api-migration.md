@@ -70,7 +70,58 @@ each labeled state. A strategy chooses a single abstract action per
 witnessed information set. `actionAt_same_info` compares actions after
 inverse transport through the two state-specific equivalences.
 
+## Controlled decision information
+
+Consider a game in which every actual decision has information value
+`false`. The developer also declares a value `true` with no legal actions.
+A plan on every declared value would have to choose an impossible action.
+[The regression example](../../EconCSLib/Examples/ExtensiveGame/ObservedInfoRealization.lean)
+proves that there is no such plan and that a represented profile still exists.
+
+- Use `ControlledDecisionGame` for decision information alone. The observed
+  version extends it with signals. A record literal can still supply the
+  inherited fields directly. A positional constructor must supply the parent.
+- Pass `Arena.IsDecision` to `infoAt` and `actionEquiv`. Use
+  `Arena.isDecision_of_not_isTerminal` at a boundary with a nonterminal proof.
+  A witness now stores `decision` in place of `nonterminal`.
+- Apply a `PureStrategy` to a represented value from `representedInfoAt`.
+  Use `RawPureStrategy` and `RawPureProfile` for the previous domain.
+  `AllDecisionInfoRepresented` gives a reversible restriction via
+  `rawPureStrategyEquiv`. A terminal state labelled with a mover still
+  contributes no decision.
+- `ControlledGame.unfold` is a transparent abbreviation. The historical
+  `ExtensiveGame.unfold_toArena` projection simplifies before its argument
+  so that the result is the canonical arena unfolding.
+
+### Optional controlled modules
+
+The following suffixes are relative to
+`EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled`.
+
+| Module | Contract |
+|---|---|
+| `Infrastructure.Recall` | Separate own-decision recall and event-clock signals. A silent signal builder may hide the event count. |
+| `Infrastructure.Finite`, `Infrastructure.Quasi` | Finite presentations and sets of permitted actions are independent assumptions. |
+| `Infrastructure.Core`, `Infrastructure.Subgame` | Pure execution and lawful roots use complete history occurrences. |
+| `Semantics` | Terminal objectives need a termination certificate. Standard pure SPE quantifies over all lawful roots. |
+| `Morphism.Core`, `Morphism` | The core defines maps, refinements and isomorphisms. The aggregate adds subgame, recall and objective transport. |
+| `Law.Discrete` | A behavioral profile plus the chance kernel determines exact finite-horizon history laws. |
+| `Law`, `Law.DiscretePath` | The caller supplies a probability law with legal paths and correct marginals at each starting history. Coherence across roots requires separate evidence. |
+
+The [executable clients](../../tests/ControlledGameClients.lean) check strategy
+restriction, isomorphism and alternating player/chance execution. The
+controlled subgame-perfect predicates quantify over a specified strategy
+space. They do not establish a general existence theorem for all trees.
+
 ## Review
+
+The controlled-game migration brings fourteen additional canonical modules
+under the API freeze. Its inventory includes the represented strategy carrier,
+raw strategy comparison and complete-information certificate. The former
+witness structure moves to `ControlledDecisionGame`. The observed namespace
+retains an abbreviation for clients. In addition to the strategy changes,
+four proof-valued helpers are now theorems and the history unfolding is an
+abbreviation. Subsequent additions remain subject to the API-growth check.
 
 The [module register](efg-module-status.md) defines which modules are built
 and audited. The declaration inventory records explicit public names in

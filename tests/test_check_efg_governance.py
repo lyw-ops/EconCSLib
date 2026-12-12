@@ -47,6 +47,24 @@ class EFGGovernanceTest(unittest.TestCase):
         self.write(carrier, f"public import {self.analytic}\n")
         self.assertIn(f"opt-in dependency in stable surface: {self.analytic}", checks.run(self.root))
 
+    def test_controlled_leaf_import_boundaries(self):
+        for leaf, excluded in checks.CONTROLLED_EXCLUSIONS.items():
+            with self.subTest(leaf=leaf):
+                middle = checks.CONTROLLED + "Intermediate"
+                target = min(dep for dep in excluded if dep.startswith(checks.CONTROLLED))
+                self.write(leaf, f"public import {middle}\n")
+                self.write(middle, f"public import {target}\n")
+                self.write(target, "")
+                entries = self.registry | {leaf, middle, target}
+                self.register.write_text("".join(
+                    f"| `{name}` | Canonical | Test |\n" for name in sorted(entries)
+                ))
+                self.assertIn(f"unexpected dependency of {leaf}: {target}", checks.run(self.root))
+                self.write(middle, "")
+                self.assertEqual(checks.run(self.root), [])
+                for module in entries - self.registry:
+                    checks.module_path(module, self.root).unlink()
+
     def test_duplicate_status_row(self):
         self.register.write_text(self.register.read_text() * 2)
         self.assertTrue(any("duplicate module" in e for e in checks.run(self.root)))
