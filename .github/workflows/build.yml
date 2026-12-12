@@ -55,6 +55,12 @@ jobs:
           lake env lean tests/FiniteLawMeasureSmoke.lean
           lake env lean tests/FiniteLawClients.lean
 
+      - name: Validate exact finite absorbing chains
+        run: |
+          lake env lean tests/FiniteMarkovChainSmoke.lean
+          lake env lean tests/FiniteMarkovChainAudit.lean
+          lake env lean tests/FiniteMarkovChainClients.lean
+
       - name: Check Lean sources for placeholders
         run: python3 scripts/check_lean_placeholders.py EconCSLib
 
