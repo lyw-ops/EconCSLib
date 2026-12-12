@@ -79,7 +79,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.FinitePureNash` | Internal | Executable finite-horizon Nash checking over the original root-bound pure strategy and unilateral-deviation spaces |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Game` | Canonical | State-payoff observed-game information, two-way payoff attachment/erasure, bijective player/payoff reindexing, external root presentations, and compatibility names for controlled lawful systems |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.General` | Canonical | Finite rational laws over behavioral plans |
-| `EconCSLib.GameTheory.ExtensiveGame.Observed.InfiniteExecution` | Canonical | Observed behavioral indexing and finite-marginal certificates for supplied infinite execution |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.InfiniteExecution` | Internal | Index a supplied path law by a behavioral policy and specialize the initial marginal |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Kuhn` | Canonical | Finite hypotheses and behavioral-to-mixed realization |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.KuhnConditioning.Core` | Internal | Posterior products and recall identities |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.KuhnConditioning.Execution` | Internal | Sequential posterior execution equality |
@@ -106,7 +106,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.KernelWeakSimulation` | Internal | Positive-fuel weak/stuttering kernel simulation |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.Morphism` | Internal | Arena homomorphism, simulation, bisimulation, and weak simulation |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.StochasticNaturality` | Canonical | Exact finite-law history-execution naturality under strict arena isomorphisms |
-| `EconCSLib.GameTheory.ExtensiveGame.Relations.Preservation` | Canonical | Formal preservation-matrix certificate aliases, coupling interfaces, and compiler-specific strict/weak packages |
+| `EconCSLib.GameTheory.ExtensiveGame.Relations.Preservation` | Experimental | Comparison of relation strengths and candidate coupling and compiler certificates |
 | `EconCSLib.GameTheory.ExtensiveGame.StochasticGameTree` | Frontend | Finite stochastic occurrence-sensitive tree syntax |
 | `EconCSLib.GameTheory.ExtensiveGame.Strategy` | Historical | State-indexed Arena strategies without observed information |
 | `EconCSLib.GameTheory.ExtensiveGame.Structural.Basic` | Canonical | Minimal payoff-free `Arena` and `ControlledGame` carriers |

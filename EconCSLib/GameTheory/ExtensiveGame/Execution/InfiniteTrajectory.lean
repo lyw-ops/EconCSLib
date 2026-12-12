@@ -38,11 +38,18 @@ namespace Arena
 
 variable {A : Arena} {start : A.State}
 
-local macro "finiteLawMeasure(" law:term ")" : term =>
+namespace MarginalNotation
+
+/-- Dirac interpretation for statements about supplied path marginals. -/
+scoped macro "finiteLawMeasure(" law:term ")" : term =>
   `(($law).atoms.foldr
       (fun atom rest =>
         (atom.2 : ENNReal) • Measure.dirac atom.1 + rest)
       0)
+
+end MarginalNotation
+
+open scoped MarginalNotation
 
 private theorem finiteLawMeasure_pure
     {X : Type*} [MeasurableSpace X] (outcome : X) :

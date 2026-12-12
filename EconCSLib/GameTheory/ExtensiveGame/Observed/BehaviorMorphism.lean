@@ -700,7 +700,7 @@ the root predicate is a lawful standard-subgame system. The caller controls how 
 probability law with possible fuel-exhaustion mass (`none`) is evaluated. -/
 def IsBehavioralNashOnRootsAtFuel
     (G : ObservedChanceGame N U)
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     (roots : G.observed.RootPresentation)
@@ -717,7 +717,7 @@ def IsBehavioralNashOnRootsAtFuel
 conservative, lawful subgame system of the observed game. -/
 def IsBehavioralSubgamePerfectOnAtFuel
     (G : ObservedChanceGame N U)
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     (system : G.observed.SubgameSystem)
@@ -734,7 +734,7 @@ def IsBehavioralSubgamePerfectOnAtFuel
 root. -/
 def IsBehavioralStandardSubgamePerfectAtFuel
     (G : ObservedChanceGame N U)
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     (system : G.observed.CompleteSubgameSystem)
@@ -842,6 +842,7 @@ def behavioralContinuationGameFormIso
 /-- The continuation game-form isomorphism is compatible with a common
 functional on payoff laws. -/
 theorem behavioralContinuationGameFormIso_utilityCompatible
+    {V : Type uV}
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     [(state : H.observed.base.State) →
@@ -860,7 +861,7 @@ theorem behavioralContinuationGameFormIso_utilityCompatible
 /-- Behavioral Nash equilibrium transfers in both directions at every
 corresponding bounded continuation. -/
 theorem behavioralContinuationIsNash_iff
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     [(state : H.observed.base.State) →
@@ -888,7 +889,7 @@ theorem behavioralContinuationIsNash_iff
 Nash equilibrium on explicitly corresponding root presentations in both
 directions. -/
 theorem isBehavioralNashOnRootsAtFuel_iff
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     [(state : H.observed.base.State) →

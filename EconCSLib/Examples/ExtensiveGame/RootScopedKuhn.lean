@@ -35,6 +35,10 @@ does not challenge either root-scoped construction, finite Kuhn rootwise-Nash
 transfer, or the usual realization equivalence at one selected root. Mixed and
 behavioral strategies also remain different strategy objects even where their
 induced laws agree.
+
+The final section removes recall from the same arena. Its two decisions
+then share a key. `Forgetful.fresh_not_mixed` proves that no mixed plan can
+reproduce the law of two independent behavioral coin tosses.
 -/
 
 @[expose] public section
@@ -615,18 +619,6 @@ private theorem payoffOutcome_ne_of_first_ne
       h
   exact hne (by simpa [payoffOutcome] using hfirst)
 
-private theorem FiniteLaw.mass_map_of_injective
-    {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (law : FiniteLaw α) (f : α → β)
-    (hf : Function.Injective f) (outcome : α) :
-    (law.map f).mass (f outcome) = law.mass outcome := by
-  unfold FiniteLaw.mass FiniteLaw.eventMass
-  rw [FiniteLaw.map_atoms, List.map_map]
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro atom _
-  simp [hf.eq_iff]
-
 private theorem FiniteLaw.mass_bind_bool
     {α : Type*} [DecidableEq α]
     (law : FiniteLaw Bool) (next : Bool → FiniteLaw α)
@@ -645,13 +637,6 @@ private theorem FiniteLaw.mass_bind_bool
           Bool.true_eq_false, decide_false, decide_true, ite_false, ite_true, zero_add, add_mul, ih]
       · rw [add_assoc]
       · rw [add_left_comm]
-
-private theorem FiniteLaw.Equivalent.mass
-    {α : Type*} [DecidableEq α]
-    {left right : FiniteLaw α} (h : left.Equivalent right)
-    (outcome : α) :
-    left.mass outcome = right.mass outcome := by
-  exact h.eventMass (fun candidate => decide (candidate = outcome))
 
 private theorem behavioralLaw_initial_apply_false
     (behavioral : observed.BehavioralProfile)
@@ -1057,5 +1042,80 @@ theorem correlatedPlan_deviationCoveredAtSelectedRoot
             correlatedProfile () source)
           current fuel) := by
   exact (realizationAt current offPath fuel correlatedProfile).2 () target
+
+/-! ### Repeating one information key changes the payoff law
+
+Keep the same two-step arena and erase both the clock and the first action
+from decision information. A complete plan must repeat its first action.
+Fresh behavioral sampling can produce two different actions.
+-/
+
+namespace Forgetful
+
+/-- The two moves share one information key and the same Boolean action labels. -/
+def game : ObservedGame Unit (Bool × Bool) where
+  base := base
+  Observation := fun _ => Unit
+  PublicObservation := Unit
+  observe := fun _ _ => ()
+  publicObserve := fun _ => ()
+  publicOf := fun _ _ => ()
+  observe_public := fun _ _ => rfl
+  InfoState := fun _ => Unit
+  infoObserve := fun _ _ => ()
+  infoAt := fun _ _ _ _ => ()
+  infoAt_observe := fun _ _ _ _ => rfl
+  InfoAction := fun _ _ => Bool
+  actionEquiv := fun history _ hmover _ => actionEquiv history.1 hmover
+
+/-- Use the same terminal-payoff executor as in the perfect-recall game. -/
+def arena : ObservedChanceGame Unit (Bool × Bool) :=
+  ObservedChanceGame.ofNoChance game base_noChance
+
+/-- Terminal decisions depend only on the common arena. -/
+local instance : (s : arena.observed.base.State) → Decidable (arena.observed.base.isTerminal s) :=
+  inferInstanceAs ((s : chanceGame.observed.base.State) →
+    Decidable (chanceGame.observed.base.isTerminal s))
+
+/-- Toss a fresh fair coin at every visit to the single decision key. -/
+def fresh : game.BehavioralProfile := fun _ _ => fairCoin
+
+private def different : Option (Unit → Bool × Bool) → ℚ
+  | none => 0
+  | some pay => if (pay ()).1 = (pay ()).2 then 0 else 1
+
+private theorem pure_agrees (plan : game.PureProfile) :
+    (arena.behavioralStoppedPayoffLawFrom
+      (plan.toBehavioral game) initialRoot 2).expectRat different = 0 := by
+  let key := game.representedInfoAt initialRoot () rfl ⟨false⟩
+  have h : plan = fun _ _ => plan () key := by
+    funext i information
+    cases i
+    have hk : information = key := Subtype.ext rfl
+    rw [hk]
+  rw [h]
+  generalize plan () key = choice
+  cases choice <;> decide +kernel
+
+/-- Behavioral play disagrees with every distribution over pure plans.
+The probability of a mismatch is one half under fresh sampling and zero
+under any mixed strategy. -/
+theorem fresh_not_mixed (profile : game.MixedProfile) :
+    ¬ (arena.behavioralStoppedPayoffLawFrom fresh initialRoot 2).Equivalent
+      (arena.mixedStoppedPayoffLawFrom profile initialRoot 2) := by
+  have hcoin :
+      (arena.behavioralStoppedPayoffLawFrom fresh initialRoot 2).expectRat different = 1 / 2 := by
+    decide +kernel
+  intro heq
+  have h := FiniteLaw.equivalent_iff_expectRat.mp heq different
+  unfold ObservedChanceGame.mixedStoppedPayoffLawFrom at h
+  erw [hcoin, FiniteLaw.expectRat_bind] at h
+  have zero : (fun plan : game.PureProfile => (arena.behavioralStoppedPayoffLawFrom
+      (plan.toBehavioral game) initialRoot 2).expectRat different) = fun _ => 0 :=
+    funext pure_agrees
+  erw [zero, FiniteLaw.expectRat_const] at h
+  norm_num at h
+
+end Forgetful
 
 end Examples.RootScopedKuhn

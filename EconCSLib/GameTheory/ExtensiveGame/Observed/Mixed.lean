@@ -171,7 +171,9 @@ theorem pureProfile_toBehavioral_toHistoryPolicy_of_mover
 
 /-- Bounded optional-payoff law of a mixed contingent-plan profile.
 
-Every player independently samples a complete pure plan once.  Conditional on
+At `current`, each player draws a fresh complete plan from the original
+mixed strategy, independently of the other players. This law does not
+condition on play reaching `current` from the initial history. Conditional on
 that sampled pure profile, play uses point-mass behavioral choices at player
 information states and the declared chance kernel at chance histories. -/
 def mixedStoppedPayoffLawFrom [Fintype N] [LinearOrder N]
@@ -226,7 +228,7 @@ continuations.
 The same ex-ante mixed contingent-plan profile must be Nash in the bounded
 continuation at every declared root. -/
 def IsMixedNashOnRootsAtFuel [Fintype N] [LinearOrder N]
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     (roots : G.observed.RootPresentation)
@@ -243,7 +245,7 @@ def IsMixedNashOnRootsAtFuel [Fintype N] [LinearOrder N]
 /-- Bounded mixed-strategy subgame perfection on an explicit, possibly
 conservative, lawful subgame system. -/
 def IsMixedSubgamePerfectOnAtFuel [Fintype N] [LinearOrder N]
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     (system : G.observed.SubgameSystem)
@@ -260,7 +262,7 @@ def IsMixedSubgamePerfectOnAtFuel [Fintype N] [LinearOrder N]
 /-- Bounded standard mixed-strategy SPE on every structurally lawful subgame
 root. -/
 def IsMixedStandardSubgamePerfectAtFuel [Fintype N] [LinearOrder N]
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     (system : G.observed.CompleteSubgameSystem)
@@ -556,7 +558,7 @@ def mixedLawGameFormIso [Fintype N] [LinearOrder N]
 /-- Strict isomorphisms preserve mixed Nash equilibrium at corresponding
 bounded continuations. -/
 theorem mixedLawIsNash_iff [Fintype N] [LinearOrder N]
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     [(state : H.observed.base.State) →
@@ -584,7 +586,7 @@ theorem mixedLawIsNash_iff [Fintype N] [LinearOrder N]
 /-- Strict observed chance-EFG isomorphisms preserve bounded mixed Nash on
 explicitly corresponding root presentations in both directions. -/
 theorem isMixedNashOnRootsAtFuel_iff [Fintype N] [LinearOrder N]
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     [(state : H.observed.base.State) →

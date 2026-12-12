@@ -19,13 +19,7 @@ and finite-marginal agreement is an explicit certificate.
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory
-open scoped ENNReal
-
-local macro "finiteLawMeasure(" law:term ")" : term =>
-  `(($law).atoms.foldr
-      (fun atom rest =>
-        (atom.2 : ENNReal) • Measure.dirac atom.1 + rest)
-      0)
+open scoped Arena.MarginalNotation
 
 namespace ExtensiveGame.ObservedChanceGame.BehavioralProfile
 
@@ -69,33 +63,6 @@ theorem pathLaw_initial
       Measure.dirac current :=
   Arena.pathLaw_initial
     (toHistoryPolicy G profile) current supplied finiteMarginal
-
-/-- At every event time, a supplied behavioral path law agrees with the
-bounded behavioral finite-law executor when the caller supplies the exact
-marginal certificate. -/
-theorem pathLaw_finiteMarginal_eq_stochasticHistoryLawFrom_finiteLawMeasure
-    [(state : G.observed.base.State) →
-      Decidable (G.observed.base.isTerminal state)]
-    [MeasurableSpace
-      (G.observed.base.toArena.HistoryFrom G.observed.base.init)]
-    (profile : G.observed.BehavioralProfile)
-    (current :
-      G.observed.base.toArena.HistoryFrom G.observed.base.init)
-    (supplied : ProbabilityMeasure
-      (ℕ → G.observed.base.toArena.HistoryFrom G.observed.base.init))
-    (finiteMarginal :
-      ∀ time,
-        (supplied : Measure
-          (ℕ → G.observed.base.toArena.HistoryFrom G.observed.base.init)).map
-            (fun path => path time) =
-          finiteLawMeasure(G.observed.base.toArena.stochasticHistoryLawFrom
-              (toHistoryPolicy G profile) current time))
-    (time : ℕ) :
-    (pathLaw G profile current supplied).map (fun path => path time) =
-      finiteLawMeasure(G.observed.base.toArena.stochasticHistoryLawFrom
-          (toHistoryPolicy G profile) current time) :=
-  Arena.pathLaw_finiteMarginal_eq_stochasticHistoryLawFrom_finiteLawMeasure
-    (toHistoryPolicy G profile) current supplied finiteMarginal time
 
 /-- Behavioral almost-sure termination under a caller-supplied complete path
 law. -/

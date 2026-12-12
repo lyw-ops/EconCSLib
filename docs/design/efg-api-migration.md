@@ -150,9 +150,10 @@ state-payoff adapters, including `Observed.Controlled.Compat`.
 
 Consider a single player who remembers the first of two Boolean decisions.
 Choose one of the two constant plans by a fair coin. The initial payoff law
-records only matching pairs. Starting afresh after the first action was
-`false` gives a fair second action. No one behavioral profile realizes both
-laws. [RootScopedKuhn](../../EconCSLib/Examples/ExtensiveGame/RootScopedKuhn.lean)
+records only matching pairs. Starting with the **original** mixed law
+at the history after `false` gives a fair second action. Conditioning on
+reaching that history would instead leave only the always-false plan.
+No one behavioral profile realizes both fresh-start laws. [RootScopedKuhn](../../EconCSLib/Examples/ExtensiveGame/RootScopedKuhn.lean)
 proves this separation and gives realization and deviation coverage for
 each separately selected root.
 
@@ -165,7 +166,10 @@ each separately selected root.
 - `Observed.DeferredSampling.Realization` samples independent action tables
   for a finite presentation without absent-mindedness. The
   [repeated-key game](../../EconCSLib/Examples/ExtensiveGame/AbsentMinded.lean)
-  demonstrates why erasing the current key requires freshness.
+  demonstrates why erasing the current key requires freshness. In
+  `RootScopedKuhn.Forgetful.fresh_not_mixed`, two decisions share a Boolean
+  action key. Independent tosses disagree with probability one half.
+  Every mixed plan assigns probability zero to that event.
 - `Observed.KuhnConditioning.Realization` proves the designated-root Nash
   equivalence for a behavioral profile and **its** sampled mixed profile.
   Utilities must respect finite-law equivalence. Deviation witnesses may
@@ -185,7 +189,20 @@ The proof-valued `isLawful`, `mapLawfulSubgameRoot`, `mapChanceState`,
 `FinitePureNash.strategicForm` is a transparent abbreviation. Simplification
 of membership in `FinitePureNash.all` goes to the Boolean checker. Apply
 `mem_all_iff_isNashEquilibrium` explicitly for the strategic predicate.
-The new inventory covers 26 additional canonical modules and 492 explicit
+For the complete-history result use
+`finiteLawMixedToBehavioral_boundedHistoryLaw` in place of
+`mixedToBehavioral_stoppedHistoryLawFrom`. The corresponding payoff theorem
+is `mixedToBehavioral_stoppedPayoffLawFrom`. The deviation witness in
+`behavioralToMixedContinuationHom_outcomeDeviationCompleteAt` now applies at
+any history, before choosing designated roots. State and action universes
+can differ in the deferred sampling and conditioning theorems.
+
+The internal `Observed.InfiniteExecution` adapter specializes the initial
+marginal. Use the supplied marginal certificate directly at other times.
+The strategy and chance tags describe discrete data. The unused analytic
+tags are omitted. `Relations.Preservation` remains experimental until
+clients exercise its coupling and compiler certificates.
+The new inventory covers 24 additional canonical modules and 474 explicit
 declarations. It preserves every previously registered entry.
 
 ## Review

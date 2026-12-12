@@ -190,10 +190,10 @@
       }
     },
     {
-      "checks": "One correlated plan is realized root by root with deviation coverage. No single behavioral profile matches both the initial law and the fresh continuation law.",
+      "checks": "The same mixed profile is realized root by root but has no common realization for two fresh starts. After erasing recall, fresh behavioral sampling disagrees with every mixed profile.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/RootScopedKuhn.lean",
-        "sha256": "a118af3c569d3d9aba81cecd8092786b2157d22e4a75a893866b0453898f9158"
+        "sha256": "86e1fbd5234437ef964b031d6434aa3b0d8a1fb90eb7699f1963f0fe1165cde8"
       }
     },
     {

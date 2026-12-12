@@ -540,10 +540,18 @@ theorem posteriorMixedHistoryLawAlong_eq_behavioral
               Arena.History.append_snoc] using
                 ihAction
 
-/-- From the selected root itself, an arbitrary mixed profile and its
-root-scoped conditional behavioralization have identical bounded complete
-history laws. -/
-theorem mixedToBehavioral_stoppedHistoryLawFrom
+/-- Finite rational mixed-to-behavioral realization at every finite
+execution depth, without a finite information-state hypothesis.
+
+This is the implemented Kuhn boundary beyond finite information carriers.
+The mixed carrier is a `FiniteLaw` over complete pure plans, the player type
+is finite, and the conclusion is `FiniteLaw.Equivalent` of bounded
+complete-history laws at one selected root.
+The theorem permits infinitely many information states and arbitrarily long
+plays, but it does not assert equality of an infinite path measure or an
+arbitrary-measure realization. See [Kuhn 1953, §4 and Thm. 4] for the finite
+perfect-recall theorem. -/
+theorem finiteLawMixedToBehavioral_boundedHistoryLaw
     [Fintype N] [LinearOrder N]
     [∀ (i : N) (information : G.observed.RepresentedInfo i),
       DecidableEq
@@ -595,41 +603,6 @@ theorem mixedToBehavioral_stoppedHistoryLawFrom
   simpa [mixedStoppedHistoryLawFrom]
     using hrealization
 
-/-- Finite rational mixed-to-behavioral realization at every finite
-execution depth, without a finite information-state hypothesis.
-
-This is the implemented Kuhn boundary beyond finite information carriers.
-The mixed carrier is a `FiniteLaw` over complete pure plans, the player type
-is finite, and the conclusion is `FiniteLaw.Equivalent` of bounded
-complete-history laws at one selected root.
-The theorem permits infinitely many information states and arbitrarily long
-plays, but it does not assert equality of an infinite path measure or an
-arbitrary-measure realization. See [Kuhn 1953, §4 and Thm. 4] for the finite
-perfect-recall theorem. -/
-theorem finiteLawMixedToBehavioral_boundedHistoryLaw
-    [Fintype N] [LinearOrder N]
-    [∀ (i : N) (information : G.observed.RepresentedInfo i),
-      DecidableEq
-        (G.observed.InfoAction i information.1)]
-    [(state : G.observed.base.State) →
-      Decidable
-        (G.observed.base.isTerminal state)]
-    (certificate : G.observed.RecallCertificate)
-    (profile : G.observed.MixedProfile)
-    (offPath : G.observed.BehavioralProfile)
-    (current :
-      G.observed.base.toArena.HistoryFrom
-        G.observed.base.init)
-    (fuel : ℕ) :
-    (G.mixedStoppedHistoryLawFrom profile current fuel).Equivalent
-      (G.observed.base.toArena.stochasticHistoryLawFrom
-        (BehavioralProfile.toHistoryPolicy G
-          (certificate.behavioralizeMixedProfileFrom
-            G.observed current profile offPath))
-        current fuel) :=
-  G.mixedToBehavioral_stoppedHistoryLawFrom
-    certificate profile offPath current fuel
-
 /-- Root-scoped conditional behavioralization preserves the complete bounded
 optional-payoff law of every arbitrary mixed profile. -/
 theorem mixedToBehavioral_stoppedPayoffLawFrom
@@ -659,7 +632,7 @@ theorem mixedToBehavioral_stoppedPayoffLawFrom
   · exact FiniteLaw.Equivalent.of_eq
       (G.mixedStoppedPayoffLawFrom_eq_map_history
         profile current fuel)
-  exact (G.mixedToBehavioral_stoppedHistoryLawFrom
+  exact (G.finiteLawMixedToBehavioral_boundedHistoryLaw
     certificate profile offPath current fuel).map G.stoppedPayoffAtHistory
 
 

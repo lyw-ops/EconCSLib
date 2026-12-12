@@ -25,9 +25,7 @@ predicate records the additional reverse semantic coverage needed for
 two-way equilibrium transfer.
 
 The concrete models below are discrete: chance and strategic randomization
-use `FiniteLaw`.  `StrategicMode.analyticGeneral` is only a classification tag for
-future measurable semantics; no analytic strategy carrier is constructed or
-claimed here.
+use finite rational laws. No measurable strategy carrier is assumed.
 
 ## Main definitions
 
@@ -52,7 +50,7 @@ claimed here.
 
 namespace ExtensiveGame.ObservedChanceGame
 
-universe uN uU uAS uO uI uP uStrategy uOutcome uV
+universe uN uU uA uS uO uI uP uStrategy uOutcome uV
 
 variable {N : Type uN} {U : Type uU} {Outcome : Type uOutcome} {V : Type uV}
 
@@ -152,7 +150,7 @@ def PayoffLawEquivalentAt
   S.OutcomeLawEquivalentAt T
     G.stoppedPayoffAtHistory source target current fuel
 
-/-- Equality under every player-indexed utility functional of the payoff law.
+/-- Equality under a chosen player-indexed functional of the payoff law.
 
 This includes expected utility when `utility` is expectation, but does not
 hard-code linear preferences into the EFG semantics. -/
@@ -249,8 +247,8 @@ theorem CompleteHistoryLawEquivalentAt.payoff
     S.PayoffLawEquivalentAt T source target current fuel :=
   h.mappedOutcome G.stoppedPayoffAtHistory
 
-/-- Payoff-law equality implies equality under any law utility, including
-expected utility where defined. -/
+/-- Equivalent payoff laws yield the same utility when the functional
+respects finite-law equivalence. -/
 theorem PayoffLawEquivalentAt.utility
     {S T : G.BoundedCompleteHistorySemantics}
     [(state : G.observed.base.State) →
@@ -401,7 +399,7 @@ The equal action/state universe is the existing `FreshQueryTree` execution
 boundary; it is not a restriction on the general observed-game carrier. -/
 theorem behavioralToMixedCompleteHistoryRealization
     (G :
-      ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+      ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [Fintype N] [LinearOrder N]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
@@ -440,7 +438,7 @@ theorem mixedToBehavioral_completeHistoryLawEquivalentAt
       (certificate.behavioralizeMixedProfileFrom
         G.observed current profile offPath)
       current fuel :=
-  G.mixedToBehavioral_stoppedHistoryLawFrom
+  G.finiteLawMixedToBehavioral_boundedHistoryLaw
     certificate profile offPath current fuel
 
 /-- The mixed-to-behavioral perfect-recall realization preserves optional

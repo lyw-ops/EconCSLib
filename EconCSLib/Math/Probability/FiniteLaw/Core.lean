@@ -377,18 +377,22 @@ theorem mass_pure [DecidableEq α] (outcome target : α) :
     (pure outcome).mass target = if outcome = target then 1 else 0 := by
   simp [mass, eventMass, pure]
 
+/-- An injective relabeling preserves the mass of each outcome at its image. -/
+theorem mass_map_of_injective [DecidableEq α] [DecidableEq β]
+    (law : FiniteLaw α) (f : α → β) (hf : Function.Injective f) (outcome : α) :
+    (law.map f).mass (f outcome) = law.mass outcome := by
+  unfold mass
+  rw [eventMass_map]
+  simp only [Function.comp_def, hf.eq_iff]
+
 /-- Mapping along an equivalence transports point masses through its unique
 preimage. -/
 theorem mass_map_equiv [DecidableEq α] [DecidableEq β]
-  (law : FiniteLaw α) (equivalence : α ≃ β) (target : β) :
+    (law : FiniteLaw α) (equivalence : α ≃ β) (target : β) :
     (law.map equivalence).mass target =
       law.mass (equivalence.symm target) := by
-  unfold mass eventMass
-  rw [map_atoms, List.map_map]
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro atom _
-  simp [equivalence.eq_symm_apply]
+  simpa only [Equiv.apply_symm_apply] using
+    law.mass_map_of_injective equivalence equivalence.injective (equivalence.symm target)
 
 /-- Point mass of a finite bind is the finite weighted sum of continuation
 point masses. -/
@@ -740,6 +744,11 @@ theorem Equivalent.eventMass {left right : FiniteLaw α}
   apply NNRat.cast_injective (α := ℚ)
   rw [← expectRat_indicator, ← expectRat_indicator]
   exact (equivalent_iff_expectRat.mp h) _
+
+/-- Equivalent laws give the same probability to each decidable singleton. -/
+theorem Equivalent.mass [DecidableEq α] {left right : FiniteLaw α}
+    (h : left.Equivalent right) (outcome : α) : left.mass outcome = right.mass outcome :=
+  h.eventMass (fun candidate => decide (candidate = outcome))
 
 theorem Equivalent.bind {left right : FiniteLaw α}
     (h : left.Equivalent right)

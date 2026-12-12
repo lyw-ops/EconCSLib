@@ -18,7 +18,7 @@ continuations transfer.
 
 namespace ExtensiveGame.ObservedChanceGame
 
-universe uN uU uAS uO uI uP
+universe uN uU uA uS uO uI uP
 
 variable {N : Type uN} {U : Type uU}
 
@@ -26,7 +26,7 @@ variable {N : Type uN} {U : Type uU}
 a complete pure plan from a behavioral profile gives exactly the same bounded
 complete-history law as sampling locally during play. -/
 theorem behavioralToMixed_stoppedHistoryLawFrom_of_noAbsentMindedness
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [Fintype N] [LinearOrder N]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
@@ -88,7 +88,7 @@ theorem behavioralToMixed_stoppedHistoryLawFrom_of_noAbsentMindedness
 /-- Compatibility wrapper under the stronger traditional finite Kuhn
 hypotheses. -/
 theorem behavioralToMixed_stoppedHistoryLawFrom
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [Fintype N] [LinearOrder N]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
@@ -119,7 +119,7 @@ theorem behavioralToMixed_stoppedHistoryLawFrom
 payoff law at every continuation root under finite represented information and no
 absent-mindedness. -/
 theorem behavioralToMixed_stoppedPayoffLawFrom_of_noAbsentMindedness
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [Fintype N] [LinearOrder N]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
@@ -149,7 +149,7 @@ theorem behavioralToMixed_stoppedPayoffLawFrom_of_noAbsentMindedness
 /-- Compatibility wrapper for payoff-law preservation under the stronger
 traditional finite Kuhn hypotheses. -/
 theorem behavioralToMixed_stoppedPayoffLawFrom
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [Fintype N] [LinearOrder N]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
@@ -178,7 +178,7 @@ theorem behavioralToMixed_stoppedPayoffLawFrom
 /-- Finite, non-absent-minded behavioral strategies and their independently
 pre-sampled mixed plans have equivalent payoff laws at every declared root. -/
 theorem behavioralToMixedContinuationHom_of_noAbsentMindedness
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [Fintype N] [LinearOrder N]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
@@ -197,7 +197,7 @@ theorem behavioralToMixedContinuationHom_of_noAbsentMindedness
 
 /-- The semantic behavioral-to-mixed realization uses the identity root map. -/
 theorem behavioralToMixedContinuationHom_of_noAbsentMindedness_declaredRootSurjective
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [DecidableEq N]
     (_h : G.observed.FiniteNoAbsentMindednessHypotheses)
     (roots : G.observed.RootPresentation)
@@ -210,7 +210,7 @@ theorem behavioralToMixedContinuationHom_of_noAbsentMindedness_declaredRootSurje
 /-- A utility that respects finite-law equivalence agrees on behavioral play
 and its independently pre-sampled mixed realization. -/
 theorem behavioralToMixedContinuationHom_of_noAbsentMindedness_utilityCompatible
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [Fintype N] [LinearOrder N]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
@@ -234,8 +234,8 @@ theorem behavioralToMixedContinuationHom_of_noAbsentMindedness_utilityCompatible
 /-- Mixed bounded Nash reflects to behavioral bounded Nash for every utility
 that respects semantic equality of finite laws. -/
 theorem isBehavioralNashOnRootsAtFuel_of_behavioralToMixed_of_noAbsentMindedness
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
-    [Fintype N] [LinearOrder N] [Preorder V]
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
+    {V : Type*} [Fintype N] [LinearOrder N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     (h : G.observed.FiniteNoAbsentMindednessHypotheses)
@@ -295,7 +295,7 @@ theorem isBehavioralNashOnRootsAtFuel_of_behavioralToMixed_of_noAbsentMindedness
 /-- Perfect-recall compatibility wrapper for semantic continuation
 realization. -/
 theorem behavioralToMixedContinuationHom
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [Fintype N] [LinearOrder N]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
@@ -312,7 +312,7 @@ theorem behavioralToMixedContinuationHom
 
 /-- The perfect-recall semantic realization uses the identity root map. -/
 theorem behavioralToMixedContinuationHom_declaredRootSurjective
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [DecidableEq N]
     (h : G.observed.FiniteKuhnHypotheses)
     (roots : G.observed.RootPresentation)
@@ -325,7 +325,7 @@ theorem behavioralToMixedContinuationHom_declaredRootSurjective
 /-- Perfect-recall compatibility wrapper for equivalence-respecting utility
 compatibility. -/
 theorem behavioralToMixedContinuationHom_utilityCompatible
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
     [Fintype N] [LinearOrder N]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
@@ -346,8 +346,8 @@ theorem behavioralToMixedContinuationHom_utilityCompatible
 
 /-- Perfect-recall compatibility wrapper for one-way Nash reflection. -/
 theorem isBehavioralNashOnRootsAtFuel_of_behavioralToMixed
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
-    [Fintype N] [LinearOrder N] [Preorder V]
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
+    {V : Type*} [Fintype N] [LinearOrder N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     (h : G.observed.FiniteKuhnHypotheses)
@@ -367,8 +367,8 @@ theorem isBehavioralNashOnRootsAtFuel_of_behavioralToMixed
 /-- Two-way bounded Nash transfer follows from rootwise semantic coverage of
 arbitrary mixed deviations and an equivalence-respecting utility. -/
 theorem isBehavioralNashOnRootsAtFuel_iff_mixed_of_deviationComplete
-    (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
-    [Fintype N] [LinearOrder N] [Preorder V]
+    (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
+    {V : Type*} [Fintype N] [LinearOrder N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     (h : G.observed.FiniteKuhnHypotheses)

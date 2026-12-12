@@ -31,11 +31,12 @@ surjectivity.
 
 A second, deliberately stronger continuation-wide certificate requires one
 global behavioralization map to satisfy the same equations at every
-continuation root.  It induces a `ContinuationGameForm.Hom` and bounded Nash on
-presentation-designated continuations
-transfer.  Perfect recall alone should not be used to construct this stronger
-certificate for arbitrary mixed profiles: ex-ante correlations between a
-player's choices can make root-scoped conditioning depend on the continuation.
+continuation root. It induces a `ContinuationGameForm.Hom` and transfers
+bounded Nash on designated continuations. At each new root
+`mixedStoppedPayoffLawFrom` samples the original plan law afresh. Conditioning
+on reaching that root from the initial history would instead update the plan
+law. With perfect recall, realization at each chosen root still need not give
+one strategy for all such fresh starts. See `Examples.RootScopedKuhn`.
 
 `FiniteKuhnHypotheses` records the assumptions used by the constructive
 root-scoped theorem in `KuhnConditioning`: perfect recall and finitely
@@ -64,8 +65,8 @@ behavioral execution.
 * `MixedBehavioralContinuationRealization.continuationHom`.
 * `MixedBehavioralContinuationRealization.isNashOnRootsAtFuel_iff`.
 
-The concrete conditional construction and the resulting unconditional
-bounded Kuhn Nash-on-designated-continuations theorems are in `KuhnConditioning`.
+The conditional construction and its bounded Nash theorem under finite
+perfect recall are in `KuhnConditioning.Realization`.
 
 ## Source boundary
 
@@ -168,15 +169,8 @@ strictly weaker property consumed there. -/
 def toMixed {i : N}
     [Fintype (G.RepresentedInfo i)] [LinearOrder (G.RepresentedInfo i)]
     (strategy : G.BehavioralStrategy i) :
-    G.MixedStrategy i := by
-  change
-    (information : G.RepresentedInfo i) →
-      FiniteLaw (G.InfoAction i information.1) at strategy
-  change
-    FiniteLaw
-      ((information : G.RepresentedInfo i) →
-        G.InfoAction i information.1)
-  exact FiniteLaw.fintypePi strategy
+    G.MixedStrategy i :=
+  FiniteLaw.fintypePi (X := fun info : G.RepresentedInfo i => G.InfoAction i info.1) strategy
 
 /-- The sampled pure plan has exactly the declared behavioral action law at
 each information state. -/
@@ -599,7 +593,7 @@ presentation-designated continuations in the representation-neutral mixed
 continuation family. -/
 theorem isMixedNashOnRootsAtFuel_iff_continuationFamily
     (G : ObservedChanceGame N U)
-    [Fintype N] [LinearOrder N] [DecidableEq N] [Preorder V]
+    {V : Type uV} [Fintype N] [LinearOrder N] [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable
         (G.observed.base.isTerminal state)]
@@ -740,9 +734,9 @@ theorem lawHom_outcomeDeviationCompleteAt
   exact hrealizes
 
 /-- Root-scoped realization preserves and reflects Nash equilibrium for every
-functional on the complete payoff law. -/
+utility that agrees on equivalent payoff laws. -/
 theorem isNash_iff
-    [Preorder V]
+    {V : Type uV} [Preorder V]
     (R : G.MixedBehavioralRealizationAt current fuel)
     (utility :
       FiniteLaw (Option (N → U)) → N → V)
@@ -816,10 +810,11 @@ end MixedBehavioralRealizationAt
 /-- A single mixed-to-behavioral strategy map that realizes complete laws and
 all unilateral deviations at every continuation root.
 
-This is intentionally stronger than a root-scoped Kuhn certificate.  Supplying
-it is sufficient for Nash on presentation-designated continuations transfer;
-`FiniteKuhnHypotheses` alone is not claimed
-to imply it for arbitrary mixed profiles. -/
+The `continuationHom` construction needs literal equality of outcomes for
+its identity outcome map. Here that means equality of the lists of weighted
+atoms, a stronger condition than the observational `FiniteLaw.Equivalent`
+used by `MixedBehavioralRealizationAt`. Restricting to a single root forgets
+this extra structure via `FiniteLaw.Equivalent.of_eq`. -/
 structure MixedBehavioralContinuationRealization
     (G : ObservedChanceGame N U)
     [Fintype N] [LinearOrder N]
@@ -960,7 +955,7 @@ theorem continuationHom_outcomeDeviationCompleteAt
 /-- A continuation-wide realization preserves and reflects bounded Nash on
 presentation-designated continuations. -/
 theorem isNashOnRootsAtFuel_iff
-    [Preorder V]
+    {V : Type uV} [Preorder V]
     (R : G.MixedBehavioralContinuationRealization fuel)
     (roots : G.observed.RootPresentation)
     (utility :

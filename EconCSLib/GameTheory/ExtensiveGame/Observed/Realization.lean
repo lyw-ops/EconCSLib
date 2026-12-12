@@ -151,7 +151,7 @@ theorem behavioralProfile_realizesVia
 /-- Strict observed chance-EFG isomorphisms preserve Nash equilibrium stated
 directly over bounded behavioral outcome laws. -/
 theorem behavioralLawIsNash_iff
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     [(state : H.observed.base.State) →
@@ -268,7 +268,7 @@ theorem behavioralLawGameFormHom_strategySurjective
 /-- Nash equilibrium of a lifted fine behavioral law reflects to its coarse
 source through any chance-aware information refinement. -/
 theorem behavioralLawIsNash_of_map
-    [DecidableEq N] [Preorder V]
+    {V : Type uV} [DecidableEq N] [Preorder V]
     [(state : G.observed.base.State) →
       Decidable (G.observed.base.isTerminal state)]
     [(state : H.observed.base.State) →

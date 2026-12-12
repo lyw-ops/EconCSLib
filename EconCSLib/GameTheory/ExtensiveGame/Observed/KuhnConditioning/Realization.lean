@@ -23,42 +23,10 @@ that target. They do not assert equality of arbitrary infinite path measures.
 
 namespace ExtensiveGame.ObservedChanceGame
 
-universe uN uU uAS uO uI uP
+universe uN uU uA uS uO uI uP
 
 variable {N : Type uN} {U : Type uU}
-  (G : ObservedChanceGame.{uN, uU, uAS, uAS, uO, uI, uP} N U)
-
-/-- Root-scoped conditional behavioralization preserves the semantic payoff
-law of every mixed profile.
-
-This morphism already gives exact outcome-law realization.  Two-way Nash
-transfer additionally needs semantic coverage of arbitrary behavioral
-deviations, proved separately from the law equality. -/
-theorem mixedToBehavioralLawHomAt
-    [Fintype N] [LinearOrder N]
-    [∀ (i : N)
-      (information : G.observed.RepresentedInfo i),
-      DecidableEq
-        (G.observed.InfoAction i information.1)]
-    [(state : G.observed.base.State) →
-      Decidable
-        (G.observed.base.isTerminal state)]
-    (certificate : G.observed.RecallCertificate)
-    (current :
-      G.observed.base.toArena.HistoryFrom
-        G.observed.base.init)
-    (offPath : G.observed.BehavioralProfile)
-    (fuel : ℕ) :
-    ∀ profile,
-      (G.mixedStoppedPayoffLawFrom
-        profile current fuel).Equivalent
-      (G.behavioralStoppedPayoffLawFrom
-        (certificate.behavioralizeMixedProfileFrom
-          G.observed current profile offPath)
-        current fuel) :=
-  fun profile =>
-    G.mixedToBehavioral_stoppedPayoffLawFrom
-      certificate profile offPath current fuel
+  (G : ObservedChanceGame.{uN, uU, uA, uS, uO, uI, uP} N U)
 
 /-- Replacing one root-scoped behavioralized component by an arbitrary
 behavioral strategy has the same bounded history law as replacing the source
@@ -566,10 +534,9 @@ theorem behavioralToMixedContinuationHom_outcomeDeviationCompleteAt
       Decidable
         (G.observed.base.isTerminal state)]
     (h : G.observed.FiniteKuhnHypotheses)
-    (roots : G.observed.RootPresentation)
     (profile : G.observed.BehavioralProfile)
     (fuel : ℕ) :
-    ∀ current, roots.IsRoot current →
+    ∀ current,
       ∀ (i : N) (targetMixed : G.observed.MixedStrategy i),
         ∃ sourceBehavior : G.observed.BehavioralStrategy i,
           (G.mixedStoppedPayoffLawFrom
@@ -584,7 +551,7 @@ theorem behavioralToMixedContinuationHom_outcomeDeviationCompleteAt
       DecidableEq
         (G.observed.InfoAction i information.1) :=
     (h.finiteDecisionPresentation i).2 information
-  intro current _ i targetMixed
+  intro current i targetMixed
   let mixedDeviation :
       G.observed.MixedProfile :=
     Function.update
@@ -645,7 +612,7 @@ Each declared root has its own deviation witness. The conclusion compares
 Nash predicates for a behavioral profile and its independently sampled table. -/
 theorem isBehavioralNashOnRootsAtFuel_iff_mixed
     [Fintype N] [LinearOrder N]
-    [Preorder V]
+    {V : Type*} [Preorder V]
     [(state : G.observed.base.State) →
       Decidable
         (G.observed.base.isTerminal state)]
@@ -666,14 +633,14 @@ theorem isBehavioralNashOnRootsAtFuel_iff_mixed
   exact
     G.isBehavioralNashOnRootsAtFuel_iff_mixed_of_deviationComplete
       h roots utility hutility profile fuel
-      (G.behavioralToMixedContinuationHom_outcomeDeviationCompleteAt
-        h roots profile fuel)
+      (fun current _ => G.behavioralToMixedContinuationHom_outcomeDeviationCompleteAt
+        h profile fuel current)
 
 /-- Constructive root-scoped Kuhn realization gives two-way Nash transfer for
-every utility functional on the complete bounded payoff law. -/
+every utility that agrees on equivalent bounded payoff laws. -/
 theorem finiteKuhn_isNash_iff
     [Fintype N] [LinearOrder N]
-    [Preorder V]
+    {V : Type*} [Preorder V]
     [(state : G.observed.base.State) →
       Decidable
         (G.observed.base.isTerminal state)]

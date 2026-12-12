@@ -183,8 +183,8 @@ theorem mapChanceState {G H : ObservedGame N U} (e : G.Iso H)
 /-- A strict structural isomorphism of observed EFGs that also preserves every
 chance kernel exactly under the dependent action equivalence. -/
 structure Iso (G H : ObservedChanceGame N U) where
-  /-- Strict isomorphism of observations, public states, information actions,
-  payoffs, and presentation-designated continuation roots. -/
+  /-- Strict isomorphism preserving observations, public states, information
+  actions and terminal payoffs. A choice of continuation roots is external. -/
   observedIso : G.observed.Iso H.observed
   /-- Chance laws commute exactly with action relabeling. -/
   map_chanceKernel :
