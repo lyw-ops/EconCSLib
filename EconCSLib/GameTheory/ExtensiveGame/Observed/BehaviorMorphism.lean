@@ -190,7 +190,6 @@ theorem trans_mapBehavioralProfile {K : ObservedGame N U}
     (profile : G.BehavioralProfile) :
     (e.trans f).mapBehavioralProfile profile =
       f.mapBehavioralProfile (e.mapBehavioralProfile profile) := by
-  classical
   funext i targetInformation
   have hrepresented :
       (e.trans f).representedInfoEquiv i =

@@ -509,7 +509,6 @@ theorem behavioralize_behavioralToMixed_at_append
           i hmover
             (G.base.toArena.isDecision_of_not_isTerminal
               finish hnonterminal))) := by
-  classical
   let hdecision :=
     G.base.toArena.isDecision_of_not_isTerminal
       finish hnonterminal

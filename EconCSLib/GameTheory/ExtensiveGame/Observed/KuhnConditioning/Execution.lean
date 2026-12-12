@@ -24,17 +24,6 @@ namespace ExtensiveGame.ObservedChanceGame
 
 variable {N U : Type*} (G : ObservedChanceGame N U)
 
-private theorem FiniteLaw.bind_pure_const_equivalent
-    {α β : Type*} (law : FiniteLaw α) (value : β) :
-    (law.bind fun _ => FiniteLaw.pure value).Equivalent
-      (FiniteLaw.pure value) := by
-  intro observable
-  change
-    (law.bind fun _ => FiniteLaw.pure value).expectRat observable =
-      (FiniteLaw.pure value).expectRat observable
-  rw [FiniteLaw.expectRat_bind, FiniteLaw.expectRat_pure]
-  exact FiniteLaw.expectRat_const law (observable value)
-
 -- Expose one player's next action before sampling the remaining plan. Only
 -- observations with a positive marginal require a matching continuation.
 private theorem bind_independent_observation
@@ -149,7 +138,6 @@ private theorem realizesAfter_player
             (certificate.behavioralizeMixedProfileFrom
               G.observed root profile offPath))
         current (fuel + 1)) := by
-  classical
   let current :
       G.observed.base.toArena.HistoryFrom
         G.observed.base.init :=
@@ -390,7 +378,6 @@ theorem posteriorMixedHistoryLawAlong_eq_behavioral
             (certificate.behavioralizeMixedProfileFrom
               G.observed root profile offPath))
         current fuel) := by
-  classical
   induction fuel generalizing finish posteriorProfile with
   | zero =>
       simpa [Arena.stochasticHistoryLawFrom] using

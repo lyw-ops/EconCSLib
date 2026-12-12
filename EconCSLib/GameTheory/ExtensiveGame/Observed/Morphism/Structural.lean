@@ -493,7 +493,6 @@ theorem refl_infoActionEquivAt
 @[simp]
 theorem refl_mapProfile (profile : G.PureProfile) :
     (refl G).mapProfile profile = profile := by
-  classical
   have hrepresented (i : N) :
       (refl G).representedInfoEquiv i =
         Equiv.refl (G.RepresentedInfo i) := by
@@ -835,7 +834,6 @@ theorem trans_mapProfile {K : ObservedGame N U}
     (profile : G.PureProfile) :
     (e.trans f).mapProfile profile =
       f.mapProfile (e.mapProfile profile) := by
-  classical
   funext i targetInformation
   have hrepresented :
       (e.trans f).representedInfoEquiv i =

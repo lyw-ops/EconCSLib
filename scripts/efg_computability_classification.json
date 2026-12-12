@@ -193,7 +193,7 @@
       "checks": "The same mixed profile is realized root by root but has no common realization for two fresh starts. After erasing recall, fresh behavioral sampling disagrees with every mixed profile.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/RootScopedKuhn.lean",
-        "sha256": "86e1fbd5234437ef964b031d6434aa3b0d8a1fb90eb7699f1963f0fe1165cde8"
+        "sha256": "1c80b70b00c705fb74d9e729c5c44c4fb25dd8cf1719986726ff9f83512c2e25"
       }
     },
     {

@@ -57,6 +57,8 @@ structure FiniteLaw (α : Type uα) where
 
 namespace FiniteLaw
 
+variable {α : Type uα} {β : Type uβ} {γ : Type uγ}
+
 /-- Two finite laws are equal when their weighted atom lists are equal.
 
 The normalization field is proof-valued, so no separate proof equality is
@@ -396,7 +398,7 @@ theorem mass_map_equiv [DecidableEq α] [DecidableEq β]
 
 /-- Point mass of a finite bind is the finite weighted sum of continuation
 point masses. -/
-theorem mass_bind [DecidableEq β]
+theorem mass_bind {β : Type*} {α : Type*} [DecidableEq β]
     (law : FiniteLaw α) (next : α → FiniteLaw β) (target : β) :
     (law.bind next).mass target =
       (law.atoms.map fun atom =>
@@ -421,6 +423,25 @@ theorem mass_bind [DecidableEq β]
           by_cases heq : innerOutcome = target
           · simp [heq, mul_add]
           · simp [heq]
+
+/-- Split the mass of a Boolean mixture into its two weighted contributions. -/
+theorem mass_bind_bool [DecidableEq α]
+    (law : FiniteLaw Bool) (next : Bool → FiniteLaw α)
+    (outcome : α) :
+    (law.bind next).mass outcome =
+      law.mass false * (next false).mass outcome +
+        law.mass true * (next true).mass outcome := by
+  rw [mass_bind]
+  unfold mass eventMass
+  induction law.atoms with
+  | nil => simp
+  | cons atom atoms ih =>
+      rcases atom with ⟨choice, weight⟩
+      cases choice <;>
+        simp only [List.map_cons, List.sum_cons, Bool.false_eq_true,
+          Bool.true_eq_false, decide_false, decide_true, ite_false, ite_true, zero_add, add_mul, ih]
+      · rw [add_assoc]
+      · rw [add_left_comm]
 
 /-- An outcome absent from all positive atoms has zero total mass. -/
 theorem mass_eq_zero_of_not_hasPositiveAtom [DecidableEq α]
@@ -654,6 +675,14 @@ theorem expectRat_bind (law : FiniteLaw α)
   unfold expectRat
   rw [bind_atoms]
   exact expectRat_bind_atoms law.atoms next value
+
+/-- Ignoring the input and always returning the same point law preserves that law. -/
+theorem bind_pure_const_equivalent (law : FiniteLaw α) (value : β) :
+    (law.bind fun _ => pure value).Equivalent (pure value) := by
+  intro observable
+  change (law.bind fun _ => pure value).expectRat observable = (pure value).expectRat observable
+  rw [expectRat_bind, expectRat_pure]
+  exact expectRat_const law (observable value)
 
 /-- Exact expectations depend only on an observable's values at positive
 atoms. -/

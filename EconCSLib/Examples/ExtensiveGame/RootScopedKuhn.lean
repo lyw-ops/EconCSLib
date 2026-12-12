@@ -619,25 +619,6 @@ private theorem payoffOutcome_ne_of_first_ne
       h
   exact hne (by simpa [payoffOutcome] using hfirst)
 
-private theorem FiniteLaw.mass_bind_bool
-    {α : Type*} [DecidableEq α]
-    (law : FiniteLaw Bool) (next : Bool → FiniteLaw α)
-    (outcome : α) :
-    (law.bind next).mass outcome =
-      law.mass false * (next false).mass outcome +
-        law.mass true * (next true).mass outcome := by
-  rw [FiniteLaw.mass_bind]
-  unfold FiniteLaw.mass FiniteLaw.eventMass
-  induction law.atoms with
-  | nil => simp
-  | cons atom atoms ih =>
-      rcases atom with ⟨choice, weight⟩
-      cases choice <;>
-        simp only [List.map_cons, List.sum_cons, Bool.false_eq_true,
-          Bool.true_eq_false, decide_false, decide_true, ite_false, ite_true, zero_add, add_mul, ih]
-      · rw [add_assoc]
-      · rw [add_left_comm]
-
 private theorem behavioralLaw_initial_apply_false
     (behavioral : observed.BehavioralProfile)
     (second : Bool) :
