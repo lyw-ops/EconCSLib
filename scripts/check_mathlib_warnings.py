@@ -27,6 +27,7 @@ FORBIDDEN = {
     "maxSynthPendingDepth",
 }
 OPTION_SETTER = re.compile(r"(?:^|\.)(?:Options|KVMap|Option)\.set\w*$")
+CODE_LINE_LIMIT = 10_000
 DIAGNOSTICS = {"check", "eval", "print", "reduce", "guard_msgs", "lint"}
 
 
@@ -44,11 +45,24 @@ def source_violations(path: Path, root: Path) -> list[str]:
     except (OSError, UnicodeError, lean.LexError) as exc:
         return [f"{relative}: {exc}"]
     errors = []
+    if text.count("\n") >= CODE_LINE_LIMIT:
+        # Preserve literal spans (including multi-line strings), skipping comment trivia.
+        code_lines = set()
+        line, end = 1, 0
+        for token in tokens:
+            line += text.count("\n", end, token.start)
+            end = token.end
+            parts = text[token.start:end].split("\n")
+            code_lines.update(line + i for i, part in enumerate(parts) if part.strip())
+            line += len(parts) - 1
+        if len(code_lines) > CODE_LINE_LIMIT:
+            errors.append(f"{relative}: exceeds {CODE_LINE_LIMIT} non-comment code lines")
     previous = ""
     for token in tokens:
         value = token.value
         name = value.rsplit(".", 1)[-1]
         if (name in FORBIDDEN or value.startswith("linter.")
+                or value in {"axiom", "axioms", "unsafe", "opaque", "partial", "extern"}
                 or OPTION_SETTER.search(value)
                 or (previous == "import" and value == "Mathlib")
                 or (previous == "#" and value in DIAGNOSTICS)):
@@ -75,10 +89,18 @@ def configuration_violations(root: Path) -> list[str]:
         errors.append("lakefile.toml: preserve the Lean module and Mathlib style settings")
     libs = config.get("lean_lib", [])
     # The last matching library owns a module. The narrower root must come last.
-    if [lib["name"] for lib in libs] != ["EconCSLib", "EconCSLib.OpenProblem"]:
+    if [lib["name"] for lib in libs] != [
+        "EconCSLib", "EconCSLib.OpenProblem", "EconCSLibLinters"
+    ]:
         errors.append("lakefile.toml: check the stable and open-problem library roots")
     for lib in libs:
-        expected = {} if lib["name"] == "EconCSLib.OpenProblem" else {"warningAsError": True}
+        if lib["name"] != "EconCSLibLinters" and lib.get("plugins") != ["EconCSLibLinters:shared"]:
+            errors.append(f"{lib['name']}: the long-proof plugin is required")
+        if lib["name"] == "EconCSLibLinters" and (
+            lib.get("roots") != ["EconCSLibLinters"] or lib.get("srcDir") != "scripts/ci"
+        ):
+            errors.append("lakefile.toml: unexpected linter plugin source")
+        expected = {"warningAsError": True} if lib["name"] == "EconCSLib" else {}
         if lib.get("leanOptions", {}) != expected:
             errors.append(f"{lib['name']}: unexpected compiler or linter overrides")
     for section in [config, *libs]:
@@ -147,7 +169,9 @@ def main() -> int:
         return 1
     return (run(["lake", "build", *modules], building=True)
             or run(["lake", "exe", "lint-style", *modules])
-            or lint_declarations(modules))
+            or lint_declarations(modules)
+            or run(["lake", "env", "lean", "-DwarningAsError=true", "--run",
+                    "scripts/ci/DeclarationAudit.lean", *modules]))
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 # Lean style and API migration for v4.36
 
-EconCSLib uses the compiler settings in [Lean Pool's Lake file](https://github.com/LeanPool/lean-pool/blob/main/lakefile.toml)
-and follows its [code quality guidance](https://github.com/LeanPool/lean-pool/blob/main/.github/CODE_QUALITY.md)
+EconCSLib uses the compiler settings in [Lean Pool's Lake file](https://github.com/LeanPool/lean-pool/blob/8f8cc46fdf762fa4321869ca57151730d2d49e58/lakefile.toml)
+and follows its [code quality guidance](https://github.com/LeanPool/lean-pool/blob/8f8cc46fdf762fa4321869ca57151730d2d49e58/.github/CODE_QUALITY.md)
 for compiler warnings, source options, and the Mathlib and Batteries style checks.
 The package keeps its own public imports, open-problem policy, and governance audits.
 
@@ -25,6 +25,34 @@ Python 3.11 or later. This is the same check used by CI.
   checks declarations in a temporary module importing the entire tree.
   Neither check uses any linter exceptions. The temporary module is removed
   after the check and never enters the stable import surface.
+- The [compiler plugin](../../scripts/ci/EconCSLibLinters.lean) checks proofs
+  in declarations, instances and examples compiled by Lake. The limit is 200
+  lines from the first proof token to the last. Comment-only lines are free.
+  Blank lines count outside block comments. Each content file may contain up
+  to 10,000 nonblank lines of code, excluding comments.
+- The [declaration audit](../../scripts/ci/DeclarationAudit.lean) imports the
+  compiled modules with private declarations visible. It checks direct uses
+  of forbidden option APIs and each safe declaration's transitive axioms.
+  Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. Only the
+  checked open-answer theorems can directly use `sorryAx`. A theorem relying
+  on such a result inherits the axiom and fails the audit. The source checker
+  rejects `axiom`, `unsafe`, `partial`, `opaque` and `extern` declarations.
+  Even the [answer extractor](../../EconCSLib/OpenProblem/Util/Answer.lean)
+  uses structural recursion and Lean's standard information-tree visitor.
+
+### Build limits on Linux CI
+
+The [workflow](../../.github/workflows/build.yml) runs the same check under
+[the build monitor](../../scripts/build_time_limits.py) before any library
+build. Each changed file has a 600-second budget. A Lean process exceeding
+3,600 seconds is stopped. New files have a 3 GiB limit for anonymous resident
+memory plus swap. The monitor samples once per second and requests a stop
+of the largest compiler if available memory plus free swap falls below 1.5 GiB.
+
+The monitor uses Linux process handles and `/proc`. The ordinary local checks
+work on macOS too. CI reuses a timing only when its recorded output digest
+matches the compiled artifacts. A new file also needs a record of the memory
+cap. CI forces a rebuild when these records are missing or stale.
 
 ## Updating downstream code
 
@@ -33,10 +61,34 @@ Change `import EconCSLib.Math.FixedPoint.Brouwer_product` to
 
 Some declarations now take fewer typeclass arguments or accept `Finite`
 instead of `Fintype`. Calls using explicit `@` arguments may need adjustment.
-Prefer ordinary applications so Lean can infer the arguments. The predicates
-and conclusions retain their mathematical meaning. Some redundant or
-inapplicable `@[simp]` rules were removed. Their lemmas remain available for
-explicit rewrites.
+Prefer ordinary applications so Lean can infer the arguments. In particular,
+
+- `StrategicGame.mixedNashEquilibrium` takes `[DecidableEq N]` before the game.
+  The finite existence theorem does not require decidable equality on the
+  strategies. The predicate still tests deviations to **every** mixed strategy.
+- `CoalitionalGame.IsEfficient`, `IsAdditive` and `IsImputation` use one
+  `[AddCommMonoid U]`. Its zero and addition must agree with the structure
+  on the game. Clients that supplied a separate `[AddZeroClass U]` should
+  derive it from that monoid. This matters for abstract utility types with
+  multiple instances. The usual rational and real instances already agree.
+- `MatrixGame.toStrategicGame` only needs the field structure on payoffs.
+  The definition of support no longer asks the caller for decidable equality.
+- Positional calls to `ExtensiveGame.reachableSubgameAt` take the utility
+  type before the player type. The Scarf lemma
+  `IndexedLOrder.keylemma_of_dominant` works without a supplied
+  `DecidableEq` on the ground set. See the
+  [client checks](../../tests/StyleApiClients.lean) for executable examples.
+
+The migration removed 18 redundant or inapplicable `@[simp]` attributes.
+The lemmas remain available for explicit rewrites. This affects profile
+deviations, online runs, history and path lemmas, matching partners, optimal
+auction projections and utilitarian welfare. Voting order constructors use
+`@[instance_reducible]` for typeclass search.
+
+Seven finite enumerations now give their `Fintype` instances explicitly.
+Use `Finset.univ` for enumeration. The generated `enumList` and its helper
+lemmas are no longer exported. Avoid relying on generated `congr_simp`
+and `match_1` names whose presence depends on proof elaboration.
 
 `BehaviorStrategy`, `BehaviorProfile`, `PlayerStrategy`, `subgameAt`,
 `MixedProfile` and the indivisible `Allocation` are reducible abbreviations.
@@ -45,8 +97,8 @@ records the new kind of `toReachable` under its existing name and type.
 
 ## Declaration names
 
-These tables cover the 41 renamed definitions, fields and instances and the
-seven shortened public auction theorem names. In the auction names, IC means
+The [name checks](../../tests/StyleApiNames.lean) cover the 41 renamed
+definitions, fields and instances and the seven shortened public auction theorem names. In the auction names, IC means
 incentive compatibility and IR means individual rationality. The shorter
 names keep the same auction environment and support conditions.
 

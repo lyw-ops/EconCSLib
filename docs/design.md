@@ -54,7 +54,8 @@ Foundation/   Math/
   definitions that clients need to unfold.
 - Run `python3 scripts/check_mathlib_warnings.py` to check all modules,
   including opt-in modules, for warnings, deprecated APIs, legacy imports,
-  and style issues. Keep all linters active and avoid local option changes.
+  long proofs, style issues and transitive axiom dependencies. Keep all linters
+  active and avoid local option changes.
   See the [style rules and migration table](design/lean-style-migration.md).
 - Add intended stable modules to `EconCSLib.lean`.
 

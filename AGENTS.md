@@ -85,7 +85,8 @@ Foundation/   Math/
 - Use targeted imports. Do not import all of Mathlib.
 - Follow [the Lean style policy](docs/design/lean-style-migration.md). Keep
   compiler options in `lakefile.toml`. Do not use `set_option`, `nolint`,
-  linter exceptions or `native_decide` in Lean sources.
+  linter exceptions or `native_decide` in Lean sources. Keep proofs within
+  200 non-comment lines. Extract supporting lemmas when a proof exceeds the limit.
 - Follow nearby source files and Mathlib naming conventions.
 - Register intended stable modules in `EconCSLib.lean`.
 

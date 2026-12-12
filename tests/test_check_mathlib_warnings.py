@@ -1,5 +1,6 @@
 """Regression tests for Lean source policy, warning coverage and failure propagation."""
 
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -42,6 +43,11 @@ class MathlibWarningsTest(unittest.TestCase):
                 "run_cmd Lean.withOptions (fun o => o) (pure ())",
                 "run_cmd let _ := Lean.Options.setBool",
                 "#guard_msgs in\n#check Nat",
+                "axiom bogus : False",
+                "unsafe def x := 1",
+                "opaque secret : Nat",
+                "partial def spin : Nat := spin",
+                "@[extern] def foreign := 0",
                 "theorem unscoped : False := by sorry",
             ]:
                 with self.subTest(code=code):
@@ -58,6 +64,16 @@ class MathlibWarningsTest(unittest.TestCase):
             other.write_text(source.read_text())
             self.assertTrue(checks.source_violations(other, root))
 
+    @patch.object(checks, "CODE_LINE_LIMIT", 2)
+    def test_code_lines_skip_whitespace_and_comments(self):
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "Test.lean"
+            code = 'module\n /- a\nb -/\n\n-- text\ndef a := "b"\n'
+            source.write_text(code)
+            self.assertEqual(checks.source_violations(source, source.parent), [])
+            source.write_text(code + "def b := a -- comment")
+            self.assertTrue(checks.source_violations(source, source.parent))
+
     def test_config_rejects_overrides_and_exemptions(self):
         template = (checks.ROOT / "lakefile.toml").read_text()
         with TemporaryDirectory() as directory:
@@ -66,6 +82,8 @@ class MathlibWarningsTest(unittest.TestCase):
             config.write_text(template)
             self.assertEqual(checks.configuration_violations(root), [])
             for changed in [
+                template.replace('plugins = ["EconCSLibLinters:shared"]', '', 1),
+                template.replace('srcDir = "scripts/ci"', 'srcDir = "elsewhere"'),
                 template.replace("warningAsError = true", "warningAsError = false"),
                 template.replace("mathlibStandardSet = true", "mathlibStandardSet = false"),
                 template + "\nmoreLeanArgs = ['-DmaxHeartbeats=0']\n",
@@ -116,6 +134,54 @@ class MathlibWarningsTest(unittest.TestCase):
         run.side_effect = [0, 0]
         self.assertEqual(checks.main(), 3)
         lint.assert_called_once_with(["EconCSLib"])
+        lint.return_value = 0
+        run.side_effect = [0, 0, 4]
+        self.assertEqual(checks.main(), 4)
+        self.assertIn("scripts/ci/DeclarationAudit.lean", run.call_args.args[0])
+
+
+class LeanQualityIntegrationTest(unittest.TestCase):
+    """Use actual Lean diagnostics, including private declarations and the plugin."""
+
+    @staticmethod
+    def lean(*args, env=None):
+        return subprocess.run(
+            ["lake", "env", "lean", *args], cwd=checks.ROOT, env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120,
+        )
+
+    def test_private_axiom_and_transitive_dependency_rejected(self):
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "Bad.lean"
+            source.write_text("module\nprivate axiom badAxiom : False\n"
+                              "private theorem consequence : False := badAxiom\n")
+            built = self.lean(f"--root={directory}", "-o", source.with_suffix(".olean"), source)
+            self.assertEqual(built.returncode, 0, built.stdout)
+            env = dict(os.environ, LEAN_PATH=directory)
+            result = self.lean("-DwarningAsError=true", "--run", "scripts/ci/DeclarationAudit.lean",
+                               "Bad", env=env)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("local axiom", result.stdout)
+            self.assertIn("consequence depends on", result.stdout)
+
+    def test_long_proof_boundary(self):
+        build = checks.ROOT / ".lake/build/lib"
+        subprocess.run(["lake", "build", "EconCSLibLinters:shared"], cwd=checks.ROOT,
+                       check=True, timeout=180, stdout=subprocess.PIPE)
+        plugins = [p for p in build.glob("*EconCSLibLinters.*")
+                   if p.suffix in {".so", ".dylib", ".dll"}]
+        self.assertEqual(len(plugins), 1)
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "Long.lean"
+            for skips in (198, 199):
+                source.write_text("module\nexample : True := by\n  /- comment\n  -/\n"
+                                  + "  skip\n" * skips + "  trivial\n")
+                result = self.lean("-DwarningAsError=true", f"--plugin={plugins[0]}", source)
+                if skips == 198:
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("201 non-comment lines", result.stdout)
 
 
 if __name__ == "__main__":
