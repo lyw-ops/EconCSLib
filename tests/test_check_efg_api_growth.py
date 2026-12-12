@@ -50,6 +50,28 @@ instance namedInstance : Inhabited Nat := ⟨0⟩
             ),
         )
 
+    def test_primes_in_identifiers_do_not_hide_subsequent_declarations(self):
+        source = """
+def key' (x : Nat) := x
+theorem preserved : key' 0 = 0 := rfl
+def step (x' : Nat) := x' + 1
+def quoted : Char := '\\''
+def text := r#"
+def insideRaw : Nat := 0
+"#
+theorem visible' : True := by trivial
+def after : Nat := 1
+"""
+        entries = public_surface_entries("Test", "Frontend", source)
+        expected = {
+            "def": ["key'", "step", "quoted", "text", "after"],
+            "theorem": ["preserved", "visible'"],
+        }
+        self.assertEqual(entries, Counter(
+            SurfaceEntry("Frontend", "Test", kind, name)
+            for kind, names in expected.items() for name in names
+        ))
+
     def test_api_growth_reports_new_modules_and_multiset_additions(self):
         old = SurfaceEntry(
             "Canonical",

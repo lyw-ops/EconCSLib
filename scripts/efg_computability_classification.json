@@ -4,10 +4,16 @@
   "zero_modules": [
     "EconCSLib.Examples.ExtensiveGame.AbsentMinded",
     "EconCSLib.Examples.ExtensiveGame.CompletePlayBoundary",
+    "EconCSLib.Examples.ExtensiveGame.DesignatedContinuationSPEBoundary",
+    "EconCSLib.Examples.ExtensiveGame.FiniteImperfectCompilation",
+    "EconCSLib.Examples.ExtensiveGame.FinitePureNash",
+    "EconCSLib.Examples.ExtensiveGame.FiniteReachableUnfolding",
     "EconCSLib.Examples.ExtensiveGame.HistoryDiamond",
     "EconCSLib.Examples.ExtensiveGame.LegacyApiMigration",
     "EconCSLib.Examples.ExtensiveGame.ObservedInfoRealization",
+    "EconCSLib.Examples.ExtensiveGame.OccurrenceNonIso",
     "EconCSLib.Examples.ExtensiveGame.RandomTermination",
+    "EconCSLib.Examples.ExtensiveGame.RecallHierarchy",
     "EconCSLib.Examples.ExtensiveGame.RootScopedKuhn",
     "EconCSLib.Examples.ExtensiveGame.StructuralCoreImportBoundary",
     "EconCSLib.Examples.ExtensiveGame.TerminalMoverIgnored",
@@ -15,6 +21,10 @@
     "EconCSLib.GameTheory.ExtensiveGame.BackwardInduction",
     "EconCSLib.GameTheory.ExtensiveGame.Basic",
     "EconCSLib.GameTheory.ExtensiveGame.BehaviorStrategy",
+    "EconCSLib.GameTheory.ExtensiveGame.Compiler.FiniteImperfectObserved",
+    "EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeObserved",
+    "EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeOccurrenceObserved",
+    "EconCSLib.GameTheory.ExtensiveGame.Compiler.StochasticGameTreeObserved",
     "EconCSLib.GameTheory.ExtensiveGame.Execution.CompletePlay",
     "EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.CertifiedPathApproximation",
     "EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.ConditionalContinuation",
@@ -40,6 +50,15 @@
     "EconCSLib.GameTheory.ExtensiveGame.Execution.StochasticExecution",
     "EconCSLib.GameTheory.ExtensiveGame.Execution.StoppedExecution",
     "EconCSLib.GameTheory.ExtensiveGame.Execution.Truncation",
+    "EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSG",
+    "EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSGBehavioralSerialization",
+    "EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSGContinuation",
+    "EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Core",
+    "EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Equilibrium",
+    "EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.MacroLaw",
+    "EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Policy",
+    "EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Trajectory",
+    "EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Witness",
     "EconCSLib.GameTheory.ExtensiveGame.FiniteArenaExtraction",
     "EconCSLib.GameTheory.ExtensiveGame.GameTree",
     "EconCSLib.GameTheory.ExtensiveGame.GameTreeNE",
@@ -56,7 +75,9 @@
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Continuation",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.DiscreteLaw",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.Infrastructure",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.Morphism",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Core",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Finite",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Quasi",
@@ -77,6 +98,7 @@
     "EconCSLib.GameTheory.ExtensiveGame.Observed.DeferredSampling.Realization",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.FiniteMeasureStrategy",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.FinitePureNash",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.FiniteUnfolding",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Game",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.General",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.InfiniteExecution",
@@ -93,6 +115,7 @@
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Morphism.Structural",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.MorphismHierarchy",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.PerfectRecall",
+    "EconCSLib.GameTheory.ExtensiveGame.Observed.Quasi",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Realization",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Refinement.Core",
     "EconCSLib.GameTheory.ExtensiveGame.Observed.Refinement.Structural",
@@ -113,6 +136,12 @@
     "EconCSLib.GameTheory.ExtensiveGame.Structural.History",
     "EconCSLib.GameTheory.ExtensiveGame.Structural.Reachability",
     "EconCSLib.GameTheory.ExtensiveGame.Subgame",
+    "EconCSLib.GameTheory.ExtensiveGame.Winning.Basic",
+    "EconCSLib.GameTheory.ExtensiveGame.Winning.BasicCompat",
+    "EconCSLib.GameTheory.ExtensiveGame.Winning.Chance",
+    "EconCSLib.GameTheory.ExtensiveGame.Winning.Determinacy",
+    "EconCSLib.GameTheory.ExtensiveGame.Winning.DeterminacyCompat",
+    "EconCSLib.GameTheory.ExtensiveGame.Winning.Topology",
     "EconCSLib.GameTheory.ExtensiveGame.Zermelo",
     "EconCSLib.GameTheory.ExtensiveGame.ZeroSumGameTreeWithChance",
     "EconCSLib.GameTheory.GameForm",
@@ -201,6 +230,48 @@
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/AbsentMinded.lean",
         "sha256": "b4aaf64e4d1374f655165085d7df684618448b74237369738134a2696ed9f3c4"
+      }
+    },
+    {
+      "checks": "The initial-only equilibrium threat fails standard subgame perfection after lifting to occurrence strategies.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/DesignatedContinuationSPEBoundary.lean",
+        "sha256": "ae334eaeefab829aa7b3230cc2b1967b64a5d37d539acf1df42d1a9f4b313901"
+      }
+    },
+    {
+      "checks": "A decision label identifies two hidden branches and the shared action survives compilation.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/FiniteImperfectCompilation.lean",
+        "sha256": "76ddbeb3027fe5cbd64632a9b694b51127ff7e10207e3fee4e22299bb8d7fa2e"
+      }
+    },
+    {
+      "checks": "The library checker accepts coordination, rejects all pure matching-pennies profiles at sufficient fuel, and accepts occurrence backward induction with enumerated strategies.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/FinitePureNash.lean",
+        "sha256": "6c018130aa4102591a4608609586d412b7fba59b5cfbce9c603ef49aee889227"
+      }
+    },
+    {
+      "checks": "Two actions with a common endpoint yield distinct unfolded states and distinguishable terminal outcomes.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/FiniteReachableUnfolding.lean",
+        "sha256": "65c39fb8c3c35233d0fece168c2d9142c1a6c7c7f2b5ca1b48c83ffa0ef211c6"
+      }
+    },
+    {
+      "checks": "Repeated subtrees support different occurrence choices. The backward profile satisfies standard SPE, and every standard SPE is Nash at the initial history.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/OccurrenceNonIso.lean",
+        "sha256": "d31004fddbd0705c5bf4b687fe53af4edc945ee058bc4cf4da72edde59a2053a"
+      }
+    },
+    {
+      "checks": "Explicit games separate own-decision recall from private and public signal recall.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/RecallHierarchy.lean",
+        "sha256": "493d105cc7ee04e15fdacb89631027bb92b485ebd362494980d9348b40ccfa9d"
       }
     }
   ]

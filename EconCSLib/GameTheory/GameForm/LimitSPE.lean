@@ -10,12 +10,12 @@ public import Mathlib.Topology.Order.OrderClosed
 public import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
-# Uniform approximation and limit Nash on declared roots
+# Limit Nash on declared roots
 
-This module isolates the analytic hypothesis needed to pass exact finite
-Nash inequalities on declared continuation roots to an infinite payoff. The
-approximation error is uniform over every root, player, and unilateral
-deviation from the candidate profile and must tend to zero.
+Pointwise convergence for each unilateral deviation at each declared root
+suffices to pass exact finite Nash inequalities to the limit. Choosing the
+incumbent strategy as the deviation gives convergence of the incumbent payoff.
+A common error bound tending to zero gives a convenient stronger certificate.
 
 `IndexedContinuationGameForm` is representation-neutral and cannot certify
 whether its root predicate is a lawful subgame system. Consequently no
@@ -29,7 +29,7 @@ open Filter
 
 namespace IndexedContinuationGameForm
 
-universe uN uS uH uR uO
+universe uN
 
 variable {N : Type uN}
 
@@ -49,7 +49,26 @@ def IsNashOnRootsForPayoff [DecidableEq N]
       payoff root (Function.update profile i deviation) i ≤
         payoff root profile i
 
-/-- A uniform error certificate over every admissible root, player, and
+/-- Pointwise convergence on declared roots preserves Nash. A player can keep the
+original strategy, so the convergence premise also covers the candidate profile. -/
+theorem isNashOnRootsForInfinitePayoff_of_tendsto
+    [DecidableEq N]
+    (G : IndexedContinuationGameForm N)
+    (finitePayoff : ℕ → G.Root → G.Profile → N → ℝ)
+    (infinitePayoff : G.Root → G.Profile → N → ℝ)
+    (profile : G.Profile)
+    (hlim : ∀ root, G.IsDeclaredRoot root → ∀ i deviation,
+      Tendsto (fun n => finitePayoff n root (Function.update profile i deviation) i)
+        atTop (nhds (infinitePayoff root (Function.update profile i deviation) i)))
+    (hfinite : ∀ n, G.IsNashOnRootsForPayoff (finitePayoff n) profile) :
+    G.IsNashOnRootsForPayoff infinitePayoff profile := by
+  intro root hroot i deviation
+  have hbase := hlim root hroot i (profile i)
+  simp only [Function.update_eq_self] at hbase
+  exact le_of_tendsto_of_tendsto' (hlim root hroot i deviation) hbase
+    (fun n => hfinite n root hroot i deviation)
+
+/-- A uniform error certificate over every root (including undeclared roots), player, and
 unilateral deviation from one candidate profile. -/
 def UniformDeviationConvergenceAt [DecidableEq N]
     (G : IndexedContinuationGameForm N)
@@ -91,14 +110,9 @@ theorem isNashOnRootsForInfinitePayoff_of_uniformDeviationConvergence
     (hfinite :
       ∀ n, G.IsNashOnRootsForPayoff (finitePayoff n) profile) :
     G.IsNashOnRootsForPayoff infinitePayoff profile := by
-  intro root hroot i deviation
-  have hbase := tendsto_of_abs_sub_le_error huniform.2.1
-    (fun n => (huniform.2.2 n root i deviation).1)
-  have hdeviation := tendsto_of_abs_sub_le_error huniform.2.1
+  refine G.isNashOnRootsForInfinitePayoff_of_tendsto finitePayoff infinitePayoff profile ?_ hfinite
+  intro root _ i deviation
+  exact tendsto_of_abs_sub_le_error huniform.2.1
     (fun n => (huniform.2.2 n root i deviation).2)
-  exact
-    le_of_tendsto_of_tendsto'
-      hdeviation hbase
-      (fun n => hfinite n root hroot i deviation)
 
 end IndexedContinuationGameForm

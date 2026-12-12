@@ -37,8 +37,12 @@ equilibrium. This is why comparing the original profiles alone is insufficient.
 all proper subgames needs a separate argument about the game representation.
 `IndexedContinuationGameForm` adds a semantic index, for example a horizon.
 The opt-in `EconCSLib.GameTheory.GameForm.LimitSPE` module gives a limit result
-assuming uniform convergence over deviations. Its certificate covers every
-root, including undeclared roots. The conclusion tests declared roots only.
+under pointwise convergence of each unilateral deviation at each declared
+root. Choosing the current strategy as the deviation covers the original
+payoff. The older uniform error certificate is sufficient and covers even
+undeclared roots. In the growing family in the tests, root `r > 0` has its
+exact payoff once `n ≥ r`. At every horizon the winner still loses one unit
+at root `n + 1`, which precludes uniform convergence.
 The caller supplies the finite payoffs. In the positive example, the actual
 Boolean outcome earns zero for false and `1 + 1/(n+1)` for true. The error
 bound `1/(n+1)` works for both choices and tends to zero.

@@ -76,7 +76,8 @@ elab "#audit_game_form" : command => do
       `EconCSLib.Math.Probability.Effective.Enclosure,
       `EconCSLib.Math.Probability.Effective.Semantics,
       `EconCSLib.Math.Probability.RationalIntervalUnion,
-      `EconCSLib.Math.Probability.Effective.Uniform, `EconCSLib.Math.Probability.Effective.UniformSemantics,
+      `EconCSLib.Math.Probability.Effective.Uniform,
+      `EconCSLib.Math.Probability.Effective.UniformSemantics,
       `EconCSLib.Math.Probability.RationalIntervalUnion.Volume, `EconCSLib.Math.DependentFiber] do
     unless owners.contains name do
       throwError "No declarations audited for {name}"

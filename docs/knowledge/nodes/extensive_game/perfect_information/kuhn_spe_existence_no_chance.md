@@ -12,9 +12,12 @@ uses:
 lean:
   modules:
     - EconCSLib.GameTheory.ExtensiveGame.GameTreeSPE
+    - EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeOccurrenceObserved
   declarations:
     - GameTree.optStrategy_isGlobalEndpointSubgamePerfect
     - GameTree.Kuhn_exists_globalEndpointSPE
+    - GameTree.occurrenceBackwardInductionProfile_isPureStandardSubgamePerfect
+    - GameTree.Kuhn_exists_occurrencePureSPE
 verification:
   statement: accepted
   proof: gap
@@ -40,16 +43,18 @@ positions yields a pure strategy profile that is Nash in every subgame.
 
 ## Formalization scope
 
-The linked Lean result uses a global selector on structural tree values.
-Given a total preorder and decidable comparison of payoffs, backward
-induction constructs a selector that is optimal against every unilateral
-change of that kind. The proof uses `GameTree.strong_induction`.
+For each finite `GameTree` without chance, the occurrence compiler takes
+the entire legal history as decision information. Every history is a
+lawful root. The proof bounds deviations from backward induction at each
+root, even when a player chooses differently at two copies of one subtree.
+It assumes decidable equality of players and a total preorder on payoffs.
+The existence proof chooses decidable payoff comparison classically.
 
-A player can encounter identical continuation trees after different
-histories. The selector must make the same choice at both. Establishing
-optimality against strategies that can make independent choices at those
-occurrences is a remaining proof obligation here. The version with Nature
-is tracked by [[kuhn_spe_existence_with_chance]].
+The earlier global selector only compares structural policies. In both tree
+encodings an action is a child value. Equal sibling entries have no distinct
+edge labels. A general translation preserving all positions of an arbitrary
+labeled game is outside these results. The version with Nature is tracked
+by [[kuhn_spe_existence_with_chance]].
 
 ## References
 

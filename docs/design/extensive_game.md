@@ -161,7 +161,7 @@ inductive GameTree (N : Type*) (U : Type*) : Type _
 | `Leaf payoff` | none | Terminal node with payoff vector `N → U`. |
 | `Node mover head tail` | none | Decision node owned by `mover`, children `head :: tail`. |
 
-Two modelling choices are load-bearing:
+Three choices determine the scope of the tree model.
 
 - **Finiteness is the inductive type itself** — no separate well-foundedness
   hypothesis is ever needed.
@@ -185,6 +185,12 @@ The supporting vocabulary every later proof leans on:
 invariant are proved by it.
 
 ---
+
+For positions distinguished by full legal histories, import
+`EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeOccurrenceObserved`.
+The [migration guide](efg-api-migration.md#tree-and-information-interfaces)
+explains the scope of the resulting standard SPE theorem and the remaining
+identification of equal child actions at one node.
 
 ## 2. Backward-induction value
 

@@ -12,8 +12,10 @@ uses:
 lean:
   modules:
     - EconCSLib.GameTheory.ExtensiveGame.GameTreeNE
+    - EconCSLib.GameTheory.ExtensiveGame.Observed.SPE
   declarations:
     - GameTree.IsGlobalEndpointSubgamePerfect.toNE
+    - ExtensiveGame.ObservedGame.IsPureStandardSubgamePerfect.isNashAtInit
 verification:
   statement: accepted
   proof: gap
@@ -37,9 +39,13 @@ definition at the origin gives the Nash condition for the original game.
 
 ## Formalization scope
 
-The linked implication specializes the global structural predicate to a
-chosen tree. Both sides quantify over the same endpoint policies. The
-statement for arbitrary history-indexed profiles remains a separate target.
+The observed-game theorem applies to any pure profile on a complete system
+of lawful roots with no chance, a termination plan and a utility preorder.
+It uses the initial-root witness in the system. In the occurrence compiler,
+the deviation quantifier includes strategies that distinguish histories
+with the same endpoint. The earlier structural implication uses endpoint
+policies on both sides. The statement above also allows settings outside
+this termination-certified pure model.
 
 ## References
 

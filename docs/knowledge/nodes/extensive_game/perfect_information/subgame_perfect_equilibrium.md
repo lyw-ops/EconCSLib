@@ -13,8 +13,12 @@ uses:
 lean:
   modules:
     - EconCSLib.GameTheory.ExtensiveGame.GameTreeSPE
+    - EconCSLib.GameTheory.ExtensiveGame.Observed.SPE
+    - EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeOccurrenceObserved
   declarations:
     - GameTree.IsGlobalEndpointSubgamePerfect
+    - ExtensiveGame.ObservedGame.IsPureStandardSubgamePerfect
+    - GameTree.occurrenceCompleteSubgameSystem
 verification:
   definition: accepted
   proof: not_applicable
@@ -35,10 +39,11 @@ history, including histories not reached by the equilibrium play.
 
 ## Formalization scope
 
-The linked predicate tests every structural tree value using one global
-policy. Equal continuation trees share the same choice, even when their
-histories differ. The definition above allows independent choices at
-distinct positions.
+For a fixed finite tree without chance, the occurrence compiler provides
+a complete subgame system containing every legal history. Pure strategies
+choose independently at distinct histories. The global tree predicate uses
+a common choice at equal subtree values. A system testing only selected
+lawful roots gives the weaker relative predicate `IsPureSubgamePerfectOn`.
 
 ## References
 

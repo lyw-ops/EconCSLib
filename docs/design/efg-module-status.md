@@ -15,6 +15,10 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.BackwardInduction` | Frontend | Computable structural backward-induction values |
 | `EconCSLib.GameTheory.ExtensiveGame.Basic` | Internal | State-payoff `ExtensiveGame` compatibility carrier over `Structural.Basic` |
 | `EconCSLib.GameTheory.ExtensiveGame.BehaviorStrategy` | Historical | Opt-in real simplex profiles and conditional subgame transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Compiler.FiniteImperfectObserved` | Frontend | Compact imperfect-information to observed/chance EFG compilation |
+| `EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeObserved` | Historical | Endpoint-observed compiler preserving old endpoint policies |
+| `EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeOccurrenceObserved` | Frontend | Canonical root-bound occurrence-sensitive tree compiler and pure standard SPE |
+| `EconCSLib.GameTheory.ExtensiveGame.Compiler.StochasticGameTreeObserved` | Frontend | Stochastic-tree to occurrence-sensitive observed-chance compilation |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.CompletePlay` | Canonical | Measure-free history-rooted legal complete plays and terminal absorption |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.CertifiedPathApproximation` | Internal | Exact rational centers, declared approximation radii, scheme intervals, and least-horizon searches over coherent state/event prefix laws |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.ConditionalContinuation` | Internal | Exact positive-fiber conditioning and continuation on complete Arena histories and state/event prefixes, with explicit zero-mass failure |
@@ -40,6 +44,15 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.StochasticExecution` | Canonical | Terminal-aware bounded execution with exact rational weights |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.StoppedExecution` | Canonical | Terminal-aware deterministic bounded execution |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.Truncation` | Internal | Exact stopped-payoff centers, unfinished-mass radii, budgeted search, and proof-guarded least-horizon search |
+| `EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSG` | Frontend | Compact simultaneous stochastic game and weak-serialization contract |
+| `EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSGBehavioralSerialization` | Frontend | Reusable strategic bridge for weak serializers |
+| `EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSGContinuation` | Frontend | Macro-root continuation and Nash transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Core` | Internal | Serialized micro-state/game construction |
+| `EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Equilibrium` | Internal | Finite-horizon Nash transfer from the witness |
+| `EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.MacroLaw` | Internal | Exact one-macro-step law |
+| `EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Policy` | Internal | Source and target policy compilation |
+| `EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Trajectory` | Internal | Iterated micro/macro trace law |
+| `EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Witness` | Internal | Weak-serialization certificate assembly |
 | `EconCSLib.GameTheory.ExtensiveGame.FiniteArenaExtraction` | Frontend | Assumption-explicit Arena-to-tree extraction relation |
 | `EconCSLib.GameTheory.ExtensiveGame.GameTree` | Frontend | Finite no-chance inductive tree syntax |
 | `EconCSLib.GameTheory.ExtensiveGame.GameTreeNE` | Historical | Root Nash and endpoint-policy restriction theorems |
@@ -56,7 +69,9 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Continuation` | Canonical | Pure/behavioral compilation to continuation forms |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled` | Canonical | Observation-free decision core, optional private/public observation extension, represented strategy coordinates, bijective player relabeling, pure-profile reindexing, and external root presentations |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.DiscreteLaw` | Internal | Forget-payoff adapter from `ObservedChanceGame` to discrete controlled chance |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.Infrastructure` | Internal | `ObservedGame` projection and legacy recall/quasistrategy compatibility lemmas |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.Morphism` | Internal | Payoff-aware strict-isomorphism commuting square and legacy-Iso projection |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure` | Canonical | Declaration-free aggregate facade for controlled execution, well-formedness, subgame, finite, quasistrategy, recall, and winning infrastructure |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Core` | Canonical | Reachable no-chance mover helpers, pure-profile history execution, and player-strategy play compatibility |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Finite` | Canonical | Uniform history-length, finite reachable-action/represented-information, and finite-EFG certificate package |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Quasi` | Canonical | Objective-free quasistrategy permissions, refinement, and play compatibility |
@@ -77,6 +92,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.DeferredSampling.Realization` | Internal | Deferred behavioral/mixed continuation transfer |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.FiniteMeasureStrategy` | Internal | Executable finite joint pure-profile laws and exact marginal, outcome, and complete-path pushforwards |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.FinitePureNash` | Internal | Executable finite-horizon Nash checking over the original root-bound pure strategy and unilateral-deviation spaces |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.FiniteUnfolding` | Canonical | Finite occurrence-sensitive reachable-history extraction with strict structural, root/subgame, recall, chance, strategy/update, and bounded-history-law preservation |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Game` | Canonical | State-payoff observed-game information, two-way payoff attachment/erasure, bijective player/payoff reindexing, external root presentations, and compatibility names for controlled lawful systems |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.General` | Canonical | Finite rational laws over behavioral plans |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.InfiniteExecution` | Internal | Index a supplied path law by a behavioral policy and specialize the initial marginal |
@@ -93,6 +109,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Morphism.Structural` | Canonical | Strict observed-EFG isomorphism structure |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.MorphismHierarchy` | Canonical | Relation hierarchy and agreement regressions |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.PerfectRecall` | Internal | Legacy `ObservedGame` classic-recall names and strict-Iso adapters projected from payoff-free theory |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Quasi` | Internal | Legacy `ObservedGame` quasistrategy names projected from the payoff-free implementation |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Realization` | Canonical | Law-valued behavioral realization adapters |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Refinement.Core` | Canonical | Pure bounded execution and directional Nash transfer |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Refinement.Structural` | Canonical | Information-refinement structure and maps |
@@ -113,6 +130,12 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Structural.History` | Canonical | Typed finite histories and payoff-free Arena/controlled-game unfolding |
 | `EconCSLib.GameTheory.ExtensiveGame.Structural.Reachability` | Canonical | Finite Arena reachability and controlled-game initial reachability |
 | `EconCSLib.GameTheory.ExtensiveGame.Subgame` | Historical | State re-rooting and reachable-state restriction |
+| `EconCSLib.GameTheory.ExtensiveGame.Winning.Basic` | Canonical | Complete-play winning conditions, prefix decisions, and robust pure winning strategies |
+| `EconCSLib.GameTheory.ExtensiveGame.Winning.BasicCompat` | Internal | Legacy payoff-aware winning-strategy compatibility layer |
+| `EconCSLib.GameTheory.ExtensiveGame.Winning.Chance` | Canonical | Almost-sure winning under discrete infinite history laws |
+| `EconCSLib.GameTheory.ExtensiveGame.Winning.Determinacy` | Canonical | Logical determinacy predicates, imperfect-information boundary, finite determinacy, and well-founded perfect-information two-player zero-sum determinacy with explicit finite action and terminal-winner data |
+| `EconCSLib.GameTheory.ExtensiveGame.Winning.DeterminacyCompat` | Internal | Legacy `ObservedGame` determinacy packages and well-formedness bridges |
+| `EconCSLib.GameTheory.ExtensiveGame.Winning.Topology` | Canonical | Complete-play agreement cylinders, prefix topology, and measurable prefix objectives |
 | `EconCSLib.GameTheory.ExtensiveGame.Zermelo` | Frontend | Chance-free finite two-player zero-sum tree theorem |
 | `EconCSLib.GameTheory.ExtensiveGame.ZeroSumGameTreeWithChance` | Frontend | Exact rational binary chance-tree value and saddle algorithms |
 | `EconCSLib.GameTheory.GameForm` | Canonical | Governed aggregate for representation-neutral semantics |
@@ -123,7 +146,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.GameForm.Distribution` | Canonical | Distributional realization and Nash transfer under deviation coverage |
 | `EconCSLib.GameTheory.GameForm.IndexedContinuation` | Canonical | Arbitrary-index continuation adapter |
 | `EconCSLib.GameTheory.GameForm.Law` | Canonical | Law-valued game forms and exact realization |
-| `EconCSLib.GameTheory.GameForm.LimitSPE` | Historical | Uniform-limit Nash on caller-declared roots under a legacy path name |
+| `EconCSLib.GameTheory.GameForm.LimitSPE` | Historical | Pointwise and uniform limit Nash on declared roots under a legacy path name |
 | `EconCSLib.Math.DependentFiber` | Canonical | Equivalences for dependent action fibers |
 | `EconCSLib.Math.Probability.Effective` | Canonical | Governed measure-free aggregate for effective coded-event probability queries |
 | `EconCSLib.Math.Probability.Effective.Analytic` | Canonical | Opt-in aggregate for measure, kernel, and integral correctness of effective probability queries |

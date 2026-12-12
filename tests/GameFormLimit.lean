@@ -111,4 +111,42 @@ example : boundaryForm.IsNashOnRootsForPayoff infinitePayoff (fun _ => true) := 
     cases deviation <;> simp [outcomePayoff, boundaryForm, Function.update]
     exact add_nonneg zero_le_one (hbonus n)
 
+/-- Only positive root indices are declared. The evaluator learns one more root per step. -/
+private abbrev growingForm : IndexedContinuationGameForm (Fin 1) where
+  Strategy := fun _ => Bool
+  Horizon := ℕ
+  Root := ℕ
+  IsDeclaredRoot r := 0 < r
+  Outcome := Bool
+  outcome n r profile := decide (0 < r ∧ r ≤ n) && profile 0
+
+private def truncated (n r : ℕ) (profile : growingForm.Profile) (_ : Fin 1) : ℝ :=
+  if (growingForm.outcome n r profile : Bool) then 1 else 0
+
+private def limit (_ : ℕ) (profile : growingForm.Profile) (_ : Fin 1) : ℝ :=
+  if (profile 0 : Bool) then 1 else 0
+
+private def winner : growingForm.Profile := fun _ => true
+
+-- Each declared root eventually has its exact payoff. Root zero never does for the winner.
+example : growingForm.IsNashOnRootsForPayoff limit winner := by
+  apply growingForm.isNashOnRootsForInfinitePayoff_of_tendsto truncated
+  · intro r hr i deviation
+    apply tendsto_atTop_of_eventually_const (i₀ := (r : ℕ))
+    intro n hn
+    change 0 < r at hr
+    simp [truncated, limit, growingForm, hr, hn]
+  · intro n r _ i deviation
+    obtain rfl := Fin.eq_zero i
+    change Bool at deviation
+    cases deviation <;> simp [truncated, winner, Function.update]
+    split <;> norm_num
+
+-- Even among declared roots, the payoff error at root n + 1 is always one.
+example : ¬ ∃ error, growingForm.UniformDeviationConvergenceAt truncated limit winner error := by
+  rintro ⟨error, _, hlim, hbound⟩
+  have hlarge (n : ℕ) : 1 ≤ error n := by
+    simpa [truncated, growingForm, winner, limit] using (hbound n (n + 1) 0 true).1
+  exact one_pos.not_ge (le_of_tendsto_of_tendsto' tendsto_const_nhds hlim hlarge)
+
 end GameFormLimit

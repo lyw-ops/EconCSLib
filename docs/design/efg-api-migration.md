@@ -61,9 +61,25 @@ names state exactly which policy space the result quantifies over.
 | `Kuhn_exists_SPE_on` | `Kuhn_exists_globalEndpointSPE_on` |
 | `zermelo_exists_pure_SPE` | `zermelo_exists_pure_globalEndpointSPE_on` |
 
-The corresponding projection lemmas use the new predicate names. Standard
-subgame perfection with independent choices at equal occurrences requires a
-separate argument. The knowledge nodes record that proof gap.
+For a fixed tree, import
+`EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeOccurrenceObserved`.
+In [OccurrenceNonIso](../../EconCSLib/Examples/ExtensiveGame/OccurrenceNonIso.lean),
+one player can choose differently at the same subtree reached after one or
+two moves. Every lifted endpoint plan chooses the same child at both.
+`GameTree.OccurrenceInfo` stores the full legal history. Actions are child
+values, so two equal entries in a single list of children still describe
+one action. Use an indexed action carrier to retain duplicate edge labels.
+
+`GameTree.occurrenceBackwardInductionProfile_isPureStandardSubgamePerfect`
+compares the backward profile with **every** unilateral occurrence plan
+at **every** history of the chosen tree. The compiler proves all histories
+lawful and supplies a termination plan. Construction uses decidable player
+equality, a total payoff preorder and decidable comparison.
+`GameTree.Kuhn_exists_occurrencePureSPE` can choose comparison classically.
+`ObservedGame.IsPureStandardSubgamePerfect.isNashAtInit` then specializes
+the complete-system predicate to the initial game. The
+[threat example](../../EconCSLib/Examples/ExtensiveGame/DesignatedContinuationSPEBoundary.lean)
+exhibits failure of the converse even when the initial-only system is lawful.
 
 For `StochasticGameTree`, index children by `Fin (arity + 1)`, give each
 chance node a normalized `FiniteLaw` on these indices, and use a path-aware
@@ -205,6 +221,60 @@ clients exercise its coupling and compiler certificates.
 The new inventory covers 24 additional canonical modules and 474 explicit
 declarations. It preserves every previously registered entry.
 
+## Additional opt-in modules
+
+All paths in this section use the prefix `EconCSLib.GameTheory.ExtensiveGame`.
+The stable finite-execution import is unchanged.
+
+- `Compiler.FiniteImperfectObserved` shares each represented label and gives
+  an unlabeled player state its own decision coordinate.
+  `Compiler.StochasticGameTreeObserved` preserves the bounded endpoint law
+  of a path-aware pure policy. Its endpoint payoff map uses zero for
+  nonterminal states. Tree SPE above concerns games without chance.
+- `Observed.FiniteUnfolding` enumerates histories using a uniform length
+  bound and local action enumerations. The [two-action example](../../EconCSLib/Examples/ExtensiveGame/FiniteReachableUnfolding.lean)
+  keeps the routes to one terminal state distinct. Its self-loop example
+  shows why finite state space alone is insufficient.
+  `Observed.Controlled.Infrastructure` aggregates the payoff-free leaves
+  and `Winning.Basic`. Payoff-aware adapters live downstream.
+- `Winning.Determinacy` proves the two-player result for perfect information,
+  no chance and total, exclusive objectives. Well-founded recursion uses
+  explicit finite action lists, terminal tests and winners, and decision
+  representatives. The finite theorem obtains these data classically.
+  `Winning.Topology` identifies prefix and Borel measurable spaces under
+  second countability. `Winning.Chance` evaluates a supplied probability
+  measure. The policy theorem requires correct marginals and legal steps.
+- `FOSG.FOSGContinuation` serializes a joint move of `Fin (n + 1)` players
+  into `n + 2` micro steps including the chance transition. Random
+  initialization costs one extra step. A finite horizon can leave the
+  payoff absent. Utilities act on expectations against rational test
+  functions, so equivalent finite laws yield identical utility inputs.
+  The concrete two-way Nash theorem requires a terminal decision, policy
+  data with a resolver and fallbacks, and a playerwise behavioral strategy
+  equivalence compatible with compilation. It covers initialization and
+  caller-declared macro roots. It gives no SPE guarantee at intermediate
+  micro steps. The abstract `WeakSerialization.BehavioralBridge` takes
+  payoff-law compatibility and source-root coverage as hypotheses.
+
+### Updating earlier compiler, winning and serialization clients
+
+Use `toExtensiveGameTerminalDecidable` in both tree namespaces.
+The root-bound plans are `endpointTerminationPlanOnAllContinuations`,
+`occurrenceTerminationPlanOnAllContinuations` and `occurrenceTerminationPlanOn`.
+`ObservedCompiler.ofInfoWellFormed`, both `toWellFounded` projections and
+`macroTargetNonterminal` are theorems. `WellFoundedTwoPlayerHypotheses`
+is a proposition. The exclusivity lemma no longer requires a terminal
+decision. Pass a bundled `ProbabilityMeasure` to
+`WinningConditionFrom.IsAlmostSurelyWinningUnder` and its measurable
+certificate. Use that predicate directly in place of the policy-indexed
+alias. Use `AEWinningUnder` for an arbitrary measure.
+
+Use `serializedMacroPolicyMatch` for the internal policy simulation.
+`FOSG.historyActionEmptinessDecidable` supplies the local history test.
+The micro-payoff and equilibrium results can discharge the auxiliary
+macro-action emptiness test inside proofs. The two kernel normalization
+lemmas are subsumed by `FiniteLaw.normalized`.
+
 ## Review
 
 The controlled-game migration brings fourteen additional canonical modules
@@ -220,3 +290,8 @@ and audited. The declaration inventory records explicit public names in
 Canonical and Frontend modules. Changes to types and theorem hypotheses
 require separate review. Analytic path semantics, objectives, representation
 relations and historical real simplex profiles stay outside the root import.
+
+The inventory now also covers twelve compiler, serialization, winning and
+unfolding modules. Re-scanning the unchanged previous sources with the shared
+Lean lexer recovers 32 missed declarations and corrects `Reachable.step'`.
+The previous 1,328 records become 1,360. The twelve modules add 383.

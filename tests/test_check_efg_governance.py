@@ -92,6 +92,42 @@ class EFGGovernanceTest(unittest.TestCase):
                 for module in entries - self.registry:
                     checks.module_path(module, self.root).unlink()
 
+    def test_compilers_winning_and_fosg_stay_opt_in(self):
+        group = {checks.EFG_PREFIX + name for name in (
+            "Compiler.GameTreeOccurrenceObserved", "Winning.Basic", "FOSG.FOSG",
+        )}
+        self.register.write_text("".join(
+            f"| `{name}` | Canonical | Test |\n" for name in sorted(self.registry | group)
+        ))
+        for name in group:
+            self.write(name, "")
+        self.assertEqual(checks.run(self.root), [])
+        for name in sorted(group):
+            with self.subTest(module=name):
+                self.write("EconCSLib", f"import {checks.FINITE}\npublic import {name}\n")
+                self.assertIn(f"opt-in dependency in stable surface: {name}", checks.run(self.root))
+
+    def test_winning_core_excludes_adapters_and_infrastructure_is_import_only(self):
+        facade = checks.CONTROLLED + "Infrastructure"
+        core = checks.EFG_PREFIX + "Winning.Basic"
+        adapter = core + "Compat"
+        self.register.write_text("".join(
+            f"| `{name}` | Canonical | Test |\n"
+            for name in sorted(self.registry | {facade, core, adapter})
+        ))
+        self.write(facade, f"module\npublic import {core}\n")
+        self.write(core, "")
+        self.write(adapter, f"import {core}\n")
+        self.assertEqual(checks.run(self.root), [])
+        self.write(facade, "def stray : Nat := 1\n")
+        self.assertIn(f"{facade} must contain only project imports", checks.run(self.root))
+        self.write(facade, f"public import {core}\n")
+        self.write(adapter, "")
+        self.write(core, f"import {adapter}\n")
+        issues = checks.run(self.root)
+        for name in (facade, core):
+            self.assertIn(f"unexpected dependency of {name}: {adapter}", issues)
+
     def test_duplicate_status_row(self):
         self.register.write_text(self.register.read_text() * 2)
         self.assertTrue(any("duplicate module" in e for e in checks.run(self.root)))

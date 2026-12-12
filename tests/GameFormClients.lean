@@ -91,4 +91,13 @@ open EffectiveProbability.UniformUnitInterval
 #guard expectRat ((kernel EventCode).pullObservable
   (.add (.const 1) (.scale (-2) (.indicator [(1/4, 1)])))) = -1/2
 
+-- A deterministic threshold test pulls a Boolean event back to a source interval.
+private def threshold : EffectiveProbability.EffectiveKernel EventCode Bool where
+  pullEvent event :=
+    let low := EffectiveProbability.SimpleObservable.indicator ([(0, 1/4)] : EventCode)
+    if event then low else .add (.const 1) (.scale (-1) low)
+
+#guard expectRat (threshold.pullObservable
+  (.add (.indicator true) (.scale (-1) (.indicator false)))) = -1/2
+
 end GameFormClients

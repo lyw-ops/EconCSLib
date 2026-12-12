@@ -14,6 +14,11 @@ from pathlib import Path
 import re
 import sys
 
+if __package__:
+    from .check_lean_placeholders import strip_comments_and_strings as strip_lean_comments_and_strings
+else:
+    from check_lean_placeholders import strip_comments_and_strings as strip_lean_comments_and_strings
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTER = Path("docs/design/efg-module-status.md")
@@ -97,72 +102,6 @@ def in_scope_modules(root: Path) -> set[str]:
     }
 
 
-def strip_lean_comments_and_strings(text: str) -> str:
-    """Replace nested comments, line comments, strings, and chars with spaces."""
-
-    output: list[str] = []
-    index = 0
-    block_depth = 0
-    in_line_comment = False
-    in_string = False
-    in_char = False
-    while index < len(text):
-        char = text[index]
-        next_char = text[index + 1] if index + 1 < len(text) else ""
-        if in_line_comment:
-            if char == "\n":
-                in_line_comment = False
-                output.append(char)
-            else:
-                output.append(" ")
-            index += 1
-        elif block_depth:
-            if char == "/" and next_char == "-":
-                block_depth += 1
-                output.extend("  ")
-                index += 2
-            elif char == "-" and next_char == "/":
-                block_depth -= 1
-                output.extend("  ")
-                index += 2
-            else:
-                output.append("\n" if char == "\n" else " ")
-                index += 1
-        elif in_string or in_char:
-            delimiter = '"' if in_string else "'"
-            if char == "\\" and next_char:
-                output.extend("  ")
-                index += 2
-            elif char == delimiter:
-                in_string = False
-                in_char = False
-                output.append(" ")
-                index += 1
-            else:
-                output.append("\n" if char == "\n" else " ")
-                index += 1
-        elif char == "-" and next_char == "-":
-            in_line_comment = True
-            output.extend("  ")
-            index += 2
-        elif char == "/" and next_char == "-":
-            block_depth = 1
-            output.extend("  ")
-            index += 2
-        elif char == '"':
-            in_string = True
-            output.append(" ")
-            index += 1
-        elif char == "'":
-            in_char = True
-            output.append(" ")
-            index += 1
-        else:
-            output.append(char)
-            index += 1
-    return "".join(output)
-
-
 def local_import_graph(root: Path) -> tuple[dict[str, set[str]], list[str]]:
     graph: dict[str, set[str]] = {}
     errors: list[str] = []
@@ -235,6 +174,8 @@ def import_cycle(
 
 OBSERVED = EFG_PREFIX + "Observed."
 CONTROLLED = OBSERVED + "Controlled."
+WINNING = EFG_PREFIX + "Winning."
+WINNING_ADAPTERS = {WINNING + "BasicCompat", WINNING + "DeterminacyCompat"}
 OBSERVED_CHANCE = EFG_PREFIX + "Execution.Discrete.ObservedChance"
 
 
@@ -298,8 +239,9 @@ def run(root: Path) -> list[str]:
     for name in sorted(REMOVED_MODULE_PATHS & graph.keys()):
         errors.append(f"retired module reintroduced: {name}")
     facades = [STRUCTURAL_CORE, FINITE]
-    if CONTROLLED + "Morphism" in graph:
-        facades.append(CONTROLLED + "Morphism")
+    for suffix in ("Morphism", "Infrastructure"):
+        if CONTROLLED + suffix in graph:
+            facades.append(CONTROLLED + suffix)
     for facade in facades:
         if facade not in graph:
             errors.append(f"missing facade {facade}")
@@ -336,14 +278,16 @@ def run(root: Path) -> list[str]:
         errors.append(f"root must import {FINITE}")
     for name in sorted(stable | finite):
         if name in OPT_IN or name.startswith((
-            EFG_PREFIX + "Relations.", OBSERVED, "EconCSLib.Examples", "EconCSLib.OpenProblem",
+            EFG_PREFIX + "Relations.", EFG_PREFIX + "Compiler.", EFG_PREFIX + "FOSG.",
+            WINNING, OBSERVED, "EconCSLib.Examples", "EconCSLib.OpenProblem",
         )):
             errors.append(f"opt-in dependency in stable surface: {name}")
     for module in sorted(scoped):
         deps = closure(graph, module)
-        if controlled_core(module):
+        if controlled_core(module) or (module.startswith(WINNING) and module not in WINNING_ADAPTERS):
             for dep in sorted(deps):
-                if dep == OBSERVED_CHANCE or (dep.startswith(OBSERVED) and not controlled_core(dep)):
+                if (dep == OBSERVED_CHANCE or dep in WINNING_ADAPTERS
+                        or (dep.startswith(OBSERVED) and not controlled_core(dep))):
                     errors.append(f"unexpected dependency of {module}: {dep}")
         if module.startswith("EconCSLib.Math."):
             if any(not d.startswith(("EconCSLib.Math.", "EconCSLib.Foundation.")) for d in deps):

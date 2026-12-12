@@ -85,6 +85,9 @@ jobs:
           lake env lean -DwarningAsError=true tests/GameFormLimit.lean
           lake env lean -DwarningAsError=true tests/GameFormAudit.lean
 
+      - name: Check Lean sources for placeholders
+        run: python3 scripts/check_lean_placeholders.py EconCSLib
+
       - name: Validate extensive-game modules and execution boundaries
         run: |
           python3 -m unittest discover -s tests -p 'test_check_efg*.py'
@@ -95,9 +98,6 @@ jobs:
           lake env lean -DwarningAsError=true tests/ControlledGameClients.lean
           python3 scripts/check_efg_computability.py --skip-build
           python3 scripts/check_efg_axioms.py --skip-build
-
-      - name: Check Lean sources for placeholders
-        run: python3 scripts/check_lean_placeholders.py EconCSLib
 
       - name: Check diff whitespace
         run: |
