@@ -22,16 +22,26 @@ run_cmd do
 
 section Strategic
 
-variable {N : Type*} (G : StrategicGame N ℚ)
+variable {N U : Type*} [Field U] [ordU : LinearOrder U] [IsStrictOrderedRing U]
+  (G : StrategicGame N U)
   [∀ i, Fintype (G.strategy i)] [∀ i, DecidableEq (G.strategy i)]
 
 private def asMixed (laws : (i : N) → FiniteLaw (G.strategy i)) : G.MixedProfile :=
-  fun i => ⟨fun a => ((laws i).mass a : ℚ), fun _ => NNRat.cast_nonneg _, by
+  fun i => ⟨fun a => ((laws i).mass a : U), fun _ => NNRat.cast_nonneg _, by
     rw [← NNRat.cast_sum, FiniteLaw.sum_mass, NNRat.cast_one]⟩
 
--- Even with different strategy types, independent sampling yields exactly
--- the existing mixed-strategy payoff, for every player and payoff table.
+-- The product weights can also be used with arbitrary real payoffs.
+-- Only the probabilities come from finite rational data.
 example [Fintype N] [ord : LinearOrder N] (laws : (i : N) → FiniteLaw (G.strategy i)) (i : N) :
+    (∑ σ : G.Profile, ((FiniteLaw.fintypePi laws).mass σ : U) * G.payoff σ i) =
+      G.expectedPayoff (asMixed G laws) i := by
+  simp only [FiniteLaw.fintypePi_mass, NNRat.cast_prod]
+  rfl
+
+-- On rational payoffs the executable evaluator gives the same result directly.
+example [Fintype N] [ord : LinearOrder N] (G : StrategicGame N ℚ)
+    [∀ i, Fintype (G.strategy i)] [∀ i, DecidableEq (G.strategy i)]
+    (laws : (i : N) → FiniteLaw (G.strategy i)) (i : N) :
     (FiniteLaw.fintypePi laws).expectRat (fun σ => G.payoff σ i) =
       G.expectedPayoff (asMixed G laws) i :=
   FiniteLaw.expectRat_fintypePi laws (fun σ => G.payoff σ i)

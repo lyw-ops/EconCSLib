@@ -152,9 +152,12 @@ two-point counterexample above.
 
 [`tests/FiniteLawClients.lean`](../../tests/FiniteLawClients.lean) imports
 the stable root and checks that `FiniteLaw.Measure` is absent. It proves the
-independent expected payoff formula against `StrategicGame.expectedPayoff`,
-retains source-indexed actions under `ExtensiveGame.next`, and conditions
-function-valued plans without assuming decidable equality on functions.
+independent expected payoff formula against `StrategicGame.expectedPayoff`
+for payoffs in a linearly ordered field, including arbitrary real payoffs.
+The weights still come from finite rational laws. For rational payoffs it
+also verifies the executable `expectRat` directly. The same test retains
+source-indexed actions under `ExtensiveGame.next` and conditions function-valued
+plans without assuming decidable equality on functions.
 
 Run the following checks from the repository root.
 
