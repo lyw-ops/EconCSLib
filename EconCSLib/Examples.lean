@@ -8,6 +8,8 @@ module
 public import EconCSLib.Examples.CandidateChoice
 public import EconCSLib.Examples.CentipedeGame
 public import EconCSLib.Examples.EntryDeterrence
+public import EconCSLib.Examples.ExtensiveGame.AbsentMinded
+public import EconCSLib.Examples.ExtensiveGame.RootScopedKuhn
 public import EconCSLib.Examples.ExtensiveGame.CompletePlayBoundary
 public import EconCSLib.Examples.ExtensiveGame.HistoryDiamond
 public import EconCSLib.Examples.ExtensiveGame.LegacyApiMigration

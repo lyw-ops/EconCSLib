@@ -47,6 +47,33 @@ class EFGGovernanceTest(unittest.TestCase):
         self.write(carrier, f"public import {self.analytic}\n")
         self.assertIn(f"opt-in dependency in stable surface: {self.analytic}", checks.run(self.root))
 
+    def test_import_all_opt_in(self):
+        self.write(checks.EFG_PREFIX + "Basic", f"public import all {self.analytic}\n")
+        self.assertIn(f"opt-in dependency in stable surface: {self.analytic}", checks.run(self.root))
+
+    def test_observed_adapters_are_opt_in_and_one_way(self):
+        game = checks.EFG_PREFIX + "Observed.Game"
+        adapter = checks.CONTROLLED + "Compat.DiscreteLaw"
+        controlled = checks.CONTROLLED + "Law.Discrete"
+        middle = checks.CONTROLLED + "Intermediate"
+        self.register.write_text("".join(
+            f"| `{name}` | Canonical | Test |\n"
+            for name in sorted(self.registry | {game, adapter, controlled, middle})
+        ))
+        self.write(game, "")
+        self.write(controlled, f"import {middle}\n")
+        self.write(middle, "")
+        self.write(adapter, f"import {game}\nimport {controlled}\n")
+        self.assertEqual(checks.run(self.root), [])
+        self.write("EconCSLib", f"import {checks.FINITE}\nimport {game}\n")
+        self.assertIn(f"opt-in dependency in stable surface: {game}", checks.run(self.root))
+        self.write("EconCSLib", f"import {checks.FINITE}\n")
+        self.write(middle, f"import {game}\n")
+        self.assertIn(f"unexpected dependency of {controlled}: {game}", checks.run(self.root))
+        self.write(adapter, f"import {game}\n")
+        self.write(middle, f"import {adapter}\n")
+        self.assertIn(f"unexpected dependency of {controlled}: {adapter}", checks.run(self.root))
+
     def test_controlled_leaf_import_boundaries(self):
         for leaf, excluded in checks.CONTROLLED_EXCLUSIONS.items():
             with self.subTest(leaf=leaf):

@@ -130,6 +130,64 @@ restriction, isomorphism and alternating player/chance execution. The
 controlled subgame-perfect predicates quantify over a specified strategy
 space. They do not establish a general existence theorem for all trees.
 
+## Observed games with state payoffs
+
+The following modules require explicit imports under
+`EconCSLib.GameTheory.ExtensiveGame`. The stable import and the finite execution
+facade retain their previous scope. The payoff-free core is independent of the
+state-payoff adapters, including `Observed.Controlled.Compat`.
+
+| Module | Contract |
+|---|---|
+| `Observed.Game`, `Observed.Chance` | Attach state payoffs and a finite rational law at each chance history. |
+| `Observed.Morphism.Continuation`, `Observed.BehaviorMorphism` | Strict transport requires the corresponding structural and chance data. Check root correspondence separately. |
+| `Observed.Refinement.Core`, `Observed.BehaviorRefinement.Execution` | Coarse strategies lift to fine ones. Nash of the lifted profile implies Nash of the original. The converse needs coverage of deviations, for example strategy surjectivity. |
+| `Observed.LawEquivalence` | Complete-history law equivalence at a selected root and horizon implies equivalence after applying an observer. |
+| `Observed.StrategyBridge` | Pure, behavioral and mixed designated-root Nash predicates with explicit hypotheses on the profile map. |
+| `Observed.InfiniteExecution` | A behavioral profile indexes a supplied path law. Marginal consistency remains an explicit premise. |
+
+### Which way does the Kuhn construction go?
+
+Consider a single player who remembers the first of two Boolean decisions.
+Choose one of the two constant plans by a fair coin. The initial payoff law
+records only matching pairs. Starting afresh after the first action was
+`false` gives a fair second action. No one behavioral profile realizes both
+laws. [RootScopedKuhn](../../EconCSLib/Examples/ExtensiveGame/RootScopedKuhn.lean)
+proves this separation and gives realization and deviation coverage for
+each separately selected root.
+
+- `Observed.KuhnConditioning.Execution` conditions the mixed plan at a
+  selected root. With a recall certificate, finite ordered players, decidable
+  terminal tests and decidable equality of represented actions,
+  `finiteLawMixedToBehavioral_boundedHistoryLaw` proves equality against
+  every rational observable at each finite horizon. It permits infinitely
+  many information states. This gives no equality of infinite path measures.
+- `Observed.DeferredSampling.Realization` samples independent action tables
+  for a finite presentation without absent-mindedness. The
+  [repeated-key game](../../EconCSLib/Examples/ExtensiveGame/AbsentMinded.lean)
+  demonstrates why erasing the current key requires freshness.
+- `Observed.KuhnConditioning.Realization` proves the designated-root Nash
+  equivalence for a behavioral profile and **its** sampled mixed profile.
+  Utilities must respect finite-law equivalence. Deviation witnesses may
+  depend on the root.
+
+### Updating clients of the earlier observed sources
+
+Use `ObservedChanceGame` for the old `DiscreteObservedChanceGame` spelling.
+For an observed game `G`, replace `G.ContinuationSemantics` by
+`G.toControlledObservedGame.ContinuationSemantics`. This keeps the independent
+universe levels of the controlled evaluator. Apply
+`ObservedGame.ContinuationSemantics.toIndexedGameFormOnPresentation S roots`
+for a state-payoff root presentation.
+
+The proof-valued `isLawful`, `mapLawfulSubgameRoot`, `mapChanceState`,
+`mapChanceStateRefinement` and both `transInfoAt` helpers are theorems.
+`FinitePureNash.strategicForm` is a transparent abbreviation. Simplification
+of membership in `FinitePureNash.all` goes to the Boolean checker. Apply
+`mem_all_iff_isNashEquilibrium` explicitly for the strategic predicate.
+The new inventory covers 26 additional canonical modules and 492 explicit
+declarations. It preserves every previously registered entry.
+
 ## Review
 
 The controlled-game migration brings fourteen additional canonical modules

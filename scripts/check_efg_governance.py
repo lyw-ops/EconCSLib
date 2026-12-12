@@ -20,7 +20,7 @@ REGISTER = Path("docs/design/efg-module-status.md")
 EFG_PREFIX = "EconCSLib.GameTheory.ExtensiveGame."
 REMOVED_MODULE_PATHS = {EFG_PREFIX + "Play"}
 IMPORT_RE = re.compile(
-    r"^[ \t]*(?:(?:public|meta|private)\s+)*import\s+(EconCSLib(?:\.[A-Za-z0-9_]+)*)[ \t]*$",
+    r"^[ \t]*(?:(?:public|meta|private)\s+)*import\s+(?:all\s+)?(EconCSLib(?:\.[A-Za-z0-9_]+)*)[ \t]*$",
     re.MULTILINE,
 )
 STATUSES = {"Canonical", "Internal", "Frontend", "Historical", "Experimental"}
@@ -233,7 +233,18 @@ def import_cycle(
     return None
 
 
-CONTROLLED = EFG_PREFIX + "Observed.Controlled."
+OBSERVED = EFG_PREFIX + "Observed."
+CONTROLLED = OBSERVED + "Controlled."
+OBSERVED_CHANCE = EFG_PREFIX + "Execution.Discrete.ObservedChance"
+
+
+def controlled_core(module: str) -> bool:
+    """The payoff-free layer excludes adapters back to observed games with payoffs."""
+    return module == OBSERVED + "Controlled" or (
+        module.startswith(CONTROLLED) and not module.startswith(CONTROLLED + "Compat.")
+    )
+
+
 # Keep narrow imports usable without the stronger hypotheses of adjacent layers.
 CONTROLLED_EXCLUSIONS = {
     CONTROLLED + "Infrastructure.Recall": {
@@ -260,6 +271,7 @@ STRUCTURAL_IMPORTS = {
     )
 }
 OPT_IN = {
+    OBSERVED_CHANCE,
     EFG_PREFIX + "BehaviorStrategy",
     EFG_PREFIX + "Execution.InfiniteTrajectory",
     EFG_PREFIX + "Execution.Objective",
@@ -324,11 +336,15 @@ def run(root: Path) -> list[str]:
         errors.append(f"root must import {FINITE}")
     for name in sorted(stable | finite):
         if name in OPT_IN or name.startswith((
-            EFG_PREFIX + "Relations.", CONTROLLED, "EconCSLib.Examples", "EconCSLib.OpenProblem",
+            EFG_PREFIX + "Relations.", OBSERVED, "EconCSLib.Examples", "EconCSLib.OpenProblem",
         )):
             errors.append(f"opt-in dependency in stable surface: {name}")
     for module in sorted(scoped):
         deps = closure(graph, module)
+        if controlled_core(module):
+            for dep in sorted(deps):
+                if dep == OBSERVED_CHANCE or (dep.startswith(OBSERVED) and not controlled_core(dep)):
+                    errors.append(f"unexpected dependency of {module}: {dep}")
         if module.startswith("EconCSLib.Math."):
             if any(not d.startswith(("EconCSLib.Math.", "EconCSLib.Foundation.")) for d in deps):
                 errors.append(f"domain dependency in {module}")

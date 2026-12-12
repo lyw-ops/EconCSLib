@@ -28,6 +28,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.HistoryKernel` | Internal | Executable state/event history policies, terminal-aware action results, and absolute-clock finite-prefix laws |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.KernelArena` | Internal | Discrete stochastic arena and policy kernel |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.KernelTrajectory` | Internal | Discrete policy execution, traces, and coupling transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.ObservedChance` | Internal | Direct finite event-history execution from original observed behavioral and chance laws with explicit terminal decisions |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.RealizedInformation` | Internal | Executable finite abstract-action selection, prefix-dependent realization, and compilation to event-history policies |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.FiniteCompletePath` | Internal | On-demand terminal-absorbing complete paths from bounded exact history laws and explicit positive-support termination certificates |
 | `EconCSLib.GameTheory.ExtensiveGame.Execution.FinitePayoff` | Internal | Exact rational finite-horizon expectations and stopped payoffs on complete histories and state/event prefixes |
@@ -47,7 +48,15 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.ImperfectInformation` | Frontend | Compact finite-state information-labeled syntax |
 | `EconCSLib.GameTheory.ExtensiveGame.Interface.Execution.Finite` | Canonical | Bounded deterministic and finite-law execution facade |
 | `EconCSLib.GameTheory.ExtensiveGame.Interface.StructuralCore` | Canonical | Six-module structural facade for Arena, reachability, typed histories, complete plays, and payoff-free observed control |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Behavior` | Canonical | Information-indexed behavioral profiles and history policies |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.BehaviorMorphism` | Canonical | Strict behavioral transport and Nash equivalence |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.BehaviorRefinement.Execution` | Canonical | Behavioral execution and directional Nash transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.BehaviorRefinement.Structural` | Canonical | Chance-aware refinement and strategy lifting |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Chance` | Canonical | Normalized chance kernels and chance isomorphisms |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Continuation` | Canonical | Pure/behavioral compilation to continuation forms |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled` | Canonical | Observation-free decision core, optional private/public observation extension, represented strategy coordinates, bijective player relabeling, pure-profile reindexing, and external root presentations |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.DiscreteLaw` | Internal | Forget-payoff adapter from `ObservedChanceGame` to discrete controlled chance |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.Morphism` | Internal | Payoff-aware strict-isomorphism commuting square and legacy-Iso projection |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Core` | Canonical | Reachable no-chance mover helpers, pure-profile history execution, and player-strategy play compatibility |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Finite` | Canonical | Uniform history-length, finite reachable-action/represented-information, and finite-EFG certificate package |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.Quasi` | Canonical | Objective-free quasistrategy permissions, refinement, and play compatibility |
@@ -63,9 +72,41 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Recall` | Canonical | Strict-Iso preservation of personal decisions, own-decision histories, event-clock signal histories, and classic/event-clock private/public recall |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Subgame` | Canonical | Strict-Iso preservation of occurrence-sensitive continuation, lawful roots, and selected/complete subgame systems |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Semantics` | Canonical | Concrete pure terminal/path-objective continuation and SPE plus payoff-free evaluator-relative continuation transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.DeferredSampling.Core` | Internal | Fresh information keys and finite table laws |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.DeferredSampling.Execution` | Internal | Fresh-query execution equivalence |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.DeferredSampling.Realization` | Internal | Deferred behavioral/mixed continuation transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.FiniteMeasureStrategy` | Internal | Executable finite joint pure-profile laws and exact marginal, outcome, and complete-path pushforwards |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.FinitePureNash` | Internal | Executable finite-horizon Nash checking over the original root-bound pure strategy and unilateral-deviation spaces |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Game` | Canonical | State-payoff observed-game information, two-way payoff attachment/erasure, bijective player/payoff reindexing, external root presentations, and compatibility names for controlled lawful systems |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.General` | Canonical | Finite rational laws over behavioral plans |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.InfiniteExecution` | Canonical | Observed behavioral indexing and finite-marginal certificates for supplied infinite execution |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Kuhn` | Canonical | Finite hypotheses and behavioral-to-mixed realization |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.KuhnConditioning.Core` | Internal | Posterior products and recall identities |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.KuhnConditioning.Execution` | Internal | Sequential posterior execution equality |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.KuhnConditioning.Posterior` | Internal | Posterior conditioning of complete plans |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.KuhnConditioning.Realization` | Internal | Root-scoped mixed-to-behavioral law transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.LawEquivalence` | Canonical | Bounded complete-history-law realizations and terminal/payoff pushforwards |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Mixed` | Canonical | Mixed complete plans and bounded mixed execution |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Morphism.Continuation` | Canonical | Total continuation and lawful-system transport |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Morphism.Inverse` | Internal | Inverse structural transport proofs |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Morphism.Operational` | Canonical | Exact finite execution transport |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Morphism.Structural` | Canonical | Strict observed-EFG isomorphism structure |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.MorphismHierarchy` | Canonical | Relation hierarchy and agreement regressions |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.PerfectRecall` | Internal | Legacy `ObservedGame` classic-recall names and strict-Iso adapters projected from payoff-free theory |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Realization` | Canonical | Law-valued behavioral realization adapters |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Refinement.Core` | Canonical | Pure bounded execution and directional Nash transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Refinement.Structural` | Canonical | Information-refinement structure and maps |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Refinement.Termination` | Canonical | Termination-certified refinement transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.SPE` | Canonical | Total pure execution, lawful-root and standard SPE |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.SemanticMode` | Canonical | Lightweight strategy/chance semantic classification tags |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Semantics` | Canonical | State-payoff `ObservedGame` adapter for controlled evaluator-relative continuation semantics |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.SignalRecall` | Internal | Payoff-aware `ObservedGame` projections of event-clock signal/public recall and recall certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.StrategyBridge` | Canonical | Uniform public navigation across strategy modes |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.WellFormed` | Canonical | Full information representation, decision coherence, and structural finite-EFG certificates |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.KernelWeakSimulation` | Internal | Positive-fuel weak/stuttering kernel simulation |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.Morphism` | Internal | Arena homomorphism, simulation, bisimulation, and weak simulation |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.StochasticNaturality` | Canonical | Exact finite-law history-execution naturality under strict arena isomorphisms |
+| `EconCSLib.GameTheory.ExtensiveGame.Relations.Preservation` | Canonical | Formal preservation-matrix certificate aliases, coupling interfaces, and compiler-specific strict/weak packages |
 | `EconCSLib.GameTheory.ExtensiveGame.StochasticGameTree` | Frontend | Finite stochastic occurrence-sensitive tree syntax |
 | `EconCSLib.GameTheory.ExtensiveGame.Strategy` | Historical | State-indexed Arena strategies without observed information |
 | `EconCSLib.GameTheory.ExtensiveGame.Structural.Basic` | Canonical | Minimal payoff-free `Arena` and `ControlledGame` carriers |
