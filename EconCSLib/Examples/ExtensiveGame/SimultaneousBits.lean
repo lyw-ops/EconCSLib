@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import EconCSLib.GameTheory.ExtensiveGame.FOSG.Sequentialization.Core
+public import EconCSLib.GameTheory.ExtensiveGame.FOSG.FOSGContinuation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -18,7 +18,9 @@ serialized decision for each player at every round and invert behavioral
 strategy restriction, even though player one moves after player zero.
 Adding a redundant Boolean tag that is always false at decisions destroys
 injectivity of restriction. We exhibit two distinct strategies with the same
-compiled image.
+compiled image. Thus the padded model admits no compatible strategy equivalence.
+For the original model we transfer Nash at initialization and all macro roots.
+The proof uses classical choice for auxiliary fallback actions.
 -/
 
 @[expose] public section
@@ -101,6 +103,29 @@ def strategyEquivalence :
     BehavioralStrategyEquivalence coins model (fun _ => 0) (fun _ => True) :=
   .ofAllDecisionInfoRepresented coins model _ _ represented
 
+/-- Expected reward gives zero to a round that has not yet terminated at the horizon. -/
+def utility (law : (Option (Fin 2 → ℕ) → ℚ) → ℚ) (i : Fin 2) : ℚ :=
+  law fun outcome => (outcome.elim 0 fun reward => reward i : ℕ)
+
+/-- At every finite horizon and for every profile, serialization preserves Nash
+at initialization and every source history. Fallbacks are used only in the
+proof of the transfer and need no executable search over arbitrary histories. -/
+theorem macroNash_iff (profile : model.BehavioralProfile) (horizon : ℕ) :
+    IsSourceBehavioralMacroNashOnDeclaredContinuations
+        coins model (fun _ => True) utility profile horizon ↔
+      IsSerializedBehavioralMacroNashOnDeclaredContinuations
+        coins model (fun _ => 0) (fun _ => True) utility
+        (serializedObservedBehavioralProfile coins model
+          (fun _ => 0) (fun _ => True) profile) horizon := by
+  classical
+  let data : MacroPolicyData coins model (fun _ => 0) (fun _ => True) :=
+    { micro :=
+        { policy := fun _ h => Classical.choice (not_isEmpty_iff.mp h)
+          historyDecidableEq := Classical.typeDecidableEq _ }
+      fallback := fun _ h => FiniteLaw.pure (Classical.choice (not_isEmpty_iff.mp h)) }
+  exact behavioralMacroNashOnDeclaredContinuations_iff coins model _ _ data
+    strategyEquivalence utility profile horizon
+
 /-- An unused tag doubles the information space without changing legal moves. -/
 abbrev padded : coins.DecisionModel where
   InfoState := fun _ => List Unit × Bool
@@ -136,5 +161,16 @@ theorem padded_not_injective (i : Fin 2) :
   have := congrArg (fun strategy : padded.BehavioralStrategy i =>
     (strategy ([], true)).atoms) heq
   simp [constant, tagged, FiniteLaw.pure] at this
+
+/-- No equivalence can have the specified restriction as its forward map. -/
+theorem padded_no_equivalence :
+    ¬ Nonempty (BehavioralStrategyEquivalence coins padded (fun _ => 0) (fun _ => True)) := by
+  rintro ⟨certificate⟩
+  apply padded_not_injective 0
+  intro first second h
+  apply (certificate.strategyEquiv 0).injective
+  funext info
+  rw [certificate.strategyEquiv_apply, certificate.strategyEquiv_apply]
+  exact congrFun h info
 
 end Examples.SimultaneousBits

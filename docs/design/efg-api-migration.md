@@ -258,10 +258,11 @@ The stable finite-execution import is unchanged.
   hidden state. `BehavioralStrategyEquivalence.ofAllDecisionInfoRepresented`
   constructs the equivalence when every raw coordinate is represented.
   [SimultaneousBits](../../EconCSLib/Examples/ExtensiveGame/SimultaneousBits.lean)
-  proves coverage at every round of a two-player game. Adding an unused tag
-  makes restriction noninjective. Actions and worlds share a universe.
-  Transfer covers initialization and
-  caller-declared macro roots. It gives no SPE guarantee at intermediate
+  proves coverage at every round of a two-player game and transfers Nash
+  for expected reward using classical choice for auxiliary fallbacks.
+  Adding an unused tag rules out a compatible strategy equivalence.
+  Actions and worlds share a universe. Transfer covers initialization
+  and caller-declared macro roots. It gives no SPE guarantee at intermediate
   micro steps. The abstract `WeakSerialization.BehavioralBridge` takes
   payoff-law compatibility and source-root coverage as hypotheses.
 

@@ -235,10 +235,10 @@
       }
     },
     {
-      "checks": "Each player has a serialized decision at every round. Two behavioral strategies differing only at an unused tag compile to the same strategy.",
+      "checks": "Every round is represented for both players. Finite-horizon Nash transfers at initialization and all macro roots. An unused tag rules out any compatible strategy equivalence.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/SimultaneousBits.lean",
-        "sha256": "8df7b5d02a51604bc15576a20b8c402dc849a7aa5d22b9678f31f79f4b9c3563"
+        "sha256": "b725234163d5a2ef522f4674d031b58fa3a58e8cf5566fdc6912ee108a1ba3d7"
       }
     },
     {
