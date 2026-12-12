@@ -157,6 +157,19 @@ python3 scripts/check_lean_placeholders.py EconCSLib EconCSLib.lean
 
 The placeholder checker must pass.
 
+For EFG changes, build examples first and check every module in the
+[register](docs/design/efg-module-status.md). See the
+[migration guide](docs/design/efg-api-migration.md) for the scope of the APIs.
+
+```bash
+python3 scripts/build_efg_modules.py
+python3 scripts/check_efg_governance.py
+python3 scripts/check_efg_api_growth.py
+lake env lean tests/ExtensiveGameClients.lean
+python3 scripts/check_efg_computability.py --skip-build
+python3 scripts/check_efg_axioms.py --skip-build
+```
+
 ### Knowledge-base changes
 
 ```bash

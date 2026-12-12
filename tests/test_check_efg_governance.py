@@ -1,0 +1,62 @@
+"""Check the EFG import boundaries on a small, isolated source graph."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from scripts import check_efg_governance as checks
+
+
+class EFGGovernanceTest(unittest.TestCase):
+    def setUp(self):
+        fixture = TemporaryDirectory()
+        self.addCleanup(fixture.cleanup)
+        self.root = Path(fixture.name)
+        self.register = self.root / checks.REGISTER
+        self.register.parent.mkdir(parents=True)
+        self.analytic = checks.EFG_PREFIX + "Execution.InfiniteTrajectory"
+        self.registry = set(checks.STRUCTURAL_IMPORTS)
+        self.registry.update({
+            checks.EFG_PREFIX + "Basic", checks.STRUCTURAL_CORE,
+            checks.FINITE, self.analytic,
+        })
+        self.register.write_text("".join(
+            f"| `{name}` | Canonical | Test |\n" for name in sorted(self.registry)
+        ))
+        for name in self.registry:
+            self.write(name, "")
+        self.write(checks.STRUCTURAL_CORE, "".join(
+            f"import {name}\n" for name in sorted(checks.STRUCTURAL_IMPORTS)
+        ))
+        self.write(checks.FINITE, "".join(
+            f"import {name}\n" for name in sorted(self.registry)
+            if ".Observed." not in name and ".Interface." not in name and name != self.analytic
+        ))
+        self.write("EconCSLib", f"import {checks.FINITE}\n")
+        self.assertEqual(checks.run(self.root), [])
+
+    def write(self, name, text):
+        target = checks.module_path(name, self.root)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+
+    def test_nested_comments_and_transitive_opt_in_import(self):
+        carrier = checks.EFG_PREFIX + "Basic"
+        self.write(carrier, f"/- /- note -/\nimport {self.analytic}\n-/\n")
+        self.assertEqual(checks.run(self.root), [])
+        self.write(carrier, f"public import {self.analytic}\n")
+        self.assertIn(f"opt-in dependency in stable surface: {self.analytic}", checks.run(self.root))
+
+    def test_duplicate_status_row(self):
+        self.register.write_text(self.register.read_text() * 2)
+        self.assertTrue(any("duplicate module" in e for e in checks.run(self.root)))
+
+    def test_payoff_dependency_inside_structural_history(self):
+        self.write(checks.EFG_PREFIX + "Structural.History",
+                   f"import {checks.EFG_PREFIX}Basic\n")
+        self.assertTrue(any("structural dependency change" in e for e in checks.run(self.root)))
+
+    def test_declaration_in_import_only_facade(self):
+        facade = checks.module_path(checks.FINITE, self.root)
+        facade.write_text(facade.read_text() + "def stray : Nat := 1\n")
+        self.assertTrue(any("must contain only" in e for e in checks.run(self.root)))

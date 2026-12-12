@@ -1,0 +1,5 @@
+{
+  "schema": 2,
+  "policy": "current module/declaration identities must be a subset; executable boundaries stay clear; retained analytic identities require separate review",
+  "noncomputable_declarations": []
+}
