@@ -5,20 +5,23 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 import EconCSLib.Math.Probability.FiniteLaw.Core
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.List.NodupEquivFin
 
 /-!
 # Finite products of executable laws
 
 This module constructs independent products by a fixed finite sampling order.
-The dependent `Fin k` product uses a private prefix accumulator, so the public
-surface contains only the completed product operation rather than its recursion
-machinery.
+The dependent `Fin k` product exposes a prefix accumulator for clients that
+need to reason about partial sampling. Use `fintypePi` for an arbitrary finite
+ordered index type. Only the full sum in `expectRat_fintypePi` additionally
+requires finite coordinate types.
 
 ## Main definitions
 
 * `FiniteLaw.independentPair`;
-* `FiniteLaw.finPi`.
+* `FiniteLaw.finPi` and `FiniteLaw.fintypePi`;
+* `FiniteLaw.fintypePi_mass` and `FiniteLaw.expectRat_fintypePi`.
 -/
 
 namespace FiniteLaw
@@ -593,6 +596,17 @@ theorem fintypePi_mass {I : Type*} [Fintype I] [LinearOrder I]
   apply Fintype.prod_equiv e
   intro j
   congr 2
+
+/-- Evaluate an observable of independent, possibly heterogeneous coordinates
+by the product-of-masses formula. Only this full enumeration needs finite fibers. -/
+theorem expectRat_fintypePi {I : Type*} [Fintype I] [LinearOrder I]
+    {X : I → Type uα} [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
+    (laws : (i : I) → FiniteLaw (X i)) (value : ((i : I) → X i) → ℚ) :
+    (fintypePi laws).expectRat value =
+      ∑ tuple : (i : I) → X i, (∏ i, ((laws i).mass (tuple i) : ℚ)) * value tuple := by
+  classical
+  rw [expectRat_eq_sum_mass]
+  simp only [fintypePi_mass, NNRat.cast_prod]
 
 /-- Reindexing an independent finite product along an equivalence preserves
 its exact distribution, although the sparse atom order may change. -/

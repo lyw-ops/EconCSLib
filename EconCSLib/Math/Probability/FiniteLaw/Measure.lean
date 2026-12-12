@@ -26,7 +26,7 @@ finite support even when the observable is unbounded off that support.
 
 * `FiniteLaw.measure_eventMass` and `measure_isProbability`;
 * `FiniteLaw.measure_pure`, `measure_map`, and `measure_bind`;
-* `FiniteLaw.measure_eq_of_equivalent`;
+* `FiniteLaw.measure_eq_of_equivalent` and `equivalent_iff_measure_eq`;
 * `FiniteLaw.integrable_measure` and `integral_measure_eq_expectRat`.
 -/
 
@@ -204,6 +204,16 @@ theorem integral_measure_eq_expectRat (law : FiniteLaw α)
     (∫ x, (value x : ℝ) ∂μ[law.atoms]) =
       (law.expectRat value : ℝ) :=
   integral_atoms law.atoms value
+
+/-- With measurable singletons the Dirac interpretation reflects semantic
+equivalence. Without that assumption, distinct points may be indistinguishable
+by measurable events. No decidable equality on outcomes is needed. -/
+theorem equivalent_iff_measure_eq {left right : FiniteLaw α} :
+    left.Equivalent right ↔ μ[left.atoms] = μ[right.atoms] := by
+  refine ⟨measure_eq_of_equivalent, fun h => equivalent_iff_expectRat.mpr ?_⟩
+  intro value
+  apply Rat.cast_injective (α := ℝ)
+  rw [← integral_measure_eq_expectRat, ← integral_measure_eq_expectRat, h]
 
 end Integral
 

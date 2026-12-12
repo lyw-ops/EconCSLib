@@ -76,6 +76,11 @@ private def rawWeights : List (Bool × ℚ≥0) :=
 #guard (FiniteLaw.normalize? rawWeights).map (fun law => law.mass true) = some (1 / 2)
 #guard (FiniteLaw.normalize? rawWeights).map (fun law => law.mass false) = some (1 / 2)
 
+-- A signed payoff on functions needs equality only on the observed numbers.
+#guard ((functions.conditionOnFiber (fun f => f 2) 3).map
+  (fun p => p.expectRat (fun f => -(f 4 : ℚ)))) = some (-5)
+#guard (repeated.conditionOnFiber id false).isNone
+#guard (repeated.conditionOnFiber id true).map (fun p => p.mass true) = some 1
 
 end Conditioning
 

@@ -28,6 +28,8 @@ comparison does not require equality on the outcome carrier.
 * `FiniteLaw.normalize?` for validated normalization of a nonzero weighted
   list;
 * `FiniteLaw.expectRat` for exact rational expected values.
+* `FiniteLaw.expectRat_eq_sum_mass_of_mem` and `FiniteLaw.sum_mass` for
+  comparison with finite tables.
 
 No declaration in this module uses classical choice or infinite sums.
 -/
@@ -427,6 +429,18 @@ theorem mass_eq_zero_of_not_hasPositiveAtom [DecidableEq α]
     exact habsent ⟨atomWeight, hatom, hnonzero⟩
   · simp [heq]
 
+/-- Positive support is intrinsic even when a sparse presentation stores
+zero-weight occurrences or several copies of the same point. -/
+theorem mass_ne_zero_iff_hasPositiveAtom [DecidableEq α] (law : FiniteLaw α) (x : α) :
+    law.mass x ≠ 0 ↔ law.HasPositiveAtom x := by
+  constructor
+  · intro h
+    by_contra hn
+    exact h (law.mass_eq_zero_of_not_hasPositiveAtom x hn)
+  · rintro ⟨w, hw, hn⟩ hz
+    rw [mass, eventMass, List.sum_eq_zero_iff] at hz
+    exact hn (hz w (List.mem_map.mpr ⟨(x, w), hw, by simp⟩))
+
 /-- Point mass is independent of the particular equality decision procedure
 used to compute it. -/
 theorem mass_decidableEq_irrel
@@ -489,6 +503,19 @@ private theorem atomsExpectation_eq_finsetSum [DecidableEq α]
         simp [hne.symm]
       · intro hnot
         exact (hnot houtcome).elim
+
+/-- Group repeated atoms over any finite cover of the stored outcomes.
+The ambient carrier can be infinite. -/
+theorem expectRat_eq_sum_mass_of_mem [DecidableEq α] (law : FiniteLaw α)
+    (s : Finset α) (hs : ∀ atom ∈ law.atoms, atom.1 ∈ s) (value : α → ℚ) :
+    law.expectRat value = ∑ x ∈ s, (law.mass x : ℚ) * value x :=
+  atomsExpectation_eq_finsetSum law.atoms s hs value
+
+/-- The sparse evaluator agrees with the usual finite weighted sum. -/
+theorem expectRat_eq_sum_mass [Fintype α] [DecidableEq α] (law : FiniteLaw α)
+    (value : α → ℚ) :
+    law.expectRat value = ∑ x, (law.mass x : ℚ) * value x :=
+  law.expectRat_eq_sum_mass_of_mem Finset.univ (fun _ _ => Finset.mem_univ _) value
 
 theorem equivalent_iff_expectRat {left right : FiniteLaw α} :
     left.Equivalent right ↔
@@ -553,6 +580,15 @@ theorem expectRat_const (law : FiniteLaw α) (constant : ℚ) :
       | nil => simp
       | cons atom atoms ih => simp [ih, add_mul]
     _ = constant := by rw [hcast, one_mul]
+
+/-- The point masses of a law on a finite carrier are normalized, including
+when an outcome occurs more than once in the stored list. -/
+theorem sum_mass [Fintype α] [DecidableEq α] (law : FiniteLaw α) :
+    ∑ x, law.mass x = 1 := by
+  apply NNRat.cast_injective (α := ℚ)
+  rw [NNRat.cast_sum, NNRat.cast_one]
+  simpa only [mul_one, expectRat_const] using
+    (law.expectRat_eq_sum_mass (fun _ => 1)).symm
 
 private theorem expectRat_scaledAtoms
     (weight : ℚ≥0) (atoms : List (β × ℚ≥0))
@@ -677,15 +713,9 @@ theorem Equivalent.of_mass_eq [DecidableEq α]
       List.mem_map]
     exact Or.inr ⟨atom, hatom, rfl⟩
   change left.expectRat value = right.expectRat value
-  unfold expectRat
-  rw [atomsExpectation_eq_finsetSum left.atoms support hleft value,
-    atomsExpectation_eq_finsetSum right.atoms support hright value]
-  apply Finset.sum_congr rfl
-  intro outcome _
-  have hraw :
-      atomsMass left.atoms outcome = atomsMass right.atoms outcome := by
-    simpa [mass, eventMass, atomsMass] using hmass outcome
-  rw [hraw]
+  rw [left.expectRat_eq_sum_mass_of_mem support hleft,
+    right.expectRat_eq_sum_mass_of_mem support hright]
+  exact Finset.sum_congr rfl fun x _ => by rw [hmass x]
 
 theorem Equivalent.map {left right : FiniteLaw α}
     (h : left.Equivalent right) (f : α → β) :

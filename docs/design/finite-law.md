@@ -47,7 +47,24 @@ without requiring decidable equality on the carrier. With decidable equality,
 
 The explicit order for `fintypePi` gives an executable enumeration. Its
 reindexing and marginal theorems describe the resulting law using
-`Equivalent`; they do not require identical atom-list order.
+`Equivalent`. The atom-list order may differ.
+
+For a finite payoff table, `sum_mass` supplies normalization and
+`expectRat_eq_sum_mass` groups all copies of each outcome. On an infinite
+carrier use `expectRat_eq_sum_mass_of_mem` with a finite cover of the stored
+outcomes. No order on the outcomes is needed. For a family of independent
+laws `p i` on finite, decidably equal types `X i`, `expectRat_fintypePi`
+specializes the evaluation to
+
+$$
+  \mathbb E[v(X)] =
+  \sum_{x \in \prod_i X_i} \left(\prod_i p_i(x_i)\right) v(x).
+$$
+
+Here each coordinate can have its own type. The theorem compares the
+executable law to the usual finite sum. Constructing the law alone requires
+no enumeration of the coordinate types. For correlated plans, supply a joint law
+to retain the dependence between coordinates.
 
 ## §3. Partial conditioning and fresh queries
 
@@ -57,6 +74,24 @@ total weight is computed once and reused across the normalization pass.
 event or fiber. A successful posterior whose expected payoff is zero remains
 `some 0` after mapping expectation over the result. Callers must handle an
 absent posterior explicitly.
+
+Use `fiberPossible_iff_hasPositiveAtom` to turn support of the observation
+law into the premise for conditioning. The expectation formulas
+`expectRat_condition?` and `expectRat_conditionOnFiber` apply to any signed
+rational payoff when the posterior exists. `Equivalent.conditionOnFiber`
+preserves absence as well as semantic equivalence of successful posteriors.
+
+Both constructions below test equality only on the observed signals.
+
+- `bind_conditionOnFiber` proves that sampling a signal, drawing a compatible
+  hidden sample from its posterior, and continuing with both yields the same
+  law as continuing directly. Any supplied fallback on impossible signals
+  contributes zero. This does not prescribe off-path behavior in a game.
+- `fintypePi_conditionOnFiber` conditions an independent table on a signal
+  computed from one coordinate. The other coordinates keep their laws. The
+  coordinate can itself be a plan on infinitely many histories. For direct
+  observation of its value, `fintypePi_conditionOnFiber_apply` retains the
+  original calling convention.
 
 `RelCoupling R left right` carries a finite joint law of related pairs and
 proofs that its projections are equivalent to the supplied marginals.
@@ -83,6 +118,10 @@ agrees with exact event mass and expectation. It also proves normalization,
 pushforward, measurable bind, and invariance under semantic equivalence.
 The analytic theorems state the required measurability assumptions explicitly;
 they do not impose a measurable-space instance on the executable carrier.
+`measure_eq_of_equivalent` works on every measurable space. The converse in
+`equivalent_iff_measure_eq` uses measurable singletons. For instance, with
+the trivial σ-algebra on `Bool`, the two point laws induce the same measure
+but the identity event separates their exact masses.
 
 ## §5. Examples, verification, and scope
 
@@ -98,27 +137,36 @@ and the opt-in measure bridge.
 It rejects noncomputable declarations and axiom dependencies beyond
 `propext`, `Quot.sound`, and `Classical.choice`. Unsafe or partial
 declarations are accepted only for Lean-generated recursion and constructor-
-index implementation helpers with a safe total definition in the same module; an opaque wrapper from
-`partial def` is rejected. Following `Lean.Kernel.Environment.replay`, those
-compiler helpers are excluded from kernel replay; every safe declaration is
-replayed into an environment containing only external imports. The audit
-reports both counts. The standard logical-axiom allowance does not permit
+index implementation helpers with a safe total definition in the same module.
+An opaque wrapper from `partial def` is rejected. The audit replays safe
+declarations into an environment containing only external imports. It
+reports generated helpers and declarations already present in that
+environment separately. A name collision requires identical safe
+`ConstantInfo`. The standard logical-axiom allowance does not permit
 noncomputable runtime definitions.
 
 [`tests/FiniteLawMeasureSmoke.lean`](../../tests/FiniteLawMeasureSmoke.lean)
 exercises the measure interpretation of duplicate and zero-weight atoms
-and its exact integral correspondence with a point law.
+and its exact integral correspondence with a point law. It also checks the
+two-point counterexample above.
 
-Run from the repository root:
+[`tests/FiniteLawClients.lean`](../../tests/FiniteLawClients.lean) imports
+the stable root and checks that `FiniteLaw.Measure` is absent. It proves the
+independent expected payoff formula against `StrategicGame.expectedPayoff`,
+retains source-indexed actions under `ExtensiveGame.next`, and conditions
+function-valued plans without assuming decidable equality on functions.
+
+Run the following checks from the repository root.
 
 ```bash
 lake build
 lake build EconCSLib.Examples
+lake build EconCSLib.Math.Probability.FiniteLaw.Measure
+lake env lean tests/FiniteLawClients.lean
 lake env lean tests/FiniteLawSmoke.lean
 lake env lean tests/FiniteLawAudit.lean
-lake build EconCSLib.Math.Probability.FiniteLaw.Measure
 lake env lean tests/FiniteLawMeasureSmoke.lean
-python3 scripts/check_lean_placeholders.py EconCSLib
+python3 scripts/check_lean_placeholders.py EconCSLib EconCSLib.lean
 git diff --check
 ```
 

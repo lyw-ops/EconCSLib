@@ -46,4 +46,23 @@ example [MeasurableSingletonClass α] (x : α) (value : α → ℚ) :
     ((repeated_equivalent x) value).trans (FiniteLaw.expectRat_pure x value)
   exact congrArg (fun q : ℚ => (q : ℝ)) h
 
+example [MeasurableSingletonClass α] {p q : FiniteLaw α}
+    (h : μ[p.atoms] = μ[q.atoms]) (value : α → ℚ) :
+    p.expectRat value = q.expectRat value :=
+  FiniteLaw.equivalent_iff_expectRat.mp (FiniteLaw.equivalent_iff_measure_eq.mpr h) value
+
+-- Without measurable singletons equal measures can hide distinct exact laws.
+example :
+    letI : MeasurableSpace Bool := ⊥
+    μ[(FiniteLaw.pure true).atoms] = μ[(FiniteLaw.pure false).atoms] ∧
+      ¬ (FiniteLaw.pure true).Equivalent (FiniteLaw.pure false) := by
+  let _ : MeasurableSpace Bool := ⊥
+  constructor
+  · rw [FiniteLaw.measure_pure, FiniteLaw.measure_pure]
+    ext s hs
+    rcases MeasurableSpace.measurableSet_bot_iff.mp hs with rfl | rfl <;> simp
+  · intro he
+    have h := he.eventMass id
+    norm_num [FiniteLaw.eventMass, FiniteLaw.pure] at h
+
 end FiniteLawMeasureSmoke
