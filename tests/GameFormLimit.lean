@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
 import EconCSLib.GameTheory.GameForm.LimitSPE
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -13,7 +15,8 @@ import Mathlib.Tactic.NormNum
 A horizon-dependent, nonconstant finite payoff strictly selects one strategy
 at every fuel, while an unrelated infinite payoff strictly selects the other.
 This proves that convergence assumptions in finite-to-infinite transfer of
-Nash optimality on declared roots cannot be omitted.
+Nash optimality on declared roots cannot be omitted. The positive example
+instead pays a vanishing bonus on the winning outcome and uses the limit theorem.
 -/
 
 namespace GameFormLimit
@@ -80,5 +83,31 @@ theorem finiteNashOnRoots_does_not_imply_infiniteNashOnRoots :
   exact
     finiteWinner_not_infiniteNashOnRoots
       (himp finiteWinner_isNashOnRoots_at_every_fuel)
+
+/-- Give the winning outcome an extra reward which vanishes as the horizon grows. -/
+private def outcomePayoff (bonus : ℕ → ℝ) (n : ℕ) (root : Unit)
+    (profile : (i : Fin 1) → Bool) (_ : Fin 1) : ℝ :=
+  let won : Bool := boundaryForm.outcome n root profile
+  if won then 1 + bonus n else 0
+
+private lemma payoff_error (bonus : ℕ → ℝ) (n : ℕ) (hn : 0 ≤ bonus n)
+    (root : Unit) (profile : (i : Fin 1) → Bool) (i : Fin 1) :
+    |outcomePayoff bonus n root profile i - infinitePayoff root profile i| ≤ bonus n := by
+  cases h : profile 0 <;>
+    simp [outcomePayoff, boundaryForm, infinitePayoff, h, abs_of_nonneg hn, hn]
+
+-- The declared root is inhabited and switching to false forfeits the entire reward.
+example : boundaryForm.IsNashOnRootsForPayoff infinitePayoff (fun _ => true) := by
+  let bonus : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
+  have hbonus (n : ℕ) : 0 ≤ bonus n := by unfold bonus; positivity
+  apply boundaryForm.isNashOnRootsForInfinitePayoff_of_uniformDeviationConvergence
+    (outcomePayoff bonus) infinitePayoff _ bonus
+  · refine ⟨hbonus, tendsto_one_div_add_atTop_nhds_zero_nat, ?_⟩
+    intro n root i deviation
+    exact ⟨payoff_error bonus n (hbonus n) root _ i, payoff_error bonus n (hbonus n) root _ i⟩
+  · intro n root _ i deviation
+    obtain rfl := Fin.eq_zero i
+    cases deviation <;> simp [outcomePayoff, boundaryForm, Function.update]
+    exact add_nonneg zero_le_one (hbonus n)
 
 end GameFormLimit
