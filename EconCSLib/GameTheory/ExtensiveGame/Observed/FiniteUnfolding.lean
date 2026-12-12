@@ -14,7 +14,6 @@ public import EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Su
 public import EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Morphism.Recall
 public import EconCSLib.GameTheory.ExtensiveGame.Observed.WellFormed
 public import EconCSLib.GameTheory.ExtensiveGame.Winning.Basic
-public import Mathlib.Tactic
 
 /-!
 # Finite occurrence-sensitive reachable unfolding

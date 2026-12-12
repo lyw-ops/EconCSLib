@@ -15,6 +15,7 @@
     "EconCSLib.Examples.ExtensiveGame.RandomTermination",
     "EconCSLib.Examples.ExtensiveGame.RecallHierarchy",
     "EconCSLib.Examples.ExtensiveGame.RootScopedKuhn",
+    "EconCSLib.Examples.ExtensiveGame.SimultaneousBits",
     "EconCSLib.Examples.ExtensiveGame.StructuralCoreImportBoundary",
     "EconCSLib.Examples.ExtensiveGame.TerminalMoverIgnored",
     "EconCSLib.Examples.ExtensiveGame.TerminalStoppedExecution",
@@ -188,7 +189,7 @@
       "checks": "Exact finite laws distinguish two policies. The probability of unfinished play falls from one through one half to zero.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/RandomTermination.lean",
-        "sha256": "175c7b2d23240ca674f3c5472550b5a55452096a9b1825bc84a8a50c0abd7e6e"
+        "sha256": "107eef505082b4032fda5b2ef2b305f16187eb03937a4b9ad8f96728f0b320c5"
       }
     },
     {
@@ -231,6 +232,13 @@
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/AbsentMinded.lean",
         "sha256": "b4aaf64e4d1374f655165085d7df684618448b74237369738134a2696ed9f3c4"
+      }
+    },
+    {
+      "checks": "Each player has a serialized decision at every round. Two behavioral strategies differing only at an unused tag compile to the same strategy.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/SimultaneousBits.lean",
+        "sha256": "8df7b5d02a51604bc15576a20b8c402dc849a7aa5d22b9678f31f79f4b9c3563"
       }
     },
     {
