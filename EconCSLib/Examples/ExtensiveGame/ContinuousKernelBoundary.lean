@@ -6,6 +6,7 @@ Authors: EconCSLib contributors
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.StatePath
+public import EconCSLib.Math.Probability.PMF.ToMeasure
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
@@ -246,15 +247,7 @@ theorem no_discretePMF_representation :
     ¬ ∃ p : PMF (Set.Icc (0 : ℝ) 1),
       p.toMeasure = (volume : Measure (Set.Icc (0 : ℝ) 1)) := by
   rintro ⟨p, hp⟩
-  have hsupportOne :
-      p.toMeasure p.support = 1 :=
-    (p.toMeasure_apply_eq_one_iff
-      p.support_countable.measurableSet).mpr Set.Subset.rfl
-  have hsupportZero :
-      (volume : Measure (Set.Icc (0 : ℝ) 1)) p.support = 0 :=
-    p.support_countable.measure_zero volume
-  rw [hp, hsupportZero] at hsupportOne
-  exact zero_ne_one hsupportOne
+  exact p.toMeasure_ne_of_nullSingletonClass volume hp
 
 /-- The analytic execution step cannot be represented by any discrete PMF,
 even though the policy itself is deterministic. -/

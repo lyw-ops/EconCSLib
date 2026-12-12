@@ -7,6 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 public import Mathlib.MeasureTheory.Measure.GiryMonad
+public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 public import Mathlib.Probability.ProbabilityMassFunction.Monad
 
 /-!
@@ -15,12 +16,14 @@ public import Mathlib.Probability.ProbabilityMassFunction.Monad
 Exact compatibility results between the discrete `PMF` monad and the
 measure-theoretic Giry monad.
 
-## Main result
+## Main results
 
 * `PMF.toMeasure_bind_eq_bind_toMeasure` — converting a PMF bind to a measure
   is exactly measure bind of the converted PMFs.
+* `PMF.toMeasure_ne_of_nullSingletonClass` — a measure vanishing on
+  singletons cannot represent a PMF on a space with measurable singletons.
 
-The theorem does not assume that the source type is countable.  Its proof
+The bind theorem does not assume that the source type is countable.  Its proof
 restricts integration to the countable support of the particular PMF.
 -/
 
@@ -66,5 +69,16 @@ theorem toMeasure_bind_eq_bind_toMeasure
             simp only [Function.mem_support] at ha
             intro hpa
             exact ha (by simp [hpa]))
+
+/-- Every PMF gives its countable support mass one. A measure vanishing on
+singletons gives this same set mass zero. -/
+theorem toMeasure_ne_of_nullSingletonClass {α : Type*} [MeasurableSpace α]
+    [MeasurableSingletonClass α] (p : PMF α) (μ : Measure α) [NullSingletonClass μ] :
+    p.toMeasure ≠ μ := by
+  intro h
+  have hfull := (p.toMeasure_apply_eq_one_iff p.support_countable.measurableSet).mpr
+    Set.Subset.rfl
+  rw [h, p.support_countable.measure_zero μ] at hfull
+  exact zero_ne_one hfull
 
 end PMF

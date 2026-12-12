@@ -225,7 +225,7 @@ class EFGComputabilityTest(unittest.TestCase):
         identity = f"{record['module']} :: {record['declaration']}"
         self.assertIn(f"missing classification: {identity}", errors)
 
-    def test_analytic_module_still_protects_executable_operations(self):
+    def test_analytic_module_protects_the_supplied_path_data_projection(self):
         policy = json.loads(DEFAULT_CLASSIFICATION.read_text(encoding="utf-8"))
         identity = (
             "EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.StatePath",

@@ -6,7 +6,7 @@ Authors: EconCSLib contributors
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Kernel.ProfileAssembly
-public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import EconCSLib.Math.Probability.PMF.ToMeasure
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
 import Mathlib.Analysis.Real.Cardinality
@@ -802,15 +802,7 @@ theorem no_PMF_unitInterval_volume :
       p.toMeasure =
         (volume : Measure (Set.Icc (0 : ℝ) 1)) := by
   rintro ⟨p, hp⟩
-  have hsupportOne :
-      p.toMeasure p.support = 1 :=
-    (p.toMeasure_apply_eq_one_iff
-      p.support_countable.measurableSet).mpr Set.Subset.rfl
-  have hsupportZero :
-      (volume : Measure (Set.Icc (0 : ℝ) 1)) p.support = 0 :=
-    p.support_countable.measure_zero _
-  rw [hp, hsupportZero] at hsupportOne
-  exact zero_ne_one hsupportOne
+  exact p.toMeasure_ne_of_nullSingletonClass volume hp
 
 /-- The exact measure used by the deviating player is genuinely non-atomic. -/
 theorem unitInterval_volume_nonAtomic :
