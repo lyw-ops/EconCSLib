@@ -48,6 +48,12 @@ jobs:
       - name: Build opt-in finite probability measure bridge
         run: lake build EconCSLib.Math.Probability.FiniteLaw.Measure
 
+      - name: Check Mathlib warnings across all modules
+        run: |
+          python3 -m unittest tests/test_check_mathlib_warnings.py
+          python3 scripts/check_mathlib_warnings.py
+          lake env lean tests/SimplexWeights.lean
+
       - name: Validate finite probability
         run: |
           lake env lean tests/FiniteLawSmoke.lean

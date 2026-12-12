@@ -31,15 +31,20 @@ lake build EconCSLib.Examples
 
 **Lean version:** `leanprover/lean4:v4.36.0`
 
-Import the stable library surface with:
+Start a Lean module with the stable library import.
 
 ```lean
+module
+
 import EconCSLib
 ```
 
 Worked examples live under [`EconCSLib/Examples/`](EconCSLib/Examples).
 Experimental open-problem interfaces under
 [`EconCSLib/OpenProblem/`](EconCSLib/OpenProblem) are opt-in.
+
+Run `python3 scripts/check_mathlib_warnings.py` to build all modules, including
+examples and open problems, and check for deprecated APIs and legacy imports.
 
 ## Documentation
 
