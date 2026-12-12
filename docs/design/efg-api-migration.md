@@ -14,7 +14,7 @@ All module suffixes in the table are relative to
 | Client | Import | Contract |
 |---|---|---|
 | Payoff-free histories | `Interface.StructuralCore` | Dependent legal actions, mover labels, typed histories and observations |
-| Bounded execution | `Interface.Execution.Finite` or `EconCSLib` | Stopped deterministic execution, exact finite-law queries and certified truncation |
+| Bounded execution | `Interface.Execution.Finite` or `EconCSLib` | Stopped deterministic execution, exact finite-law queries and a rational radius search |
 | Finite marginals and path measures | `Execution.InfiniteTrajectory` | Clients supply a path law and the required marginal identities |
 | Objectives | `Execution.Objective` | Evaluate complete plays separately from the arena |
 | Structure-preserving maps | `Relations.Discrete.Morphism` | Step and history maps, isomorphisms and deterministic simulation |
@@ -30,6 +30,11 @@ All module suffixes in the table are relative to
   the state. `ExtensiveGame.stoppedPayoff` returns `none` if fuel runs out
   before termination. The old `finalPayoff` evaluated the current state
   even at a nonterminal cutoff.
+- `searchTruncation_sound` proves that the selected horizon is within budget,
+  the returned pair is the computed estimate, and its radius is within
+  tolerance. The radius is the supplied bound times the unfinished mass.
+  To use it as an error bound on a limiting expectation, separately justify
+  the bound on remaining payoffs and relate that expectation to execution.
 - The state-based `Strategy` and `StrategyProfile.actionAt` retain the
   nonterminal premise. A mover label at a terminal state creates no
   additional obligation. The historical `BehaviorStrategy` module remains
@@ -63,7 +68,11 @@ separate argument. The knowledge nodes record that proof gap.
 For `StochasticGameTree`, index children by `Fin (arity + 1)`, give each
 chance node a normalized `FiniteLaw` on these indices, and use a path-aware
 `Policy`. Payoffs are real. `expectedPayoffAtFuel` requires an explicit
-horizon and returns zero if fuel is exhausted, even at a leaf.
+horizon and returns zero if fuel is exhausted, even at a leaf. Count one
+unit per edge and one for the leaf. [The stochastic clients](../../tests/ExtensiveGameClients.lean)
+prove stability for every policy once fuel covers the longest such branch.
+A lottery paying 2 or 6 with probabilities 1/4 and 3/4 returns zero at fuel
+one and its expectation 5 at fuel two.
 
 For `FiniteImperfectGame`, supply `InfoAction` and an `actionEquiv` at
 each labeled state. A strategy chooses a single abstract action per
@@ -88,7 +97,15 @@ proves that there is no such plan and that a represented profile still exists.
   Use `RawPureStrategy` and `RawPureProfile` for the previous domain.
   `AllDecisionInfoRepresented` gives a reversible restriction via
   `rawPureStrategyEquiv`. A terminal state labelled with a mover still
-  contributes no decision.
+  contributes no decision. The witness-based `nonempty_pureProfile` on
+  `AllDecisionInfoRepresented` gives a raw profile.
+- A strict `ControlledObservedGame.Iso` preserves mover labels on **all**
+  histories, including terminal ones. It matches the entire declared
+  information domain and its action fibers, including unwitnessed values.
+  Equality of represented choices alone cannot supply this structure.
+  The [label swap](../../tests/ControlledGameClients.lean) reverses abstract
+  actions while preserving concrete moves. Payoff transport additionally
+  requires compatible objectives and termination evidence.
 - `ControlledGame.unfold` is a transparent abbreviation. The historical
   `ExtensiveGame.unfold_toArena` projection simplifies before its argument
   so that the result is the canonical arena unfolding.

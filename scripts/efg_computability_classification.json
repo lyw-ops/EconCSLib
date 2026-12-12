@@ -133,10 +133,17 @@
       }
     },
     {
-      "checks": "Raw strategy restriction is invertible under full representation. Exact execution follows the player on the first move and the chance kernel on the second.",
+      "checks": "Raw strategy restriction is invertible under full representation. Exact execution follows the player on the first move and the chance kernel on the second. Swapping abstract labels preserves concrete moves and compatible terminal rewards.",
       "evidence": {
         "path": "tests/ControlledGameClients.lean",
-        "sha256": "8abbed0149556195f1f9cc90e5eb632ee3c558dcfc097eb108d0f773735ae890"
+        "sha256": "0bc134027ff8ea1db5ae366bb20e9dbd0fbd4f8c55d0213cddaa62df003dd77e"
+      }
+    },
+    {
+      "checks": "Fuel zero at a leaf pays zero. The lottery pays its expectation at fuel two. The maximum branch length plus one suffices for every policy.",
+      "evidence": {
+        "path": "tests/ExtensiveGameClients.lean",
+        "sha256": "7325491ff936ff3ee14cf640f4a7c4c6954544ef2aa71cd35ed5e5e43c7e51c5"
       }
     }
   ]

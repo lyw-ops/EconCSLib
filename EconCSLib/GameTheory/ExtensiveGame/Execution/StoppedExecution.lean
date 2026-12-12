@@ -32,7 +32,7 @@ action to the accumulated history.
 
 ## Main results
 
-* `stoppedHistoryFrom_terminal` — terminal histories are fixed points.
+* `stoppedHistoryFrom_eq_self_of_terminal` — terminal histories are fixed points.
 * `stoppedHistoryFrom_add` — execution composes by addition of fuel.
 * `stoppedHistoryFrom_terminal_or_length_eq` — a run either terminates or uses
   every available step.
