@@ -68,7 +68,14 @@ elab "#audit_game_form" : command => do
         declarations := declarations.insert name info
   for name in [`EconCSLib.GameTheory.GameForm.Basic,
       `EconCSLib.GameTheory.GameForm.Law, `EconCSLib.GameTheory.GameForm.Distribution,
+      `EconCSLib.GameTheory.GameForm.Continuation.Core,
+      `EconCSLib.GameTheory.GameForm.Continuation.Iso,
+      `EconCSLib.GameTheory.GameForm.Continuation.Simulation,
       `EconCSLib.GameTheory.GameForm.IndexedContinuation, `EconCSLib.GameTheory.GameForm.LimitSPE,
+      `EconCSLib.Math.Probability.Effective.Core,
+      `EconCSLib.Math.Probability.Effective.Enclosure,
+      `EconCSLib.Math.Probability.Effective.Semantics,
+      `EconCSLib.Math.Probability.RationalIntervalUnion,
       `EconCSLib.Math.Probability.Effective.Uniform, `EconCSLib.Math.Probability.Effective.UniformSemantics,
       `EconCSLib.Math.Probability.RationalIntervalUnion.Volume, `EconCSLib.Math.DependentFiber] do
     unless owners.contains name do

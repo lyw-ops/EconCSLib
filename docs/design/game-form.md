@@ -37,7 +37,11 @@ equilibrium. This is why comparing the original profiles alone is insufficient.
 all proper subgames needs a separate argument about the game representation.
 `IndexedContinuationGameForm` adds a semantic index, for example a horizon.
 The opt-in `EconCSLib.GameTheory.GameForm.LimitSPE` module gives a limit result
-assuming uniform convergence over deviations.
+assuming uniform convergence over deviations. Its certificate covers every
+root, including undeclared roots. The conclusion tests declared roots only.
+The caller supplies the finite payoffs. In the positive example, the actual
+Boolean outcome earns zero for false and `1 + 1/(n+1)` for true. The error
+bound `1/(n+1)` works for both choices and tends to zero.
 [`GameFormLimit.lean`](../../tests/GameFormLimit.lean) gives a counterexample
 with a different, unrelated infinite payoff. Every finite horizon favors
 false, while the infinite payoff favors true.
@@ -51,6 +55,11 @@ rational intervals in the unit interval. It clips bounds and uses
 inclusion-exclusion. Repeated and overlapping intervals do not double-count
 mass. The reference algorithm can take exponential time in the number of
 intervals.
+
+An `EffectiveKernel` must express each pulled-back indicator as a finite
+rational combination of constants and coded source indicators. The uniform
+kernel returns a constant for each event. A general measurable transition
+probability need not have such a representation.
 
 Use `EconCSLib.Math.Probability.Effective.Analytic` to connect these queries
 to measures, kernels and integrals. In particular,
