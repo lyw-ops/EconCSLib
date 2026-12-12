@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.OptimalStrategySetPolytope
@@ -26,7 +29,7 @@ vector space for polytope vocabulary.
 
 * `MatrixGame.image_optimalRowStrategies_eq` — H-representation:
   `Subtype.val '' A.optimalRowStrategies =
-     stdSimplex ℝ I ∩ ⋂ j, {f | A.value ≤ ∑ i, f i * A.g i j}`.
+     simplexWeights ℝ I ∩ ⋂ j, {f | A.value ≤ ∑ i, f i * A.g i j}`.
 * `MatrixGame.optimalRowStrategies_image_isPolytope` — bundles the
   convex / closed / compact / nonempty conclusion.
 * Symmetric results for `optimalColumnStrategies`.
@@ -54,12 +57,12 @@ variable (A : MatrixGame I J ℝ)
     many half-spaces `A.value ≤ ∑ i, f i * A.g i j`, one per pure
     column `j`. -/
 def optimalRowSet : Set (I → ℝ) :=
-  stdSimplex ℝ I ∩ ⋂ j : J, {f : I → ℝ | A.value ≤ ∑ i, f i * A.g i j}
+  simplexWeights ℝ I ∩ ⋂ j : J, {f : I → ℝ | A.value ≤ ∑ i, f i * A.g i j}
 
 /-- H-representation of the column-optimal strategy set in the ambient
     space `J → ℝ`. -/
 def optimalColumnSet : Set (J → ℝ) :=
-  stdSimplex ℝ J ∩ ⋂ i : I, {g : J → ℝ | ∑ j, g j * A.g i j ≤ A.value}
+  simplexWeights ℝ J ∩ ⋂ i : I, {g : J → ℝ | ∑ j, g j * A.g i j ≤ A.value}
 
 /-- The image of the row-optimal subtype set equals the H-representation
     polytope `A.optimalRowSet`. -/
@@ -100,7 +103,7 @@ theorem image_optimalRowStrategies_eq :
 /-! ### Convex / closed / compact / nonempty -/
 
 theorem optimalRowSet_convex : Convex ℝ A.optimalRowSet := by
-  apply Convex.inter (convex_stdSimplex ℝ I)
+  apply Convex.inter (simplexWeights.convex ℝ I)
   apply convex_iInter
   intro j
   -- Half-space {f | A.value ≤ ∑ i, f i * A.g i j} is convex.
@@ -122,7 +125,7 @@ theorem optimalRowSet_convex : Convex ℝ A.optimalRowSet := by
     _ ≤ a * (∑ i, f i * A.g i j) + b * (∑ i, g i * A.g i j) := by gcongr
 
 theorem optimalRowSet_isClosed : IsClosed A.optimalRowSet := by
-  have hsimplex : IsClosed (stdSimplex ℝ I) := isClosed_stdSimplex ℝ I
+  have hsimplex : IsClosed (simplexWeights ℝ I) := simplexWeights.isClosed ℝ I
   apply IsClosed.inter hsimplex
   apply isClosed_iInter
   intro j
@@ -133,7 +136,7 @@ theorem optimalRowSet_isClosed : IsClosed A.optimalRowSet := by
   exact continuous_finsetSum _ (fun i _ => (continuous_apply i).mul continuous_const)
 
 theorem optimalRowSet_isCompact : IsCompact A.optimalRowSet := by
-  have hsimplex : IsCompact (stdSimplex ℝ I) := isCompact_stdSimplex ℝ I
+  have hsimplex : IsCompact (simplexWeights ℝ I) := simplexWeights.isCompact ℝ I
   exact hsimplex.of_isClosed_subset A.optimalRowSet_isClosed inter_subset_left
 
 theorem optimalRowSet_nonempty : A.optimalRowSet.Nonempty := by
@@ -209,7 +212,7 @@ theorem image_optimalColumnStrategies_eq :
     exact (le_iff_simplex_le.mp hbound) x'
 
 theorem optimalColumnSet_convex : Convex ℝ A.optimalColumnSet := by
-  apply Convex.inter (convex_stdSimplex ℝ J)
+  apply Convex.inter (simplexWeights.convex ℝ J)
   apply convex_iInter
   intro i
   intro f hf g hg a b ha hb hab
@@ -230,7 +233,7 @@ theorem optimalColumnSet_convex : Convex ℝ A.optimalColumnSet := by
     _ = A.value := by rw [hab]; ring
 
 theorem optimalColumnSet_isClosed : IsClosed A.optimalColumnSet := by
-  have hsimplex : IsClosed (stdSimplex ℝ J) := isClosed_stdSimplex ℝ J
+  have hsimplex : IsClosed (simplexWeights ℝ J) := simplexWeights.isClosed ℝ J
   apply IsClosed.inter hsimplex
   apply isClosed_iInter
   intro i
@@ -239,7 +242,7 @@ theorem optimalColumnSet_isClosed : IsClosed A.optimalColumnSet := by
     isClosed_Iic
 
 theorem optimalColumnSet_isCompact : IsCompact A.optimalColumnSet := by
-  have hsimplex : IsCompact (stdSimplex ℝ J) := isCompact_stdSimplex ℝ J
+  have hsimplex : IsCompact (simplexWeights ℝ J) := simplexWeights.isCompact ℝ J
   exact hsimplex.of_isClosed_subset A.optimalColumnSet_isClosed inter_subset_left
 
 theorem optimalColumnSet_nonempty : A.optimalColumnSet.Nonempty := by

@@ -2,11 +2,14 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.ExtensiveGame.Subgame
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic.Linarith
+public import EconCSLib.GameTheory.ExtensiveGame.Subgame
+public import EconCSLib.Math.Simplex.Weights
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.BehaviorStrategy
@@ -105,7 +108,7 @@ from creating an impossible simplex coordinate over an empty action type. -/
 def BehaviorStrategy (G : ExtensiveGame iota U) (i : iota)
     [(s : G.State) -> Fintype (G.Action s)] : Type _ :=
   (s : G.State) -> G.mover s = some i ->
-    ¬ G.isTerminal s -> stdSimplex Real (G.Action s)
+    ¬ G.isTerminal s -> simplexWeights Real (G.Action s)
 
 /-- A behavior-strategy profile: one behavior strategy for every player. -/
 def BehaviorProfile (G : ExtensiveGame iota U)

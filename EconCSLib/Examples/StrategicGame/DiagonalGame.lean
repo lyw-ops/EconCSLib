@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
-import Mathlib.Algebra.BigOperators.Field
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+public import Mathlib.Algebra.BigOperators.Field
+
+@[expose] public section
 
 /-!
 # EconCSLib.Examples.StrategicGame.DiagonalGame
@@ -52,9 +55,9 @@ theorem diagonalGameValue_pos (a : I → ℝ) (hpos : ∀ i, 0 < a i) :
 
 /-- Optimal mixed strategy `p_i = a_i⁻¹ / (∑ a_k⁻¹)`. -/
 noncomputable def diagonalGameStrategy
-    (a : I → ℝ) (hpos : ∀ i, 0 < a i) : stdSimplex ℝ I :=
+    (a : I → ℝ) (hpos : ∀ i, 0 < a i) : simplexWeights ℝ I :=
   ⟨fun i => (a i)⁻¹ / (∑ k, (a k)⁻¹),
-    fun i => div_nonneg (inv_nonneg.mpr (hpos i).le) (sum_inv_pos a hpos).le,
+    fun i => div_nonneg (inv_nonneg.mpr (hpos i).le) (by exact (sum_inv_pos a hpos).le),
     by rw [← Finset.sum_div]; exact div_self (sum_inv_pos a hpos).ne'⟩
 
 @[simp] theorem diagonalGameStrategy_val (a : I → ℝ) (hpos : ∀ i, 0 < a i) (i : I) :
@@ -74,7 +77,7 @@ theorem diagonalGame_row_guarantee (a : I → ℝ) (hpos : ∀ i, 0 < a i) :
       intro i
       by_cases h : i = j
       · subst h; simp
-      · rw [diagonalGame_g_off a h, mul_zero, if_neg h]
+      · rw [diagonalGame_g_off a h, mul_zero, ite_eq_right h]
     rw [Finset.sum_congr rfl (fun i _ => hsum_eq i), Fintype.sum_ite_eq']
   rw [hcollapse]
   show (∑ k, (a k)⁻¹)⁻¹ ≤ ((a j)⁻¹ / (∑ k, (a k)⁻¹)) * a j
@@ -95,7 +98,7 @@ theorem diagonalGame_column_guarantee (a : I → ℝ) (hpos : ∀ i, 0 < a i) :
       intro j
       by_cases h : i = j
       · subst h; simp
-      · rw [diagonalGame_g_off a h, mul_zero, if_neg h]
+      · rw [diagonalGame_g_off a h, mul_zero, ite_eq_right h]
     rw [Finset.sum_congr rfl (fun j _ => hsum_eq j), Fintype.sum_ite_eq]
   rw [hcollapse]
   show ((a i)⁻¹ / (∑ k, (a k)⁻¹)) * a i ≤ (∑ k, (a k)⁻¹)⁻¹

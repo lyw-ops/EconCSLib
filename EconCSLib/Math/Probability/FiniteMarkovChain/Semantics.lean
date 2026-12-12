@@ -2,12 +2,15 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteMarkovChain
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.SumOverResidueClass
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import EconCSLib.Math.Probability.FiniteMarkovChain
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.SumOverResidueClass
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+
+@[expose] public section
 
 /-!
 # Semantics of the exact finite absorbing-chain solver

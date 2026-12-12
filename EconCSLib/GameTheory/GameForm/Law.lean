@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.GameForm.Basic
-import EconCSLib.Math.Probability.FiniteLaw.Core
+public import EconCSLib.GameTheory.GameForm.Basic
+public import EconCSLib.Math.Probability.FiniteLaw.Core
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.GameForm.Law

@@ -2,19 +2,22 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.FairDivision.Indivisible.Fairness
-import EconCSLib.SocialChoice.FairDivision.Indivisible.Implications
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Order.ConditionallyCompleteLattice.Indexed
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Fintype.Order
-import Mathlib.Algebra.Order.CompleteField
-import Mathlib.Data.Real.Archimedean
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Card
+public import EconCSLib.SocialChoice.FairDivision.Indivisible.Fairness
+public import EconCSLib.SocialChoice.FairDivision.Indivisible.Implications
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Order.ConditionallyCompleteLattice.Indexed
+public import Mathlib.Order.ConditionallyCompleteLattice.Finset
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.Order
+public import Mathlib.Algebra.Order.CompleteField
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.Card
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Indivisible.MMS
@@ -271,7 +274,7 @@ theorem isMaxminShare_iff_isAlphaMMS_one
       ⟨Classical.choice ‹Nonempty N›, Finset.mem_univ _⟩
     refine ⟨j, ?_⟩
     by_contra h_neg
-    push_neg at h_neg
+    push Not at h_neg
     have h1 : iInf (fun j' : N => v.val i (B j')) = v.val i (B j) :=
       le_antisymm (Finite.ciInf_le _ j) (le_ciInf fun j' => hj_min j' (Finset.mem_univ _))
     have h2 : v.val i (A i) < iInf (fun j' : N => v.val i (B j')) := h1 ▸ h_neg

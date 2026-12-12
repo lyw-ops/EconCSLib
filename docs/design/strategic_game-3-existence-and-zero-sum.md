@@ -37,7 +37,7 @@ the door of this file. Everything `ℚ`-flavoured (executable examples) stays in
 ### Working with the raw product simplex
 
 ```lean
-abbrev MixedS := ∀ i, stdSimplex ℝ (G.strategy i)
+abbrev MixedS := ∀ i, simplexWeights ℝ (G.strategy i)
 ```
 
 | name | Minimal assumptions | Meaning |
@@ -45,7 +45,7 @@ abbrev MixedS := ∀ i, stdSimplex ℝ (G.strategy i)
 | `MixedS G` | the ℝ block above | Product of per-player standard simplices. |
 
 Deliberately **not** `MixedProfile G` from §4 (even though they are defeq). It is
-an `abbrev` over the raw `∀ i, stdSimplex ℝ …` so that Lean's typeclass search
+an `abbrev` over the raw `∀ i, simplexWeights ℝ …` so that Lean's typeclass search
 finds the *product topology* automatically. A named `def` would hide the product
 structure and break instance resolution for continuity. Small but load-bearing:
 the existence proof is entirely about topology, so the type must wear its
@@ -86,7 +86,7 @@ un-normalized multilinear form, then transferred to `evaluate_at_mixed` via
 ```lean
 theorem nash_map_cont : Continuous (nash_map G)
 def mixedNashEquilibrium (G) … : MixedS G → Prop :=
-  fun σ => ∀ i (τ : stdSimplex ℝ (G.strategy i)),
+  fun σ => ∀ i (τ : simplexWeights ℝ (G.strategy i)),
     evaluate_at_mixed G i (update σ i τ) ≤ evaluate_at_mixed G i σ
 theorem exists_mixed_nash_equilibrium_finite (G) … [Inhabited N] :
     ∃ σ : MixedS G, mixedNashEquilibrium G σ
@@ -101,7 +101,7 @@ theorem exists_mixed_nash_equilibrium_finite (G) … [Inhabited N] :
 Two things to note about the existence theorem:
 
 1. **`mixedNashEquilibrium` is the mixed-deviation form** — it quantifies over
-   arbitrary `τ : stdSimplex`, not just pure deviations like §4's `IsMixedNashEq`.
+   arbitrary `τ : simplexWeights`, not just pure deviations like §4's `IsMixedNashEq`.
    The proof produces a fixed point of `nash_map`, and reading Nash off a fixed
    point naturally gives the mixed-deviation statement. The two forms agree by
    linearity (§4), but the existence proof speaks this one.

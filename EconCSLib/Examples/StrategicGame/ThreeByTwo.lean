@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
-import Mathlib.LinearAlgebra.Matrix.Notation
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+public import Mathlib.LinearAlgebra.Matrix.Notation
+
+@[expose] public section
 
 /-!
 # EconCSLib.Examples.StrategicGame.ThreeByTwo
@@ -46,7 +49,7 @@ def threeByTwoExample : MatrixGame (Fin 3) (Fin 2) ℝ where
   simp [threeByTwoExample]
 
 /-- Row player's optimal strategy `(3/7, 0, 4/7)`. -/
-noncomputable def threeByTwoRowOpt : stdSimplex ℝ (Fin 3) :=
+noncomputable def threeByTwoRowOpt : simplexWeights ℝ (Fin 3) :=
   ⟨![3 / 7, 0, 4 / 7],
     fun i => by fin_cases i <;> norm_num,
     by rw [Fin.sum_univ_three]; show (3 : ℝ) / 7 + 0 + 4 / 7 = 1; norm_num⟩
@@ -59,7 +62,7 @@ noncomputable def threeByTwoRowOpt : stdSimplex ℝ (Fin 3) :=
   simp [threeByTwoRowOpt]
 
 /-- Column player's optimal strategy `(2/7, 5/7)`. -/
-noncomputable def threeByTwoColOpt : stdSimplex ℝ (Fin 2) :=
+noncomputable def threeByTwoColOpt : simplexWeights ℝ (Fin 2) :=
   ⟨![2 / 7, 5 / 7],
     fun j => by fin_cases j <;> norm_num,
     by rw [Fin.sum_univ_two]; show (2 : ℝ) / 7 + 5 / 7 = 1; norm_num⟩

@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.MechanismDesign.Auction.AuctionBasic
-import EconCSLib.Foundation.OrderedGroup
+public import EconCSLib.MechanismDesign.Auction.AuctionBasic
+public import EconCSLib.Foundation.OrderedGroup
+
+@[expose] public section
 
 /-!
 # EconCSLib.MechanismDesign.Auction.FirstPrice
@@ -84,12 +87,12 @@ variable {v : I → U}
 omit [IsOrderedAddMonoid U] in
 /-- If `i` is the winner, utility is `v i − b i`. -/
 lemma utility_winner {b : I → U} {i : I} (h : i = winner b) :
-    utility v b i = v i - b i := if_pos h
+    utility v b i = v i - b i := ite_eq_left h
 
 omit [IsOrderedAddMonoid U] in
 /-- If `i` is not the winner, utility is `0`. -/
 lemma utility_loser {b : I → U} {i : I} (h : i ≠ winner b) :
-    utility v b i = 0 := if_neg h
+    utility v b i = 0 := ite_eq_right h
 
 /-- First-price auction as a strategic game.
 

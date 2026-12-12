@@ -2,12 +2,15 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.FairDivision.Divisible.UnitInterval
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.MeasureTheory.Constructions.UnitInterval
-import Mathlib.Tactic
+public import EconCSLib.SocialChoice.FairDivision.Divisible.UnitInterval
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.MeasureTheory.Constructions.UnitInterval
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Divisible.DubinsSpanier
@@ -135,7 +138,7 @@ lemma cut_exists (μ : Measure I) [IsFiniteMeasure μ] [NullSingletonClass μ]
   obtain ⟨t, ht⟩ := cut_exists_real ν c hc_pos hc_lt'
   have ht_nonneg : 0 ≤ t := by
     by_contra ht_neg
-    push_neg at ht_neg
+    push Not at ht_neg
     have h_zero : ν (Set.Iic t) = 0 := by
       rw [show ν = μ.map Subtype.val by rfl, Measure.map_apply measurable_subtype_coe
         measurableSet_Iic]
@@ -154,7 +157,7 @@ lemma cut_exists (μ : Measure I) [IsFiniteMeasure μ] [NullSingletonClass μ]
     linarith
   have ht_le_one : t ≤ 1 := by
     by_contra ht_gt
-    push_neg at ht_gt
+    push Not at ht_gt
     have h_full : ν (Set.Iic t) = ν Set.univ := by
       rw [show ν = μ.map Subtype.val by rfl, Measure.map_apply measurable_subtype_coe
         measurableSet_Iic]
@@ -361,7 +364,7 @@ private lemma ds_step (n : ℕ) (hn : 0 < n) (ih : DubinsSpanierProp n) :
     simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
     by_cases hx : x ≤ t i_star
     · exact ⟨_, by rw [hA_star]; exact hx⟩
-    · push_neg at hx
+    · push Not at hx
       have hx_ioi : x ∈ Set.Ioi (t i_star) := hx
       obtain ⟨j, hj⟩ := hA_rem.mem_iUnion x
       exact ⟨i_star.succAbove j, (hA_other j).symm ▸ ⟨hj, hx_ioi⟩⟩

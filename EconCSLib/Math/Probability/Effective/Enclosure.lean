@@ -2,11 +2,15 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # Executable rational enclosures
@@ -244,10 +248,6 @@ def neg (oracle : RatOracle) : RatOracle where
     intro tolerance hpositive
     simpa using oracle.query_width_le tolerance hpositive
 
-private theorem half_pos {tolerance : ℚ} (hpositive : 0 < tolerance) :
-    0 < tolerance / 2 := by
-  linarith
-
 /-- Add two oracles, assigning half of the requested tolerance to each
 operand. -/
 def add (left right : RatOracle) : RatOracle where
@@ -266,11 +266,6 @@ operand. -/
 def sub (left right : RatOracle) : RatOracle :=
   left.add right.neg
 
-private theorem div_abs_pos {tolerance factor : ℚ}
-    (hpositive : 0 < tolerance) (hfactor : factor ≠ 0) :
-    0 < tolerance / |factor| :=
-  div_pos hpositive (abs_pos.mpr hfactor)
-
 /-- Scale an oracle.  A nonzero factor rescales the input tolerance by its
 absolute value; a zero factor returns exact zero without querying the input. -/
 def scale (factor : ℚ) (oracle : RatOracle) : RatOracle := by
@@ -279,18 +274,18 @@ def scale (factor : ℚ) (oracle : RatOracle) : RatOracle := by
   · refine
       { query := fun tolerance hpositive =>
           (oracle.query (tolerance / |factor|)
-            (div_abs_pos hpositive hfactor)).scale factor
+            (div_pos hpositive (abs_pos.mpr hfactor))).scale factor
         query_width_le := ?_ }
     intro tolerance hpositive
     rw [RatEnclosure.width_scale]
     calc
       |factor| *
           (oracle.query (tolerance / |factor|)
-            (div_abs_pos hpositive hfactor)).width ≤
+            (div_pos hpositive (abs_pos.mpr hfactor))).width ≤
           |factor| * (tolerance / |factor|) :=
         mul_le_mul_of_nonneg_left
           (oracle.query_width_le (tolerance / |factor|)
-            (div_abs_pos hpositive hfactor)) (abs_nonneg factor)
+            (div_pos hpositive (abs_pos.mpr hfactor))) (abs_nonneg factor)
       _ = tolerance := by
         field_simp
 
@@ -331,7 +326,7 @@ theorem scale_query_of_ne (oracle : RatOracle) {factor tolerance : ℚ}
     (hfactor : factor ≠ 0) (hpositive : 0 < tolerance) :
     (oracle.scale factor).query tolerance hpositive =
       (oracle.query (tolerance / |factor|)
-        (div_abs_pos hpositive hfactor)).scale factor := by
+        (div_pos hpositive (abs_pos.mpr hfactor))).scale factor := by
   simp [RatOracle.scale, hfactor]
 
 /-- The exact rational oracle encloses its value. -/
@@ -370,7 +365,7 @@ theorem Encloses.scale {oracle : RatOracle} {value : ℚ}
     simp
   · rw [scale_query_of_ne oracle hfactor hpositive]
     exact (hvalue (tolerance / |factor|)
-      (div_abs_pos hpositive hfactor)).scale
+      (div_pos hpositive (abs_pos.mpr hfactor))).scale
 
 end RatOracle
 

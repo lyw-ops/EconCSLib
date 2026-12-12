@@ -2,15 +2,18 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Foundation.Utility.Lottery
-import EconCSLib.MechanismDesign.Auction.MechBayesian
-import EconCSLib.OpenProblem.Util.Answer
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Convex.Function
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import EconCSLib.Foundation.Utility.Lottery
+public import EconCSLib.MechanismDesign.Auction.MechBayesian
+public import EconCSLib.OpenProblem.Util.Answer
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 /-!
 # 20. The public-budget welfare revelation gap

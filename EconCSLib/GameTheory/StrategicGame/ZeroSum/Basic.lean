@@ -2,15 +2,18 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
-import EconCSLib.GameTheory.StrategicGame.MixedStrategy
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FinCases
+public import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
+public import EconCSLib.GameTheory.StrategicGame.MixedStrategy
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.Basic

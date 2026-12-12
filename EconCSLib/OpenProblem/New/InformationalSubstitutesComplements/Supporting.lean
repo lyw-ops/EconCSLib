@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.InformationalSubstitutesComplements.Problem
+public import EconCSLib.OpenProblem.New.InformationalSubstitutesComplements.Problem
+
+@[expose] public section
 
 /-!
 # InformationalSubstitutesComplements: supporting material
@@ -187,8 +190,8 @@ theorem FiniteBayesianInformation.convexOn_score
     [Fintype State] [Fintype Index] [DecidableEq Index]
     [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)]
     (source : FiniteBayesianInformation State Index Signal) :
-    ConvexOn ℝ (stdSimplex ℝ State) source.score := by
-  refine ⟨convex_stdSimplex ℝ State, ?_⟩
+    ConvexOn ℝ (simplexWeights ℝ State) source.score := by
+  refine ⟨simplexWeights.convex ℝ State, ?_⟩
   intro p hp q hq a b ha hb hab
   have hb' : b = 1 - a := by linarith
   subst b
@@ -196,7 +199,7 @@ theorem FiniteBayesianInformation.convexOn_score
 
 /-- Finite convex scores admit global real lower and upper bounds on the simplex. -/
 theorem convexScore_bounded {State : Type*} [Fintype State] [Nonempty State]
-    (G : (State → ℝ) → ℝ) (convex : ConvexOn ℝ (stdSimplex ℝ State) G) :
+    (G : (State → ℝ) → ℝ) (convex : ConvexOn ℝ (simplexWeights ℝ State) G) :
     ∃ lower upper : ℝ, ∀ p, IsProbabilityVector p → lower ≤ G p ∧ G p ≤ upper := by
   classical
   let vertex : State → State → ℝ := fun e => Pi.single e 1
@@ -210,7 +213,7 @@ theorem convexScore_bounded {State : Type*} [Fintype State] [Nonempty State]
       funext e
       simp [vertex, Finset.sum_apply, Pi.smul_apply, Pi.single_apply, mul_ite]
     have jensen := convex.map_sum_le (t := Finset.univ) (w := p) (p := vertex)
-      (fun e _ => hp.1 e) hp.2 (fun e _ => single_mem_stdSimplex ℝ e)
+      (fun e _ => hp.1 e) hp.2 (fun e _ => simplexWeights.single_mem ℝ e)
     rw [barycenter] at jensen
     calc
       G p ≤ ∑ e, p e * G (vertex e) := jensen
@@ -230,7 +233,7 @@ theorem convexScore_bounded {State : Type*} [Fintype State] [Nonempty State]
   let reflected : State → ℝ := fun e => (2 - p e) / (2 * n - 1)
   have reflected_probability : IsProbabilityVector reflected := by
     refine ⟨fun e => div_nonneg ?_ hd.le, ?_⟩
-    · have pe_le : p e ≤ 1 := (mem_Icc_of_mem_stdSimplex hp e).2
+    · have pe_le : p e ≤ 1 := simplexWeights.le_one ⟨p, hp⟩ e
       linarith
     · change (∑ e, (2 - p e) / (2 * n - 1)) = 1
       rw [← Finset.sum_div, Finset.sum_sub_distrib, hp.2]
@@ -312,14 +315,14 @@ private theorem simplexProjection_combo {E : Type*} [Fintype E]
 /-- Convexity gives continuity on the strictly positive part of the simplex, without
 imposing any regularity at its boundary. -/
 theorem convexScore_continuousOn_positive {E : Type*} [Fintype E] [Nonempty E]
-    (G : (E → ℝ) → ℝ) (convex : ConvexOn ℝ (stdSimplex ℝ E) G) :
+    (G : (E → ℝ) → ℝ) (convex : ConvexOn ℝ (simplexWeights ℝ E) G) :
     ContinuousOn G {p | IsProbabilityVector p ∧ ∀ e, 0 < p e} := by
   let C : Set (E → ℝ) := {x | ∀ i, 0 < simplexProjection x i}
   have projection_continuous : Continuous (simplexProjection (E := E)) := by
     unfold simplexProjection
     fun_prop
   have C_open : IsOpen C := by
-    simpa only [C, setOf_forall, Function.comp_def] using isOpen_iInter_of_finite
+    simpa only [C, Set.ofPred_forall, Function.comp_def] using isOpen_iInter_of_finite
       (fun i : E => isOpen_lt continuous_const ((continuous_apply i).comp projection_continuous))
   have C_convex : Convex ℝ C := by
     intro x hx y hy a b ha hb hab i
@@ -330,7 +333,7 @@ theorem convexScore_continuousOn_positive {E : Type*} [Fintype E] [Nonempty E]
       simpa [← ha0, hb1] using hy i
     · exact add_pos_of_pos_of_nonneg (mul_pos ha0 (hx i)) (mul_nonneg hb (hy i).le)
   have projection_probability (x : E → ℝ) (hx : x ∈ C) :
-      simplexProjection x ∈ stdSimplex ℝ E :=
+      simplexProjection x ∈ simplexWeights ℝ E :=
     ⟨fun i => (hx i).le, simplexProjection_sum x⟩
   have composite_convex : ConvexOn ℝ C (fun x => G (simplexProjection x)) := by
     refine ⟨C_convex, ?_⟩
@@ -395,17 +398,17 @@ private theorem supportFace_restrict {E : Type*} [Fintype E]
 
 /-- On each exact support face a finite convex score is continuous. -/
 theorem convexScore_continuousOn_supportFace {E : Type*} [Fintype E]
-    (G : (E → ℝ) → ℝ) (convex : ConvexOn ℝ (stdSimplex ℝ E) G) (s : Finset E) :
+    (G : (E → ℝ) → ℝ) (convex : ConvexOn ℝ (simplexWeights ℝ E) G) (s : Finset E) :
     ContinuousOn G {p | IsProbabilityVector p ∧ ∀ e, e ∈ s ↔ 0 < p e} := by
   classical
   change ContinuousOn G (supportFace s)
   by_cases nonempty : s.Nonempty
   · letI : Nonempty s := nonempty.to_subtype
-    have face_convex : ConvexOn ℝ (stdSimplex ℝ s) (fun x => G (faceEmbed s x)) := by
+    have face_convex : ConvexOn ℝ (simplexWeights ℝ s) (fun x => G (faceEmbed s x)) := by
       apply (convex.comp_linearMap (faceEmbed s)).subset
       · intro x hx
-        exact stdSimplex.image_linearMap (Subtype.val : s → E) ⟨x, hx, rfl⟩
-      · exact convex_stdSimplex ℝ s
+        exact simplexWeights.linearMap_mem (Subtype.val : s → E) hx
+      · exact simplexWeights.convex ℝ s
     have continuous := convexScore_continuousOn_positive _ face_convex
     have restriction_continuous : Continuous (fun p : E → ℝ => fun i : s => p i.val) := by
       fun_prop
@@ -430,7 +433,7 @@ private theorem supportFace_measurableSet {E : Type*} [Fintype E]
     (s : Finset E) : MeasurableSet (supportFace s) := by
   classical
   have simplex_measurable : MeasurableSet {p : E → ℝ | IsProbabilityVector p} :=
-    (isClosed_stdSimplex ℝ E).measurableSet
+    (simplexWeights.isClosed ℝ E).measurableSet
   change MeasurableSet ({p : E → ℝ | IsProbabilityVector p} ∩
     {p | ∀ e, e ∈ s ↔ 0 < p e})
   apply simplex_measurable.inter
@@ -447,8 +450,8 @@ private theorem supportFace_measurableSet {E : Type*} [Fintype E]
 /-- A finite convex score, set to zero off the simplex, is Borel measurable. Arbitrary
 off-simplex values of the original total function are not constrained. -/
 theorem convexScore_measurable_on_simplex {E : Type*} [Fintype E]
-    (G : (E → ℝ) → ℝ) (convex : ConvexOn ℝ (stdSimplex ℝ E) G) :
-    Measurable ((stdSimplex ℝ E).indicator G) := by
+    (G : (E → ℝ) → ℝ) (convex : ConvexOn ℝ (simplexWeights ℝ E) G) :
+    Measurable ((simplexWeights ℝ E).indicator G) := by
   classical
   let piece (s : Finset E) : (E → ℝ) → ℝ := (supportFace s).piecewise G (fun _ => 0)
   have piece_measurable (s : Finset E) : Measurable (piece s) := by
@@ -459,13 +462,13 @@ theorem convexScore_measurable_on_simplex {E : Type*} [Fintype E]
     funext p
     simp [Set.piecewise, supportFace]
     split_ifs with hp
-    · exact if_pos hp
-    · exact if_neg hp
+    · exact ite_eq_left hp
+    · exact ite_eq_right hp
   have decomposition (p : E → ℝ) :
-      (∑ s : Finset E, piece s p) = (stdSimplex ℝ E).indicator G p := by
+      (∑ s : Finset E, piece s p) = (simplexWeights ℝ E).indicator G p := by
     change (∑ s : Finset E, piece s p) = if IsProbabilityVector p then G p else 0
     by_cases probability : IsProbabilityVector p
-    · rw [if_pos probability]
+    · rw [ite_eq_left probability]
       let support : Finset E := Finset.univ.filter (fun e => 0 < p e)
       have belongs : p ∈ supportFace support := ⟨probability, fun e => by simp [support]⟩
       have unique (s : Finset E) (inside : p ∈ supportFace s) : s = support := by
@@ -478,7 +481,7 @@ theorem convexScore_measurable_on_simplex {E : Type*} [Fintype E]
           (fun inside => different (unique other inside))
       · intro not_in
         exact False.elim (not_in (Finset.mem_univ support))
-    · rw [if_neg probability]
+    · rw [ite_eq_right probability]
       apply Finset.sum_eq_zero
       intro s _
       exact Set.piecewise_eq_of_notMem (supportFace s) G (fun _ => 0)
@@ -499,7 +502,7 @@ section
 ## Finite report labels have no informational content
 
 Renaming a finite report alphabet preserves every posterior and both value
-expressions. The construction reuses Mathlib's pushforward on `stdSimplex`.
+expressions. The construction pushes the weights forward along the label equivalence.
 -/
 namespace EconCSLib.OpenProblem.New.EconCSBench.InformationalSubstitutesComplements
 
@@ -516,7 +519,7 @@ def SignalDisclosure.relabel (d : SignalDisclosure Index Signal)
     {Y : Type (max u v)} [Fintype Y] [DecidableEq Y] (labels : d.Output ≃ Y) :
     SignalDisclosure Index Signal where
   Output := Y
-  kernel := fun input => stdSimplex.map labels (d.kernel input)
+  kernel := fun input => simplexWeights.map labels (d.kernel input)
 
 /-- The renamed report has exactly the original conditional probability. -/
 theorem SignalDisclosure.relabel_kernel (d : SignalDisclosure Index Signal)
@@ -759,7 +762,7 @@ instance generalDisclosureStateMeasure_isFinite
     IsFiniteMeasure (generalDisclosureStateMeasure source d e) := by
   letI : ∀ input, IsProbabilityMeasure (d.kernel input) := d.kernel_isProbability
   constructor
-  simp [generalDisclosureStateMeasure, Measure.finsetSum_apply, Measure.smul_apply,
+  simp [generalDisclosureStateMeasure, _root_.sum_apply, _root_.smul_apply,
     ENNReal.sum_lt_top]
 
 /-- The marginal output law is finite. -/
@@ -778,10 +781,10 @@ instance generalDisclosureWithWholeStateMeasure_isFinite [∀ i, Nonempty (Signa
   classical
   letI : ∀ input, IsProbabilityMeasure (d.kernel input) := d.kernel_isProbability
   constructor
-  simp only [generalDisclosureWithWholeStateMeasure, Measure.finsetSum_apply]
+  simp only [generalDisclosureWithWholeStateMeasure, _root_.sum_apply]
   apply ENNReal.sum_lt_top.mpr
   intro input _
-  split_ifs <;> simp [Measure.smul_apply]
+  split_ifs <;> simp [_root_.smul_apply]
 
 /-- The joint report/whole-observation law is finite. -/
 instance generalDisclosureWithWholeMeasure_isFinite [∀ i, Nonempty (Signal i)]
@@ -800,7 +803,7 @@ theorem generalDisclosureStateMeasure_toGeneral_singleton
   classical
   letI : MeasurableSpace d.Output := ⊤
   simp only [generalDisclosureStateMeasure, SignalDisclosure.toGeneral,
-    Measure.finsetSum_apply, Measure.smul_apply, smul_eq_mul, lotteryMeasure_singleton]
+    _root_.sum_apply, _root_.smul_apply, smul_eq_mul, lotteryMeasure_singleton]
   rw [disclosureJointMass, ENNReal.ofReal_sum_of_nonneg
     (fun input _ => mul_nonneg (source.jointPrior.property.1 (e, input))
       ((d.kernel input).property.1 output))]
@@ -823,7 +826,7 @@ theorem generalDisclosureMeasure_toGeneral_singleton
     generalDisclosureMeasure source d.toGeneral {output} =
       ENNReal.ofReal (disclosureProbability source d output) := by
   classical
-  rw [generalDisclosureMeasure, Measure.finsetSum_apply]
+  rw [generalDisclosureMeasure, _root_.sum_apply]
   calc
     _ = ∑ e, ENNReal.ofReal (disclosureJointMass source d e output) := by
       apply Finset.sum_congr rfl
@@ -877,14 +880,14 @@ theorem generalDisclosureWithWholeStateMeasure_toGeneral_singleton [∀ i, Nonem
       ENNReal.ofReal (disclosureWithWholeJointMass source B d e (observed, output)) := by
   classical
   letI : MeasurableSpace d.Output := ⊤
-  simp only [generalDisclosureWithWholeStateMeasure, Measure.finsetSum_apply]
+  simp only [generalDisclosureWithWholeStateMeasure, _root_.sum_apply]
   rw [disclosureWithWholeJointMass, ENNReal.ofReal_sum_of_nonneg (fun input _ =>
     mul_nonneg (source.jointPrior.property.1 (e, input))
       (by split_ifs; exact (d.kernel input).property.1 output; exact le_rfl))]
   apply Finset.sum_congr rfl
   intro input _
   by_cases h : maskedSignalProfile B input = observed
-  · simp [h, Measure.smul_apply, lotteryMeasure_singleton,
+  · simp [h, _root_.smul_apply, lotteryMeasure_singleton,
       ENNReal.ofReal_mul (source.jointPrior.property.1 (e, input))]
   · simp [h]
 
@@ -896,7 +899,7 @@ theorem generalDisclosureWithWholeMeasure_toGeneral_singleton [∀ i, Nonempty (
     generalDisclosureWithWholeMeasure source B d.toGeneral observed {output} =
       ENNReal.ofReal (disclosureWithWholeProbability source B d (observed, output)) := by
   classical
-  rw [generalDisclosureWithWholeMeasure, Measure.finsetSum_apply]
+  rw [generalDisclosureWithWholeMeasure, _root_.sum_apply]
   calc
     _ = ∑ e, ENNReal.ofReal (disclosureWithWholeJointMass source B d e (observed, output)) := by
       apply Finset.sum_congr rfl
@@ -1291,7 +1294,7 @@ theorem generalDisclosureMeasure_isProbability (d : GeneralSignalDisclosure Inde
   letI : ∀ input, IsProbabilityMeasure (d.kernel input) := d.kernel_isProbability
   constructor
   simp only [generalDisclosureMeasure, generalDisclosureStateMeasure,
-    Measure.finsetSum_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+    _root_.sum_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← Fintype.sum_prod_type (fun pair : State × SignalProfile Index Signal =>
     ENNReal.ofReal (source.jointPrior.val pair))]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun pair _ => source.jointPrior.property.1 pair),
@@ -1324,7 +1327,7 @@ theorem signalProfileProbability_le_observationProbability (S : Finset Index)
   apply Finset.sum_le_sum
   intro e _
   have own : SameOn S input input := fun _ _ => rfl
-  simpa only [if_pos own] using
+  simpa only [ite_eq_left own] using
     (Finset.single_le_sum (s := Finset.univ) (a := input)
       (f := fun b => if SameOn S input b then source.jointPrior.val (e, b) else 0)
       (fun b _ => by
@@ -1559,15 +1562,15 @@ noncomputable section
 finite-dimensional posterior under a finite measure. -/
 theorem convexScore_integrable {E X : Type*} [Fintype E] [Nonempty E]
     [MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ]
-    (G : (E → ℝ) → ℝ) (convex : ConvexOn ℝ (stdSimplex ℝ E) G)
+    (G : (E → ℝ) → ℝ) (convex : ConvexOn ℝ (simplexWeights ℝ E) G)
     (posterior : X → E → ℝ) (measurable : Measurable posterior)
     (probability : ∀ᵐ x ∂μ, IsProbabilityVector (posterior x)) :
     Integrable (fun x => G (posterior x)) μ := by
   have extended_measurable := (convexScore_measurable_on_simplex G convex).comp measurable
-  have agree : (fun x => (stdSimplex ℝ E).indicator G (posterior x)) =ᵐ[μ]
+  have agree : (fun x => (simplexWeights ℝ E).indicator G (posterior x)) =ᵐ[μ]
       fun x => G (posterior x) := by
     filter_upwards [probability] with x hx
-    exact Set.indicator_of_mem (show posterior x ∈ stdSimplex ℝ E from hx) G
+    exact Set.indicator_of_mem (show posterior x ∈ simplexWeights ℝ E from hx) G
   have strongly : AEStronglyMeasurable (fun x => G (posterior x)) μ :=
     extended_measurable.aestronglyMeasurable.congr agree
   obtain ⟨lower, upper, bounds⟩ := convexScore_bounded G convex
@@ -1596,7 +1599,7 @@ theorem FiniteBayesianInformation.nonemptyState : Nonempty State := by
 /-- General RN posteriors are measurable coordinatewise. -/
 theorem generalDisclosurePosterior_measurable (d : GeneralSignalDisclosure Index Signal) :
     Measurable (generalDisclosurePosterior source d) := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro e
   exact (Measure.measurable_rnDeriv _ _).ennreal_toReal
 
@@ -1614,7 +1617,7 @@ theorem generalDisclosureWithWholePosterior_measurable [∀ i, Nonempty (Signal 
     (B : Finset Index) (d : GeneralSignalDisclosure Index Signal)
     (observed : SignalProfile Index Signal) :
     Measurable (generalDisclosureWithWholePosterior source B d observed) := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro e
   exact (Measure.measurable_rnDeriv _ _).ennreal_toReal
 
@@ -1688,7 +1691,7 @@ theorem sum_groupPriorMass (S : Finset Index) : (∑ x, groupPriorMass source S 
   classical
   unfold groupPriorMass
   rw [Finset.sum_comm]
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   unfold signalProfileProbability
   rw [Finset.sum_comm, ← Fintype.sum_prod_type]
   exact source.jointPrior.property.2
@@ -1710,7 +1713,7 @@ theorem sum_groupJointMass (S B : Finset Index) (x : SignalProfile Index Signal)
     apply Finset.sum_congr rfl
     intro input _
     split_ifs
-    · simp only [if_true, Finset.sum_ite_eq, Finset.mem_univ]
+    · simp only [ite_true, Finset.sum_ite_eq, Finset.mem_univ]
     · simp only [Finset.sum_const_zero]
   simp_rw [inner]
   rw [Finset.sum_comm]
@@ -1771,7 +1774,7 @@ private theorem weightedFiber_factorization
   apply Finset.sum_congr rfl
   intro input _
   by_cases hx : maskedSignalProfile S input = x
-  · simp only [hx, if_true]
+  · simp only [hx, ite_true]
     by_cases hp : 0 < signalProfileProbability source input
     · rw [kernel_eq_wholeFactorKernel source S d upper input hp, hx]
     · simp [supported input hp]
@@ -1803,7 +1806,7 @@ instance groupReportMeasure_isFinite (S : Finset Index) (d : GeneralSignalDisclo
     (upper : IsGeneralBlackwellBelowOn source d (generalWholeSignalDisclosure S))
     (x : SignalProfile Index Signal) : IsFiniteMeasure (groupReportMeasure source S d upper x) := by
   constructor
-  simp [groupReportMeasure, Measure.smul_apply]
+  simp [groupReportMeasure, _root_.smul_apply]
 
 /-- The grouped report laws sum to the exact original report marginal. -/
 theorem sum_groupReportMeasure (S : Finset Index) (d : GeneralSignalDisclosure Index Signal)
@@ -1904,7 +1907,7 @@ private theorem rnDeriv_real_weightedSum {X Z : Type*} [Fintype X] [MeasurableSp
     (fun z => ((∑ x, ENNReal.ofReal (a x) • μ x).rnDeriv ν z).toReal) =ᵐ[ν]
       (fun z => ∑ x, a x * ((μ x).rnDeriv ν z).toReal) := by
   letI : ∀ x, IsFiniteMeasure (ENNReal.ofReal (a x) • μ x) := fun x =>
-    ⟨by simp [Measure.smul_apply, ENNReal.mul_lt_top]⟩
+    ⟨by simp [_root_.smul_apply, ENNReal.mul_lt_top]⟩
   have scalars : ∀ x, (ENNReal.ofReal (a x) • μ x).rnDeriv ν =ᵐ[ν]
       ENNReal.ofReal (a x) • (μ x).rnDeriv ν :=
     fun x => Measure.rnDeriv_smul_left_of_ne_top (μ x) ν ENNReal.ofReal_ne_top
@@ -1963,7 +1966,7 @@ theorem integral_groupPosterior (S : Finset Index) (d : GeneralSignalDisclosure 
     exact Finset.single_le_sum (fun _ _ => Measure.zero_le _) (Finset.mem_univ x)
   unfold groupPosterior
   rw [Measure.integral_toReal_rnDeriv hac]
-  simp [Measure.real, groupReportMeasure, Measure.smul_apply,
+  simp [Measure.real, groupReportMeasure, _root_.smul_apply,
     ENNReal.toReal_ofReal (groupPriorMass_nonnegative source S x)]
 
 /-- The actual E,B report density is the prior-fixed conditional table applied to q_S.
@@ -2050,7 +2053,7 @@ variable {E Z : Type*} [Fintype E] [MeasurableSpace Z]
 theorem sum_absolutelyContinuous (ν : E → Measure Z) (μ : Measure Z)
     (dominated : ∀ e, ν e ≪ μ) : (∑ e, ν e) ≪ μ := by
   intro s hs
-  simp only [Measure.finsetSum_apply, fun e => dominated e hs, Finset.sum_const_zero]
+  simp only [_root_.sum_apply, fun e => dominated e hs, Finset.sum_const_zero]
 
 /-- Multiplication by the marginal density removes the null-report ambiguity. -/
 theorem weighted_posteriorScore_congr_ae
@@ -2277,7 +2280,7 @@ theorem masked_eq_iff_sameOn (S : Finset Index) (a b : SignalProfile Index Signa
   constructor
   · intro h i hi
     have he := congrFun h i
-    simpa only [maskedSignalProfile, hi, if_true] using he.symm
+    simpa only [maskedSignalProfile, hi, ite_true] using he.symm
   · intro h
     funext i
     by_cases hi : i ∈ S
@@ -2560,8 +2563,8 @@ theorem exists_supported_input_of_group_positive (S : Finset Index)
     · exact le_rfl
   obtain ⟨input, _, hinput⟩ := (Finset.sum_pos_iff_of_nonneg hn).mp positive
   by_cases hx : maskedSignalProfile S input = x
-  · exact ⟨input, by simpa only [hx, if_true] using hinput, hx⟩
-  · simp only [hx, if_false, lt_self_iff_false] at hinput
+  · exact ⟨input, by simpa only [hx, ite_true] using hinput, hx⟩
+  · simp only [hx, ite_false, lt_self_iff_false] at hinput
 
 omit [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] in
 /-- Masking by a subset after S is the same as masking the original source. -/
@@ -2746,7 +2749,7 @@ theorem exists_positive_split_scale (π q : Lottery ℝ X)
   · simp [hx, support x hx]
   · have hpos : 0 < π.val x := lt_of_le_of_ne (π.property.1 x) (Ne.symm hx)
     calc
-      t * q.val x ≤ t * 1 := mul_le_mul_of_nonneg_left (stdSimplex.le_one q x) ht.le
+      t * q.val x ≤ t * 1 := mul_le_mul_of_nonneg_left (simplexWeights.le_one q x) ht.le
       _ ≤ π.val x := by
         simpa only [mul_one] using Finset.inf'_le π.val
           (Finset.mem_filter.mpr ⟨Finset.mem_univ x, hpos⟩ : x ∈ s)
@@ -2911,7 +2914,7 @@ theorem SplitData.recovers {C : Type*} [Fintype C] [DecidableEq C]
       (Lottery.pure (𝕜 := ℝ) (recover f c y)).val observed) =
       (Lottery.pure (𝕜 := ℝ) (f x)).val observed := by
   simp only [Fintype.sum_option, s.kernel_none, s.kernel_some, recover]
-  simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   by_cases hfc : f x = c
   · rw [hfc]
     ring
@@ -3052,7 +3055,7 @@ theorem splitDisclosure_marginal_value (S B : Finset Index)
       ENNReal.toReal_ofReal ((s.kernel x).property.1 output)]
     rfl
   have mass (output : d.Output) : ((∑ x, μ x) {output}).toReal = s.reportMass output := by
-    rw [Measure.finsetSum_apply, ENNReal.toReal_sum (fun x _ => measure_ne_top (μ x) {output})]
+    rw [_root_.sum_apply, ENNReal.toReal_sum (fun x _ => measure_ne_top (μ x) {output})]
     simp only [atom, SplitData.reportMass]
   rw [← generalDisclosureWithWholeValue_toGeneral source B (splitDisclosure source S s),
     ← generalDisclosureValue_toGeneral source (splitDisclosure source S s)]

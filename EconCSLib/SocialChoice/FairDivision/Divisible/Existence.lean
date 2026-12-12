@@ -2,15 +2,18 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.FairDivision.Divisible.DubinsSpanier
-import EconCSLib.Math.FixedPoint.KKM
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Real.Sqrt
-import Mathlib.MeasureTheory.Constructions.UnitInterval
-import Mathlib.Topology.MetricSpace.Pseudo.Basic
-import Mathlib.Tactic
+public import EconCSLib.SocialChoice.FairDivision.Divisible.DubinsSpanier
+public import EconCSLib.Math.FixedPoint.KKM
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.MeasureTheory.Constructions.UnitInterval
+public import Mathlib.Topology.MetricSpace.Pseudo.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Divisible.Existence
@@ -30,7 +33,7 @@ We follow the proof of Stromquist, "How to Cut a Cake Fairly", *Amer. Math. Mont
 
 ### Setup
 
-The **division simplex** `S = stdSimplex ℝ (Fin n)` is the standard `(n-1)`-simplex.  A
+The **division simplex** `S = simplexWeights ℝ (Fin n)` is the standard `(n-1)`-simplex.  A
 point `x ∈ S` represents a way to divide the cake into `n` consecutive pieces: coordinate
 `xᵢ ≥ 0` encodes the "fractional length" of the `i`-th piece, and `∑ xᵢ = 1`.  The actual
 cut points in `ℝ` are recovered via a fixed homeomorphism `φ : (0,1) ≃ₜ ℝ`; the `i`-th
@@ -219,7 +222,7 @@ private lemma measure_Ico_toReal (ν : Measure ℝ) [IsFiniteMeasure ν] [NullSi
     rw [h_Ico_eq_Ioc, max_eq_left (by linarith)]
     linarith
   · -- l > r: empty interval
-    push_neg at hlr
+    push Not at hlr
     have hempty : Set.Ico l r = ∅ := Set.Ico_eq_empty (not_lt.mpr (le_of_lt hlr))
     have hle : (ν (Set.Iic r)).toReal ≤ (ν (Set.Iic l)).toReal :=
       (ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)).mpr
@@ -230,7 +233,7 @@ private lemma measure_Ico_toReal (ν : Measure ℝ) [IsFiniteMeasure ν] [NullSi
 /-! #### Piece function and partition -/
 
 /-- The **i-th piece at division `x`**: the subset of `ℝ` assigned to piece `i` when the
-    cake is divided according to `x ∈ stdSimplex ℝ (Fin n)`.
+    cake is divided according to `x ∈ simplexWeights ℝ (Fin n)`.
 
     **Construction**: Fix a homeomorphism `φ : (0,1) ≃ₜ ℝ` (e.g., `φ(t) = tan(π(t - 1/2))`).
     At division `x`, the i-th piece is `φ((∑_{j<i} xⱼ, ∑_{j≤i} xⱼ])`.
@@ -245,10 +248,10 @@ private lemma measure_Ico_toReal (ν : Measure ℝ) [IsFiniteMeasure ν] [NullSi
 noncomputable def strom_piece (x : Fin n → ℝ) (i : Fin n) : Set ℝ :=
   Set.Ico (∑ j ∈ Finset.univ.filter (· < i), x j) (∑ j ∈ Finset.univ.filter (· ≤ i), x j)
 
-/-- The pieces at any division `x ∈ stdSimplex ℝ (Fin n)` form a measurable partition of
+/-- The pieces at any division `x ∈ simplexWeights ℝ (Fin n)` form a measurable partition of
     `Set.Ico 0 1 ⊆ ℝ`.  (They do **not** cover all of ℝ; see `strom_usual_case` for how the
     complement is handled when constructing a `IsAllocation`.) -/
-lemma strom_piece_partition (x : Fin n → ℝ) (hx : x ∈ stdSimplex ℝ (Fin n)) :
+lemma strom_piece_partition (x : Fin n → ℝ) (hx : x ∈ simplexWeights ℝ (Fin n)) :
     (∀ i, MeasurableSet (strom_piece n x i)) ∧
     (∀ i j : Fin n, i ≠ j → Disjoint (strom_piece n x i) (strom_piece n x j)) ∧
     (⋃ i, strom_piece n x i = Set.Ico 0 1) := by
@@ -339,7 +342,7 @@ lemma strom_piece_partition (x : Fin n → ℝ) (hx : x ∈ stdSimplex ℝ (Fin 
 
     This is the measure-theoretic content of "face `i` corresponds to piece `i` being empty":
     at a point `x` in `simplexFaceOpp i`, the piece `strom_piece n x i` contains no mass. -/
-lemma strom_piece_empty_iff (x : Fin n → ℝ) (hx : x ∈ stdSimplex ℝ (Fin n)) (i : Fin n) :
+lemma strom_piece_empty_iff (x : Fin n → ℝ) (hx : x ∈ simplexWeights ℝ (Fin n)) (i : Fin n) :
     strom_piece n x i = ∅ ↔ x i = 0 := by
   simp only [strom_piece, Set.Ico_eq_empty_iff, not_lt]
   have key : ∑ j ∈ Finset.univ.filter (· ≤ i), x j =
@@ -405,7 +408,7 @@ private def strom_A (i j : Fin n) : Set (Fin n → ℝ) :=
     **Proof**: `strom_A i j = ⋂_k {x | strom_value x j k ≤ strom_value x j i}`, a finite
     intersection of closed sublevel sets of continuous functions. -/
 private lemma strom_A_closed (i j : Fin n) : IsClosed (strom_A n μ i j) := by
-  simp only [strom_A, Set.setOf_forall]
+  simp only [strom_A, Set.ofPred_forall]
   exact isClosed_iInter fun k =>
     isClosed_le (strom_value_continuous n μ j k) (strom_value_continuous n μ j i)
 
@@ -415,7 +418,7 @@ omit [∀ i, IsFiniteMeasure (μ i)] [∀ i, NullSingletonClass (μ i)] in
     **Proof**: At any division `x`, `i ↦ strom_value μ x j i` has a maximizer on the finite
     set `Fin n`; that maximizer's preference set contains `x`. -/
 private lemma strom_A_covers (j : Fin n) :
-    stdSimplex ℝ (Fin n) ⊆ ⋃ i, strom_A n μ i j := by
+    simplexWeights ℝ (Fin n) ⊆ ⋃ i, strom_A n μ i j := by
   intro x _
   have hne : (Finset.univ : Finset (Fin n)).Nonempty := ⟨j, Finset.mem_univ j⟩
   obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ (fun i => strom_value n μ x j i) hne
@@ -434,7 +437,7 @@ private lemma strom_A_avoids_face (i j : Fin n) (hpos : 0 < μ j (Set.Ico 0 1)) 
     strom_A n μ i j ∩ simplexFaceOpp i = ∅ := by
   rw [Set.eq_empty_iff_forall_notMem]
   intro x ⟨hA, hface⟩
-  simp only [simplexFaceOpp, Set.mem_inter_iff, Set.mem_setOf_eq] at hface
+  simp only [simplexFaceOpp, Set.mem_inter_iff, Set.mem_ofPred_eq] at hface
   obtain ⟨hxi, hx_simp⟩ := hface
   -- Piece i is empty at this division
   have hpi : strom_piece n x i = ∅ :=
@@ -480,7 +483,7 @@ private lemma strom_B_open (i j : Fin n) : IsOpen (strom_B n μ i j) := by
       ⋂ k ∈ Finset.univ.filter (· ≠ i),
         {x : Fin n → ℝ | strom_value n μ x j k < strom_value n μ x j i} := by
     ext x
-    simp only [strom_B, strom_A, Set.mem_diff, Set.mem_setOf_eq, Set.mem_iUnion,
+    simp only [strom_B, strom_A, Set.mem_sdiff, Set.mem_ofPred_eq, Set.mem_iUnion,
                Finset.mem_filter, Finset.mem_univ, true_and, Set.mem_iInter, not_exists]
     constructor
     · intro ⟨hmax, hno⟩ k hki
@@ -533,7 +536,7 @@ private lemma strom_U_avoids_face (i : Fin n) (hpos : ∀ j : Fin n, 0 < μ j (S
   rw [Set.eq_empty_iff_forall_notMem]
   intro x ⟨hU, hface⟩
   obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hU
-  have hB_sub_A : strom_B n μ i j ⊆ strom_A n μ i j := Set.diff_subset
+  have hB_sub_A : strom_B n μ i j ⊆ strom_A n μ i j := Set.sdiff_subset
   have hA_mem : x ∈ strom_A n μ i j := hB_sub_A hj
   have := Set.eq_empty_iff_forall_notMem.mp (strom_A_avoids_face n μ i j (hpos j)) x
   exact this ⟨hA_mem, hface⟩
@@ -565,7 +568,7 @@ private lemma strom_fair_assignment (x : Fin n → ℝ) (hU : ∀ i, x ∈ strom
     exact Set.disjoint_left.mp (strom_B_disjoint_over_i n μ _ i i' hii') h1 h2
   · intro i
     have hB : x ∈ strom_B n μ i ((hchoice i).choose) := (hchoice i).choose_spec
-    have hA : x ∈ strom_A n μ i ((hchoice i).choose) := Set.diff_subset hB
+    have hA : x ∈ strom_A n μ i ((hchoice i).choose) := Set.sdiff_subset hB
     -- hA : ∀ k, strom_value n μ x (assign i) k ≤ strom_value n μ x (assign i) i
     constructor
     · exact hA
@@ -588,7 +591,7 @@ private lemma strom_fair_assignment (x : Fin n → ℝ) (hU : ∀ i, x ∈ strom
     and `hsupp` so the `ℝ \ [0,1)` extension is measure-zero for all agents. -/
 private lemma strom_usual_case
     (hn : 0 < n)
-    (hcover : stdSimplex ℝ (Fin n) ⊆ ⋃ i, strom_U n μ i)
+    (hcover : simplexWeights ℝ (Fin n) ⊆ ⋃ i, strom_U n μ i)
     (hpos : ∀ j : Fin n, 0 < μ j (Set.Ico 0 1))
     (hsupp : ∀ j : Fin n, μ j = (μ j).restrict (Set.Ico 0 1)) :
     ∃ A : Allocation (Fin n) ℝ,
@@ -704,7 +707,7 @@ private def strom_cellOpen (M : ℕ) (α : Fin n → ℝ) (j : Fin n) (p : Fin (
 /-- The cell `p` *hits* piece `i` for agent `j` if that open cell meets the simplex at a point
     where agent `j` weakly prefers piece `i`. -/
 private def strom_cellHits (M : ℕ) (α : Fin n → ℝ) (j i : Fin n) (p : Fin (n - 1) → ℤ) : Prop :=
-  ((strom_cellOpen n hn M α j p) ∩ stdSimplex ℝ (Fin n) ∩ strom_A n μ i j).Nonempty
+  ((strom_cellOpen n hn M α j p) ∩ simplexWeights ℝ (Fin n) ∩ strom_A n μ i j).Nonempty
 
 /-- The owner of a cell: the smallest piece index whose preference set meets the cell.
 
@@ -864,7 +867,7 @@ private lemma strom_approx_covers
     (α : Fin n → ℝ)
     (hα : Pairwise fun j k : Fin n => Irrational (α j - α k))
     (M : ℕ) (hM : 0 < M) :
-    stdSimplex ℝ (Fin n) ⊆ ⋃ i, strom_U' n hn μ M α i := by
+    simplexWeights ℝ (Fin n) ⊆ ⋃ i, strom_U' n hn μ M α i := by
   intro x hx
   by_contra hxU
   have hxU' : ∀ i : Fin n, x ∉ strom_U' n hn μ M α i := by
@@ -948,15 +951,15 @@ private lemma irrational_shifts_exist :
 private lemma strom_same_cell_dist_bound (M : ℕ) (hM : 0 < M) (α : Fin n → ℝ) (j : Fin n)
     (p : Fin (n - 1) → ℤ) (x y : Fin n → ℝ)
     (hx : x ∈ strom_cellOpen n hn M α j p) (hy : y ∈ strom_cellOpen n hn M α j p)
-    (hxs : x ∈ stdSimplex ℝ (Fin n)) (hys : y ∈ stdSimplex ℝ (Fin n)) :
+    (hxs : x ∈ simplexWeights ℝ (Fin n)) (hys : y ∈ simplexWeights ℝ (Fin n)) :
     dist x y ≤ n / M := by
       -- By definition of `strom_cellOpen`, we have that for all `k : Fin (n - 1)`, `|x k - y k| ≤ 1 / M`.
       have h_diff_k : ∀ k : Fin (n - 1), |x ⟨k.1, by omega⟩ - y ⟨k.1, by omega⟩| ≤ 1 / (M : ℝ) := by
         intro k; specialize hx k; specialize hy k; rw [ abs_sub_le_iff ] ; constructor <;> nlinarith [ hx.1, hx.2, hy.1, hy.2, show ( M : ℝ ) ≥ 1 by exact_mod_cast hM, mul_div_cancel₀ ( 1 : ℝ ) ( by positivity : ( M : ℝ ) ≠ 0 ) ] ;
-      -- By definition of `stdSimplex`, we have that `x (Fin.mk (n - 1) (by omega)) = 1 - ∑ k : Fin (n - 1), x k` and `y (Fin.mk (n - 1) (by omega)) = 1 - ∑ k : Fin (n - 1), y k`.
+      -- By definition of `simplexWeights`, we have that `x (Fin.mk (n - 1) (by omega)) = 1 - ∑ k : Fin (n - 1), x k` and `y (Fin.mk (n - 1) (by omega)) = 1 - ∑ k : Fin (n - 1), y k`.
       have h_diff_n : |x (Fin.mk (n - 1) (by omega)) - y (Fin.mk (n - 1) (by omega))| ≤ (n - 1) / (M : ℝ) := by
         have h_diff_n : x (Fin.mk (n - 1) (by omega)) = 1 - ∑ k : Fin (n - 1), x ⟨k.1, by omega⟩ ∧ y (Fin.mk (n - 1) (by omega)) = 1 - ∑ k : Fin (n - 1), y ⟨k.1, by omega⟩ := by
-          rcases n <;> simp_all +decide [ Fin.sum_univ_castSucc, stdSimplex ];
+          rcases n <;> simp_all +decide [ Fin.sum_univ_castSucc, simplexWeights ];
           exact ⟨ eq_sub_of_add_eq' hxs.2, eq_sub_of_add_eq' hys.2 ⟩;
         rcases n with ( _ | _ | n ) <;> simp_all +decide [ abs_sub_comm ];
         · contradiction;
@@ -985,20 +988,20 @@ private lemma strom_face_avoidance_U'_large_M (α : Fin n → ℝ)
     (hα : Pairwise fun j k : Fin n => Irrational (α j - α k))
     (hpos : ∀ j : Fin n, 0 < μ j (Set.Ico 0 1)) :
     ∃ M₀ : ℕ, 0 < M₀ ∧ ∀ M ≥ M₀, ∀ i, simplexFaceOpp i ⊆ (strom_U' n hn μ M α i)ᶜ := by
-      -- For each i and j, `simplexFaceOpp i` and `strom_A n μ i j ∩ stdSimplex ℝ (Fin n)` are disjoint (by `strom_A_avoids_face`), with `simplexFaceOpp i` compact (closed subset of compact simplex) and `strom_A n μ i j` closed (by `strom_A_closed`). Therefore, there exists δ_{i,j} > 0 such that every point in `simplexFaceOpp i` is at distance ≥ δ_{i,j} from `strom_A n μ i j`.
+      -- For each i and j, `simplexFaceOpp i` and `strom_A n μ i j ∩ simplexWeights ℝ (Fin n)` are disjoint (by `strom_A_avoids_face`), with `simplexFaceOpp i` compact (closed subset of compact simplex) and `strom_A n μ i j` closed (by `strom_A_closed`). Therefore, there exists δ_{i,j} > 0 such that every point in `simplexFaceOpp i` is at distance ≥ δ_{i,j} from `strom_A n μ i j`.
       have h_dist_pos (i : Fin n) (j : Fin n) :
-          ∃ δ > 0, ∀ x ∈ simplexFaceOpp i, ∀ y ∈ strom_A n μ i j ∩ stdSimplex ℝ (Fin n), δ ≤ dist x y := by
+          ∃ δ > 0, ∀ x ∈ simplexFaceOpp i, ∀ y ∈ strom_A n μ i j ∩ simplexWeights ℝ (Fin n), δ ≤ dist x y := by
             have h_compact : IsCompact (simplexFaceOpp i) := by
               refine' IsCompact.inter_left _ _;
-              · exact isCompact_stdSimplex ℝ (Fin n);
+              · exact simplexWeights.isCompact ℝ (Fin n);
               · exact isClosed_eq ( continuous_apply i ) continuous_const
-            have h_closed : IsClosed (strom_A n μ i j ∩ stdSimplex ℝ (Fin n)) := by
-              exact IsClosed.inter ( strom_A_closed n μ i j ) ( isClosed_stdSimplex ℝ (Fin n) )
-            have h_disjoint : Disjoint (simplexFaceOpp i) (strom_A n μ i j ∩ stdSimplex ℝ (Fin n)) := by
+            have h_closed : IsClosed (strom_A n μ i j ∩ simplexWeights ℝ (Fin n)) := by
+              exact IsClosed.inter ( strom_A_closed n μ i j ) ( simplexWeights.isClosed ℝ (Fin n) )
+            have h_disjoint : Disjoint (simplexFaceOpp i) (strom_A n μ i j ∩ simplexWeights ℝ (Fin n)) := by
               exact Set.disjoint_left.mpr fun x hx₁ hx₂ => by have := strom_A_avoids_face n μ i j ( hpos j ) ; exact this.subset ⟨ hx₂.1, hx₁ ⟩ ;
             contrapose! h_disjoint;
             rw [ Set.not_disjoint_iff ];
-            have h_seq : ∃ seq : ℕ → (Fin n → ℝ), (∀ k, seq k ∈ simplexFaceOpp i) ∧ ∃ seq' : ℕ → (Fin n → ℝ), (∀ k, seq' k ∈ strom_A n μ i j ∩ stdSimplex ℝ (Fin n)) ∧ Filter.Tendsto (fun k => dist (seq k) (seq' k)) Filter.atTop (nhds 0) := by
+            have h_seq : ∃ seq : ℕ → (Fin n → ℝ), (∀ k, seq k ∈ simplexFaceOpp i) ∧ ∃ seq' : ℕ → (Fin n → ℝ), (∀ k, seq' k ∈ strom_A n μ i j ∩ simplexWeights ℝ (Fin n)) ∧ Filter.Tendsto (fun k => dist (seq k) (seq' k)) Filter.atTop (nhds 0) := by
               choose! seq seq' hseq hseq' hseq'' using h_disjoint;
               exact ⟨ fun k => seq ( 1 / 2 ^ k ), fun k => seq' _ ( by positivity ), fun k => hseq ( 1 / 2 ^ k ), fun k => hseq' _ ( by positivity ), squeeze_zero ( fun k => dist_nonneg ) ( fun k => le_of_lt ( hseq'' _ ( by positivity ) ) ) ( tendsto_const_nhds.div_atTop ( tendsto_pow_atTop_atTop_of_one_lt one_lt_two ) ) ⟩;
             obtain ⟨ seq, hseq₁, seq', hseq₂, hseq₃ ⟩ := h_seq;
@@ -1012,7 +1015,7 @@ private lemma strom_face_avoidance_U'_large_M (α : Fin n → ℝ)
               exact squeeze_zero ( fun _ => dist_nonneg ) ( fun k => dist_triangle_left _ _ _ ) ( by simpa using h_seq_conv'.add hsubseq₂ );
             exact ⟨ x, hx₁, h_closed.mem_of_tendsto h_seq_conv' ( Filter.Eventually.of_forall fun k => hseq₂ _ ) ⟩;
       -- Take δ = min over all (i, j) of δ_{i,j} > 0 (finite minimum of positive values).
-      obtain ⟨δ, hδ_pos, hδ⟩ : ∃ δ > 0, ∀ i j, ∀ x ∈ simplexFaceOpp i, ∀ y ∈ strom_A n μ i j ∩ stdSimplex ℝ (Fin n), δ ≤ dist x y := by
+      obtain ⟨δ, hδ_pos, hδ⟩ : ∃ δ > 0, ∀ i j, ∀ x ∈ simplexFaceOpp i, ∀ y ∈ strom_A n μ i j ∩ simplexWeights ℝ (Fin n), δ ≤ dist x y := by
         choose! δ hδ_pos hδ using h_dist_pos;
         rcases n with ( _ | n ) <;> norm_num at *;
         exact ⟨ Finset.min' ( Finset.univ.image fun p : Fin ( n + 1 ) × Fin ( n + 1 ) => δ p.1 p.2 ) ⟨ _, Finset.mem_image_of_mem _ ( Finset.mem_univ ( 0, 0 ) ) ⟩, by have := Finset.min'_mem ( Finset.univ.image fun p : Fin ( n + 1 ) × Fin ( n + 1 ) => δ p.1 p.2 ) ⟨ _, Finset.mem_image_of_mem _ ( Finset.mem_univ ( 0, 0 ) ) ⟩ ; obtain ⟨ p, -, hp ⟩ := Finset.mem_image.1 this ; rw [ ← hp ] ; exact hδ_pos _ _, fun i j x hx y hy hy' => Finset.min'_le _ _ ( Finset.mem_image_of_mem _ ( Finset.mem_univ ( i, j ) ) ) |> le_trans <| hδ i j x hx y hy hy' ⟩;
@@ -1041,10 +1044,10 @@ private lemma strom_approx_witnesses (α : Fin n → ℝ)
     (_hpos : ∀ j : Fin n, 0 < μ j (Set.Ico 0 1))
     (M : ℕ) (hM : 0 < M)
     (hface_avoidance : ∀ i, simplexFaceOpp i ⊆ (strom_U' n hn μ M α i)ᶜ) :
-    ∃ (x : Fin n → ℝ) (_ : x ∈ stdSimplex ℝ (Fin n)) (perm : Fin n ≃ Fin n),
+    ∃ (x : Fin n → ℝ) (_ : x ∈ simplexWeights ℝ (Fin n)) (perm : Fin n ≃ Fin n),
       ∀ j : Fin n, ∃ y ∈ strom_A n μ (perm.symm j) j,
-        y ∈ stdSimplex ℝ (Fin n) ∧ dist x y ≤ n / M := by
-          obtain ⟨x, hx⟩ : ∃ x : Fin n → ℝ, x ∈ stdSimplex ℝ (Fin n) ∧ ∀ i, x ∈ strom_U' n hn μ M α i := by
+        y ∈ simplexWeights ℝ (Fin n) ∧ dist x y ≤ n / M := by
+          obtain ⟨x, hx⟩ : ∃ x : Fin n → ℝ, x ∈ simplexWeights ℝ (Fin n) ∧ ∀ i, x ∈ strom_U' n hn μ M α i := by
             apply kkm_open_cover hn (strom_U' n hn μ M α) (strom_U'_open n hn μ M α) hface_avoidance (strom_approx_covers n hn μ α hα M hM);
           obtain ⟨perm, hperm⟩ : ∃ perm : Equiv.Perm (Fin n), ∀ i, x ∈ strom_B' n hn μ M α i (perm i) := by
             have h_perm : ∀ i, ∃ j, x ∈ strom_B' n hn μ M α i j := by
@@ -1060,7 +1063,7 @@ private lemma strom_approx_witnesses (α : Fin n → ℝ)
           obtain ⟨p, hp⟩ : ∃ p : Fin (n - 1) → ℤ, x ∈ strom_cellOpen n hn M α (perm (perm.symm j)) p ∧ strom_cellOwner n hn μ M α (perm (perm.symm j)) p = some (perm.symm j) := by
             specialize hperm (perm.symm j);
             unfold strom_B' at hperm; aesop;
-          obtain ⟨y, hy⟩ : ∃ y ∈ strom_cellOpen n hn M α (perm (perm.symm j)) p ∩ stdSimplex ℝ (Fin n) ∩ strom_A n μ (perm.symm j) j, True := by
+          obtain ⟨y, hy⟩ : ∃ y ∈ strom_cellOpen n hn M α (perm (perm.symm j)) p ∩ simplexWeights ℝ (Fin n) ∩ strom_A n μ (perm.symm j) j, True := by
             have := strom_cellOwner_eq_some_imp_hits n hn μ M α ( perm ( perm.symm j ) ) ( perm.symm j ) p hp.2; aesop;
           exact ⟨ y, hy.1.2, hy.1.1.2, strom_same_cell_dist_bound n hn M hM α ( perm ( perm.symm j ) ) p x y hp.1 hy.1.1.1 hx.1 hy.1.1.2 ⟩
 
@@ -1074,22 +1077,22 @@ private lemma strom_approx_witnesses (α : Fin n → ℝ)
     `strom_A` to pass to the limit.
 -/
 private lemma strom_approx_to_exact
-    (h : ∀ ε > (0:ℝ), ∃ (x : Fin n → ℝ) (_ : x ∈ stdSimplex ℝ (Fin n))
+    (h : ∀ ε > (0:ℝ), ∃ (x : Fin n → ℝ) (_ : x ∈ simplexWeights ℝ (Fin n))
         (e : Fin n ≃ Fin n),
       ∀ j : Fin n, ∃ y ∈ strom_A n μ (e.symm j) j, dist x y < ε) :
-    ∃ (x : Fin n → ℝ) (_ : x ∈ stdSimplex ℝ (Fin n)) (e : Fin n ≃ Fin n),
+    ∃ (x : Fin n → ℝ) (_ : x ∈ simplexWeights ℝ (Fin n)) (e : Fin n ≃ Fin n),
       ∀ j : Fin n, x ∈ strom_A n μ (e.symm j) j := by
-        have h_compact : IsCompact (stdSimplex ℝ (Fin n)) := by
-          exact isCompact_stdSimplex ℝ (Fin n);
-        have h_seq : ∃ (x : ℕ → Fin n → ℝ), (∀ k, x k ∈ stdSimplex ℝ (Fin n)) ∧ ∃ (e : ℕ → Fin n ≃ Fin n), ∀ k, ∀ j, ∃ y ∈ strom_A n μ (e k |>.symm j) j, dist (x k) y < 1 / (k + 1) := by
+        have h_compact : IsCompact (simplexWeights ℝ (Fin n)) := by
+          exact simplexWeights.isCompact ℝ (Fin n);
+        have h_seq : ∃ (x : ℕ → Fin n → ℝ), (∀ k, x k ∈ simplexWeights ℝ (Fin n)) ∧ ∃ (e : ℕ → Fin n ≃ Fin n), ∀ k, ∀ j, ∃ y ∈ strom_A n μ (e k |>.symm j) j, dist (x k) y < 1 / (k + 1) := by
           choose x hx e he using h;
           exact ⟨ fun k => x ( 1 / ( k + 1 ) ) ( by positivity ), fun k => hx _ _, fun k => e ( 1 / ( k + 1 ) ) ( by positivity ), fun k j => he _ _ _ ⟩;
         obtain ⟨x, hx_seq, e, he⟩ := h_seq
-        obtain ⟨x_star, hx_star⟩ : ∃ x_star ∈ stdSimplex ℝ (Fin n), ∃ (subseq : ℕ → ℕ), StrictMono subseq ∧ Filter.Tendsto (fun r => x (subseq r)) Filter.atTop (nhds x_star) := by
+        obtain ⟨x_star, hx_star⟩ : ∃ x_star ∈ simplexWeights ℝ (Fin n), ∃ (subseq : ℕ → ℕ), StrictMono subseq ∧ Filter.Tendsto (fun r => x (subseq r)) Filter.atTop (nhds x_star) := by
           have := h_compact.isSeqCompact fun k => hx_seq k; aesop;
         obtain ⟨ subseq, hsubseq_mono, hsubseq_tendsto ⟩ := hx_star.2
         have h_e_const : ∃ e₀ : Fin n ≃ Fin n, Set.Infinite {r | e (subseq r) = e₀} := by
-          by_contra h_contra; push_neg at h_contra; (
+          by_contra h_contra; push Not at h_contra; (
           exact Set.infinite_univ ( Set.Finite.subset ( Set.Finite.biUnion ( Set.toFinite ( Set.univ : Set ( Fin n ≃ Fin n ) ) ) fun e₀ _ => h_contra e₀ ) fun r _ => by simp +decide ));
         obtain ⟨ e₀, he₀ ⟩ := h_e_const
         obtain ⟨ subsubseq, hsubsubseq_mono, hsubsubseq_tendsto ⟩ : ∃ subsubseq : ℕ → ℕ, StrictMono subsubseq ∧ ∀ r, e (subseq (subsubseq r)) = e₀ := by
@@ -1110,7 +1113,7 @@ private lemma strom_approx_to_exact
 omit [∀ i, NullSingletonClass (μ i)] in
 private lemma strom_ef_from_pref_point
     (hn : 0 < n)
-    (x : Fin n → ℝ) (hx : x ∈ stdSimplex ℝ (Fin n))
+    (x : Fin n → ℝ) (hx : x ∈ simplexWeights ℝ (Fin n))
     (e : Fin n ≃ Fin n)
     (hpref : ∀ j : Fin n, x ∈ strom_A n μ (e.symm j) j)
     (hsupp : ∀ j : Fin n, μ j = (μ j).restrict (Set.Ico 0 1)) :
@@ -1161,12 +1164,12 @@ private lemma strom_common_pref_exists
     (hn : 0 < n)
     (hpos : ∀ j : Fin n, 0 < μ j (Set.Ico 0 1))
     (_hsupp : ∀ j : Fin n, μ j = (μ j).restrict (Set.Ico 0 1)) :
-    ∃ (x : Fin n → ℝ) (_ : x ∈ stdSimplex ℝ (Fin n)) (e : Fin n ≃ Fin n),
+    ∃ (x : Fin n → ℝ) (_ : x ∈ simplexWeights ℝ (Fin n)) (e : Fin n ≃ Fin n),
       ∀ j : Fin n, x ∈ strom_A n μ (e.symm j) j := by
   have hface : ∀ i, simplexFaceOpp i ⊆ (strom_U n μ i)ᶜ := by
     intro i x hx_face hx_U
     exact Set.eq_empty_iff_forall_notMem.mp (strom_U_avoids_face n μ i hpos) x ⟨hx_U, hx_face⟩
-  by_cases hcover : stdSimplex ℝ (Fin n) ⊆ ⋃ i, strom_U n μ i
+  by_cases hcover : simplexWeights ℝ (Fin n) ⊆ ⋃ i, strom_U n μ i
   · obtain ⟨x, hx_simp, hx_U⟩ := kkm_open_cover hn (strom_U n μ) (strom_U_open n μ) hface hcover
     obtain ⟨assign, hinj, hassign⟩ := strom_fair_assignment n μ x hx_U
     have hbij := Finite.injective_iff_bijective.mp hinj
@@ -1224,7 +1227,7 @@ private lemma strom_unusual_case
     (hsupp : ∀ j : Fin n, μ j = (μ j).restrict (Set.Ico 0 1)) :
     ∃ A : Allocation (Fin n) ℝ,
       IsAllocation A ∧ IsEnvyFree (MeasureValuation μ) A := by
-  have h_common_pref : ∃ (x : Fin n → ℝ) (_ : x ∈ stdSimplex ℝ (Fin n)) (e : Fin n ≃ Fin n),
+  have h_common_pref : ∃ (x : Fin n → ℝ) (_ : x ∈ simplexWeights ℝ (Fin n)) (e : Fin n ≃ Fin n),
     ∀ j : Fin n, x ∈ strom_A n μ (e.symm j) j := by
       by_cases h_pos : ∀ j : Fin n, 0 < μ j (Set.Ico 0 1);
       · exact strom_common_pref_exists n μ hn h_pos hsupp;
@@ -1239,7 +1242,7 @@ private lemma strom_unusual_case
             · exact MeasureTheory.measure_mono_null ( fun y hy => hy.2 ) hj;
             · norm_num;
           unfold strom_value; simp +decide [ h_zero_measure ] ;
-        obtain ⟨x, hx, e, hpref⟩ : ∃ (x : Fin n → ℝ) (_ : x ∈ stdSimplex ℝ (Fin n)) (e : Fin n ≃ Fin n),
+        obtain ⟨x, hx, e, hpref⟩ : ∃ (x : Fin n → ℝ) (_ : x ∈ simplexWeights ℝ (Fin n)) (e : Fin n ≃ Fin n),
           ∀ j : Fin n, μ j (Set.Ico 0 1) > 0 → x ∈ strom_A n μ (e.symm j) j := by
             have := @strom_common_pref_exists ( n := n ) ( μ := fun j => if 0 < μ j ( Set.Ico 0 1 ) then μ j else MeasureTheory.Measure.restrict ( MeasureTheory.MeasureSpace.volume ) ( Set.Ico 0 1 ) ) ?_ ?_ ?_;
             · refine' this _ _ |> fun ⟨ x, hx, e, he ⟩ => ⟨ x, hx, e, fun j hj => _ ⟩;

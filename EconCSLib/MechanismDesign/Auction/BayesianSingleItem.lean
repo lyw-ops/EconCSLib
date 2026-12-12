@@ -2,20 +2,23 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.MechanismDesign.Auction.AuctionBasic
-import EconCSLib.MechanismDesign.Auction.MechBayesian
-import Mathlib.Analysis.Convex.Continuous
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Measure.WithDensity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import EconCSLib.MechanismDesign.Auction.AuctionBasic
+public import EconCSLib.MechanismDesign.Auction.MechBayesian
+public import Mathlib.Analysis.Convex.Continuous
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # EconCSLib.MechanismDesign.Auction.BayesianSingleItem

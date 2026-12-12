@@ -2,26 +2,29 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Foundation.Utility.Lottery
-import EconCSLib.OpenProblem.New.Complexity.All
-import EconCSLib.OpenProblem.Util.Answer
-import Lean.Elab.Tactic.NormCast
-import Mathlib.Analysis.Convex.Continuous
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Finset.Option
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
-import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
-import Mathlib.Probability.Kernel.Composition.MeasureComp
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+public import EconCSLib.Foundation.Utility.Lottery
+public import EconCSLib.OpenProblem.New.Complexity.All
+public import EconCSLib.OpenProblem.Util.Answer
+public import Lean.Elab.Tactic.NormCast
+public import Mathlib.Analysis.Convex.Continuous
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Finset.Option
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
+public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # 09. Informational substitutes and complements
@@ -830,7 +833,7 @@ inductive CertificationOutput (a : InformationAlphabet)
 private def subsetAtoms {a : InformationAlphabet} (S : Finset a.Index) : List Atom :=
   List.ofFn fun i : a.Index => .bit (decide (i ∈ S))
 
-def CertificationOutput.atoms {a : InformationAlphabet} :
+@[no_expose] def CertificationOutput.atoms {a : InformationAlphabet} :
     CertificationOutput a → List Atom
   | .accept => [.integer 0]
   | .weakViolation smaller larger added =>

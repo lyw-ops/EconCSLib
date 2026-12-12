@@ -2,13 +2,16 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.Voting.VotingRules
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Order.Minimal
-import Mathlib.Order.SetNotation
+public import EconCSLib.SocialChoice.Voting.VotingRules
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Order.Minimal
+public import Mathlib.Order.SetNotation
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.Voting.Decisive

@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Lattice.Lemmas
-import Mathlib.Algebra.Group.Defs
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Lattice.Lemmas
+public import Mathlib.Algebra.Group.Defs
+
+@[expose] public section
 
 /-!
 # EconCSLib.Foundation.CostM.Visited

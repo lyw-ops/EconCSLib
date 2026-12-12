@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.Voting.VotingRules
+public import EconCSLib.SocialChoice.Voting.VotingRules
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.Voting.ProfileSurgery
@@ -50,7 +53,7 @@ private theorem zKey_injective [Fintype A] (P Q : LinearOrder A) (R : Set A)
     exact rank_injective Q hr
 
 /-- Splice two ballots across a set of alternatives. -/
-noncomputable def zBallot [Fintype A] (P Q : LinearOrder A) (R : Set A)
+@[no_expose] noncomputable def zBallot [Fintype A] (P Q : LinearOrder A) (R : Set A)
     [∀ a : A, Decidable (a ∈ R)] : LinearOrder A :=
   ballotFromInjective (inferInstance : LinearOrder Nat) (zKey P Q R) (zKey_injective P Q R)
 

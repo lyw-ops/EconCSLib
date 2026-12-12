@@ -16,10 +16,13 @@ Upstream:            https://github.com/leanprover/cslib
 Pinned upstream rev: c7944a9fb44c3298f1a960a5e574ab23a6ab8ed5
 Upstream file:       Cslib/Algorithms/Lean/TimeM.lean
 -/
+module
 
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Order.Lattice
-import Mathlib.Order.BoundedOrder.Basic
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.BoundedOrder.Basic
+
+@[expose] public section
 
 /-!
 # EconCSLib.Foundation.CostM

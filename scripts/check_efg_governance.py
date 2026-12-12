@@ -273,7 +273,9 @@ def run(root: Path) -> list[str]:
             errors.append(f"missing facade {facade}")
             continue
         source = module_path(facade, root).read_text(encoding="utf-8")
-        if IMPORT_RE.sub("", strip_lean_comments_and_strings(source)).strip():
+        # A Lean module header is allowed only before the imports.
+        body = re.sub(r"\A\s*module[ \t]*\n", "", strip_lean_comments_and_strings(source))
+        if IMPORT_RE.sub("", body).strip():
             errors.append(f"{facade} must contain only project imports")
     if errors:
         return errors

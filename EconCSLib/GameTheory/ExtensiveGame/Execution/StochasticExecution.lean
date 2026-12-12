@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.ExtensiveGame.Execution.StoppedExecution
-import EconCSLib.Math.Probability.FiniteLaw
+public import EconCSLib.GameTheory.ExtensiveGame.Execution.StoppedExecution
+public import EconCSLib.Math.Probability.FiniteLaw
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.Execution.StochasticExecution

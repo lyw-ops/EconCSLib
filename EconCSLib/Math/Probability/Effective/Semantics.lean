@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Probability.Effective.Core
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Probability.Kernel.Composition.MeasureComp
+public import EconCSLib.Math.Probability.Effective.Core
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
+
+@[expose] public section
 
 /-!
 # Measure semantics of effective probability queries

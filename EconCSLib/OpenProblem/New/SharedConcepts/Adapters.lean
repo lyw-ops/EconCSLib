@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Foundation.Utility.Lottery
-import EconCSLib.OpenProblem.New.SharedConcepts.LibraryDefinitions
+public import EconCSLib.Foundation.Utility.Lottery
+public import EconCSLib.OpenProblem.New.SharedConcepts.LibraryDefinitions
+
+@[expose] public section
 
 /-!
 # Lotteries and bundle mechanisms
@@ -24,7 +27,7 @@ namespace EconCSLib.OpenProblem.New.EconCSBench
 
 /-- The uniform lottery, using Mathlib's simplex barycenter. -/
 noncomputable abbrev uniformLottery (α : Type*) [Fintype α] [Nonempty α] :
-    Lottery ℝ α := stdSimplex.barycenter
+    Lottery ℝ α := simplexWeights.ofStdSimplex Convexity.StdSimplex.barycenter
 
 /-!
 ## Direct combinatorial mechanisms

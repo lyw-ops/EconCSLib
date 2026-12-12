@@ -2,11 +2,14 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteLaw.Core
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.List.NodupEquivFin
+public import EconCSLib.Math.Probability.FiniteLaw.Core
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.List.NodupEquivFin
+
+@[expose] public section
 
 /-!
 # Finite products of executable laws
@@ -376,7 +379,8 @@ theorem finPiFrom_apply_eq_of_hasPositiveAtom_of_lt
         (acc.snoc (by omega) value) outcome houtcome i hnext]
       simp [FinPrefix.snoc, hi]
 
-private def finPiMassFrom {k : ℕ} {X : Fin k → Type uα}
+/-- Product of the remaining coordinate masses, starting at the given index. -/
+def finPiMassFrom {k : ℕ} {X : Fin k → Type uα}
     [∀ i, DecidableEq (X i)]
     (laws : (i : Fin k) → FiniteLaw (X i))
     (tuple : (i : Fin k) → X i) :

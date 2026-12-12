@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.Linarith
+public import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.PotentialGame
@@ -84,7 +87,7 @@ theorem IsOrdinalPotential.isNash_iff_localMax {Φ : G.Profile → U}
   · -- Nash → local max: if payoff doesn't improve, Φ doesn't improve
     intro hN i s'
     by_contra h
-    push_neg at h
+    push Not at h
     -- h: Φ(deviate) > Φ(σ), so by ordinal potential: payoff(deviate) > payoff(σ)
     have := (hΦ i σ s').mpr h
     -- But Nash says payoff(deviate) ≤ payoff(σ)
@@ -92,7 +95,7 @@ theorem IsOrdinalPotential.isNash_iff_localMax {Φ : G.Profile → U}
   · -- Local max → Nash: if Φ doesn't improve, payoff doesn't improve
     intro hmax i s'
     by_contra h
-    push_neg at h
+    push Not at h
     -- h: payoff(deviate) > payoff(σ), so by ordinal potential: Φ(deviate) > Φ(σ)
     have := (hΦ i σ s').mp h
     -- But local max says Φ(deviate) ≤ Φ(σ)

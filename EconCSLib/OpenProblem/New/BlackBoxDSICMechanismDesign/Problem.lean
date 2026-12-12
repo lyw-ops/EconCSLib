@@ -2,17 +2,20 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.Complexity.All
-import EconCSLib.OpenProblem.Util.Answer
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Probability.Independence.Basic
-import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.Kernel.Basic
-import Mathlib.Tactic.DeriveFintype
-import Mathlib.Tactic.NormNum
+public import EconCSLib.OpenProblem.New.Complexity.All
+public import EconCSLib.OpenProblem.Util.Answer
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.Kernel.Basic
+public import Mathlib.Tactic.DeriveFintype
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 /-!
 # 02. Black-box DSIC mechanism design

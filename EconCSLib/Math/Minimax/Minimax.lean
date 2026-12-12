@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Minimax.SkewSymmetric
-import EconCSLib.Math.Simplex
+public import EconCSLib.Math.Minimax.SkewSymmetric
+public import EconCSLib.Math.Simplex
+
+@[expose] public section
 
 /-!
 # EconCSLib.Math.Minimax.Minimax
@@ -132,7 +135,7 @@ theorem minimax_pos (A : I → J → 𝕜) (hA : ∀ i j, 0 < A i j) :
       obtain ⟨i₀⟩ := ‹Nonempty I›
       have hAq_pos : 0 < ∑ j, A i₀ j * q j := by
         obtain ⟨j₁, -, hj₁⟩ : ∃ j ∈ (Finset.univ : Finset J), 0 < q j := by
-          by_contra hc; push_neg at hc
+          by_contra hc; push Not at hc
           exact one_ne_zero (hsumq1.symm.trans
             (Finset.sum_eq_zero (fun j hj => le_antisymm (hc j hj) (hq_nn j))))
         exact Finset.sum_pos' (fun j _ => mul_nonneg (hA i₀ j).le (hq_nn j))

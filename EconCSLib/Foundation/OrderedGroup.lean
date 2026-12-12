@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Algebra.Order.Group.Defs
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
+public import Mathlib.Algebra.Order.Group.Defs
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # EconCSLib.Foundation.OrderedGroup

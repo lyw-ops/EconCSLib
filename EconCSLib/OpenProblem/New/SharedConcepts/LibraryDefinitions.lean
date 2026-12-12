@@ -2,11 +2,14 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.MechanismDesign.Auction.VCG
-import EconCSLib.OpenProblem.SubmodularWelfareDemandOracle
-import EconCSLib.SocialChoice.FairDivision.Indivisible.Instance
-import Mathlib.MeasureTheory.Constructions.Pi
+public import EconCSLib.MechanismDesign.Auction.VCG
+public import EconCSLib.OpenProblem.SubmodularWelfareDemandOracle
+public import EconCSLib.SocialChoice.FairDivision.Indivisible.Instance
+public import Mathlib.MeasureTheory.Constructions.Pi
+
+@[expose] public section
 
 /-!
 # Valuations, welfare, demand, and fairness

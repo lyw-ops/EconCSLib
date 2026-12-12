@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.QueryComplexityOfTarski.Problem
+public import EconCSLib.OpenProblem.New.QueryComplexityOfTarski.Problem
+
+@[expose] public section
 
 /-!
 # QueryComplexityOfTarski: supporting material
@@ -298,7 +301,7 @@ theorem fiberRepresentative_key {Seed I : Type*} [Nonempty Seed]
     (key : Seed → I) (seed : Seed) :
     key (fiberRepresentative key (key seed)) = key seed := by
   have h : ∃ x, key x = key seed := ⟨seed, rfl⟩
-  simp only [fiberRepresentative, dif_pos h]
+  simp only [fiberRepresentative, dite_eq_left h]
   exact Classical.choose_spec h
 
 /-!
@@ -340,7 +343,7 @@ theorem measurable_promisePerformance {N d : ℕ} {Seed : Type*}
     (program : Seed → TarskiQueryTree N d)
     (h : ∀ f, P f → Measurable (fun seed => (program seed).run f)) :
     Measurable (fun seed => (program seed).promisePerformance P) := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro f
   let truncate : Grid N d × ℕ → Grid N d × Fin (Fintype.card (Grid N d) + 1) :=
     fun p => (p.1, ⟨min p.2 (Fintype.card (Grid N d)),
@@ -734,15 +737,15 @@ theorem exists_measurable_tree_family_of_ae_executes {N d : ℕ} {Seed : Type*}
     if hseed : seed ∈ good then chosen ⟨seed, hseed⟩ else .output fallback
   have hon (seed : Seed) (hseed : seed ∈ good) (f : Grid N d → Grid N d)
       (hf : P f) : (program seed).run f = result f seed := by
-    simpa only [program, dif_pos hseed] using hchosen ⟨seed, hseed⟩ f hf
+    simpa only [program, dite_eq_left hseed] using hchosen ⟨seed, hseed⟩ f hf
   refine ⟨program, ?_, ?_⟩
   · intro f hf
     have heq : (fun seed => (program seed).run f) =
         fun seed => if seed ∈ good then result f seed else (fallback, 0) := by
       funext seed
       by_cases hseed : seed ∈ good
-      · simpa only [if_pos hseed] using hon seed hseed f hf
-      · simp only [program, dif_neg hseed, if_neg hseed, TarskiQueryTree.run]
+      · simpa only [ite_eq_left hseed] using hon seed hseed f hf
+      · simp only [program, dite_eq_right hseed, ite_eq_right hseed, TarskiQueryTree.run]
     rw [heq]
     exact Measurable.ite hgood_meas (hmeas f hf) measurable_const
   · intro f hf

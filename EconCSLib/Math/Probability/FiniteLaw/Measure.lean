@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteLaw.Core
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Tactic.NormNum
+public import EconCSLib.Math.Probability.FiniteLaw.Core
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 /-!
 # Measure semantics of exact finite laws

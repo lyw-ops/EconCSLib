@@ -2,15 +2,18 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Foundation.Utility.Lottery
-import EconCSLib.OpenProblem.New.Complexity.All
-import EconCSLib.OpenProblem.Util.Answer
-import EconCSLib.SocialChoice.FairDivision.Indivisible.Instance
-import EconCSLib.SocialChoice.FairDivision.Indivisible.MMS
-import Lean.Elab.Tactic.NormCast
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import EconCSLib.Foundation.Utility.Lottery
+public import EconCSLib.OpenProblem.New.Complexity.All
+public import EconCSLib.OpenProblem.Util.Answer
+public import EconCSLib.SocialChoice.FairDivision.Indivisible.Instance
+public import EconCSLib.SocialChoice.FairDivision.Indivisible.MMS
+public import Lean.Elab.Tactic.NormCast
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 /-!
 # 12. MMS approximation and truthful allocation

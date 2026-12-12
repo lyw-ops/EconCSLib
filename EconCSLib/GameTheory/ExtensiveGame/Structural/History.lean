@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.ExtensiveGame.Structural.Reachability
+public import EconCSLib.GameTheory.ExtensiveGame.Structural.Reachability
+
+@[expose] public section
 
 /-!
 # Payoff-free histories and history unfolding

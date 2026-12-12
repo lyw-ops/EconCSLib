@@ -2,11 +2,14 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Order.Defs.LinearOrder
-import Mathlib.Order.Defs.PartialOrder
-import Mathlib.Order.RelClasses
-import Mathlib.Tactic.Basic
+public import Mathlib.Order.Defs.LinearOrder
+public import Mathlib.Order.Defs.PartialOrder
+public import Mathlib.Order.RelClasses
+public import Mathlib.Tactic.Basic
+
+@[expose] public section
 
 /-!
 # EconCSLib.Foundation.Preference

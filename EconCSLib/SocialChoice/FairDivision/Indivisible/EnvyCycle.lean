@@ -2,12 +2,15 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.FairDivision.Indivisible.Instance
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.List.Range
-import Mathlib.Tactic
+public import EconCSLib.SocialChoice.FairDivision.Indivisible.Instance
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.List.Range
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Indivisible.EnvyCycle
@@ -165,7 +168,7 @@ lemma isEnvyCycle_length_ge_two (v : Valuation N G) (A : Allocation N G)
     (l : List N) (hcyc : isEnvyCycle v A l) : 2 ≤ l.length := by
   obtain ⟨hlen, _, hedge⟩ := hcyc
   by_contra h
-  push_neg at h
+  push Not at h
   -- `hlen` rules out length 0; `h` gives length < 2; so length = 1.
   have h1 : l.length = 1 := by omega
   -- At position 0, the successor is (0 + 1) % 1 = 0: the same position.
@@ -596,7 +599,7 @@ lemma acyclic_has_source [Fintype N] [Nonempty N]
     ∃ i : N, isSource v A i := by
   -- Assume for contradiction that every agent is not a source.
   by_contra h_contra
-  push_neg at h_contra;
+  push Not at h_contra;
   -- Since there are no sources, for every agent i, there exists an agent j such that j envies i.
   have h_envy : ∀ i, ∃ j, envies v A j i := by
     exact fun i => by simpa [ isSource ] using h_contra i;
@@ -926,7 +929,7 @@ end Correctness
 /-! ### Bundled additive-instance API -/
 
 /-- The complete envy-cycle-elimination allocation for a bundled additive instance. -/
-noncomputable def envyCycleAllocation
+@[no_expose] noncomputable def envyCycleAllocation
     [Fintype N] [Fintype G] [Nonempty N] [DecidableEq N] [DecidableEq G]
     (I : AdditiveInstance N G) : Allocation N G :=
   rawEnvyCycleElimination I.toAdditiveValuation.toValuation I.allGoods.toList

@@ -2,14 +2,16 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.Basic
-import EconCSLib.GameTheory.StrategicGame.MixedStrategy
-import EconCSLib.Math.Simplex
-import EconCSLib.Math.FixedPoint.Brouwer_product
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.ContinuousOn
+public import EconCSLib.GameTheory.StrategicGame.Basic
+public import EconCSLib.GameTheory.StrategicGame.MixedStrategy
+public import EconCSLib.Math.Simplex
+public import EconCSLib.Math.FixedPoint.Brouwer_product
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Topology.ContinuousOn
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.Nash
@@ -41,7 +43,7 @@ are the two ingredients for the Nash existence theorem (SG-L2 #199).
 
 ## Design
 
-We work with the raw type `∀ i, stdSimplex ℝ (G.strategy i)` (the product of
+We work with the raw type `∀ i, simplexWeights ℝ (G.strategy i)` (the product of
 standard simplices) rather than the defined `MixedProfile G`, so that Lean's
 type-class machinery automatically finds the product topology. The payoff
 convention follows EconCSLib: `G.payoff s i` is player `i`'s payoff at pure
@@ -71,7 +73,7 @@ variable [∀ i, Inhabited (G.strategy i)]
 /-- Type abbreviation for the product of standard simplices (one per player),
     used throughout this file. Defined as an `abbrev` so Lean unfolds it
     automatically for topology and continuity instances. -/
-abbrev MixedS := ∀ i, stdSimplex ℝ (G.strategy i)
+abbrev MixedS := ∀ i, simplexWeights ℝ (G.strategy i)
 
 /-! ### Mixed-payoff functional -/
 
@@ -124,13 +126,13 @@ lemma one_le_sum_g (i : N) (σ : MixedS G) :
 
 /-- The normalized augmented weight: `g_function i σ a / ∑_b g_function i σ b`.
     Private auxiliary used to construct `nash_map`. -/
-private def nash_map_aux (σ : MixedS G) (i : N) (a : G.strategy i) : ℝ :=
+def nash_map_aux (σ : MixedS G) (i : N) (a : G.strategy i) : ℝ :=
   g_function G i σ a / ∑ b : G.strategy i, g_function G i σ b
 
 /-- The normalized augmented weights form a valid probability distribution
     on `G.strategy i`. -/
 lemma nash_map_cert (σ : MixedS G) (i : N) :
-    nash_map_aux G σ i ∈ stdSimplex ℝ (G.strategy i) := by
+    nash_map_aux G σ i ∈ simplexWeights ℝ (G.strategy i) := by
   have hd : 0 < ∑ b : G.strategy i, g_function G i σ b :=
     lt_of_lt_of_le one_pos (one_le_sum_g G i σ)
   constructor
@@ -157,7 +159,7 @@ private lemma evaluate_at_mixed_cont (i : N) :
   apply continuous_finsetProd
   intro j _
   have h1 : Continuous (fun σ : MixedS G => σ j) := continuous_apply j
-  have h2 : Continuous (fun x : stdSimplex ℝ (G.strategy j) => x.val (s j)) :=
+  have h2 : Continuous (fun x : simplexWeights ℝ (G.strategy j) => x.val (s j)) :=
     (continuous_apply (s j)).comp continuous_subtype_val
   exact h2.comp h1
 
@@ -177,7 +179,7 @@ private lemma evaluate_at_mixed_update_cont (i : N) (a : G.strategy i) :
     exact continuous_const
   · simp only [ne_eq, h, not_false_eq_true, Function.update_of_ne]
     have h1 : Continuous (fun σ : MixedS G => σ j) := continuous_apply j
-    have h2 : Continuous (fun x : stdSimplex ℝ (G.strategy j) => x.val (s j)) :=
+    have h2 : Continuous (fun x : simplexWeights ℝ (G.strategy j) => x.val (s j)) :=
       (continuous_apply (s j)).comp continuous_subtype_val
     exact h2.comp h1
 
@@ -186,7 +188,7 @@ private lemma g_function_cont (i : N) (a : G.strategy i) :
     Continuous (fun σ : MixedS G => g_function G i σ a) := by
   unfold g_function
   have h1 : Continuous (fun σ : MixedS G => σ i) := continuous_apply i
-  have h2 : Continuous (fun x : stdSimplex ℝ (G.strategy i) => x.val a) :=
+  have h2 : Continuous (fun x : simplexWeights ℝ (G.strategy i) => x.val a) :=
     (continuous_apply a).comp continuous_subtype_val
   exact (h2.comp h1).add (continuous_const.max
     ((evaluate_at_mixed_update_cont G i a).sub (evaluate_at_mixed_cont G i)))
@@ -208,10 +210,10 @@ theorem nash_map_cont : Continuous (nash_map G) := by
 /-! ### Nash equilibrium predicate and existence theorem -/
 
 /-- `evaluate_at_mixed G i` is linear in the `i`-th mixed strategy: for any
-    `τ : stdSimplex ℝ (G.strategy i)`,
+    `τ : simplexWeights ℝ (G.strategy i)`,
     `evaluate_at_mixed G i (update σ i τ) =
       ∑ a, (τ.val a) * evaluate_at_mixed G i (update σ i (stdSimplex.pure a))`. -/
-lemma evaluate_at_mixed_linear (i : N) (σ : MixedS G) (τ : stdSimplex ℝ (G.strategy i)) :
+lemma evaluate_at_mixed_linear (i : N) (σ : MixedS G) (τ : simplexWeights ℝ (G.strategy i)) :
     evaluate_at_mixed G i (update σ i τ) =
       ∑ a : G.strategy i, (τ.val a) * evaluate_at_mixed G i (update σ i (stdSimplex.pure a)) := by
   simp only [evaluate_at_mixed, Finset.mul_sum]
@@ -246,21 +248,21 @@ lemma evaluate_at_mixed_linear (i : N) (σ : MixedS G) (τ : stdSimplex ℝ (G.s
     if no player `i` can improve by unilaterally deviating to any mixed strategy `τ`. -/
 def mixedNashEquilibrium (G : StrategicGame N ℝ) [Fintype N] [∀ i, Fintype (G.strategy i)] :
     MixedS G → Prop :=
-  fun σ => ∀ i (τ : stdSimplex ℝ (G.strategy i)),
+  fun σ => ∀ i (τ : simplexWeights ℝ (G.strategy i)),
     evaluate_at_mixed G i (update σ i τ) ≤ evaluate_at_mixed G i σ
 
 /-- Helper: weighted-average inequality on the simplex.
     If `∑_i σ_i * f_i = c`, then there exists `i` with `0 < σ_i` and `f i ≤ c`. -/
 private lemma wsum_magic_ineq {X : Type*} [Fintype X]
-    {p : stdSimplex ℝ X} {f : X → ℝ} {c : ℝ}
+    {p : simplexWeights ℝ X} {f : X → ℝ} {c : ℝ}
     (H : ∑ a : X, p.val a * f a = c) : ∃ a, 0 < p.val a ∧ f a ≤ c := by
   by_contra Hall
-  push_neg at Hall
-  -- Hall : ∀ a, 0 < p.val a → c < f a (after push_neg of ∀ a, ¬(0 < p.val a ∧ f a ≤ c))
-  -- Actually push_neg gives: ∀ a, 0 < p.val a → c < f a
+  push Not at Hall
+  -- Hall : ∀ a, 0 < p.val a → c < f a (after push Not of ∀ a, ¬(0 < p.val a ∧ f a ≤ c))
+  -- Actually push Not gives: ∀ a, 0 < p.val a → c < f a
   have hpos : ∃ a, 0 < p.val a := by
     by_contra h_all_npos
-    push_neg at h_all_npos
+    push Not at h_all_npos
     have hzero : ∀ a, p.val a = 0 :=
       fun a => le_antisymm (h_all_npos a) (p.property.1 a)
     have : (∑ a : X, p.val a) = 0 := by simp [hzero]
@@ -273,7 +275,7 @@ private lemma wsum_magic_ineq {X : Type*} [Fintype X]
     · intro a _
       by_cases ha : 0 < p.val a
       · exact mul_le_mul_of_nonneg_left (Hall a ha).le (p.property.1 a)
-      · push_neg at ha
+      · push Not at ha
         have := le_antisymm ha (p.property.1 a)
         simp [this]
     · obtain ⟨a₀, ha₀⟩ := hpos
@@ -303,30 +305,30 @@ theorem exists_mixed_nash_equilibrium_finite
   -- Step 3: strategy equivalences eS k : G.strategy (eI.symm k) ≃ Fin (card' k)
   let eS : (k : Fin n) → G.strategy (eI.symm k) ≃ Fin (card' k) := fun k => Fintype.equivFin _
   -- Step 4: reindexing maps (player-level)
-  let reindex : MixedS G → ((k : Fin n) → stdSimplex ℝ (G.strategy (eI.symm k))) :=
+  let reindex : MixedS G → ((k : Fin n) → simplexWeights ℝ (G.strategy (eI.symm k))) :=
     fun σ k => σ (eI.symm k)
-  let reindex_inv : ((k : Fin n) → stdSimplex ℝ (G.strategy (eI.symm k))) → MixedS G :=
+  let reindex_inv : ((k : Fin n) → simplexWeights ℝ (G.strategy (eI.symm k))) → MixedS G :=
     fun y i => (eI.symm_apply_apply i) ▸ y (eI i)
   have reindex_left : ∀ σ, reindex_inv (reindex σ) = σ := by
     intro σ; funext i
-    exact congrFun ((Equiv.piCongrLeft (fun i => stdSimplex ℝ (G.strategy i)) eI.symm).right_inv σ) i
+    exact congrFun ((Equiv.piCongrLeft (fun i => simplexWeights ℝ (G.strategy i)) eI.symm).right_inv σ) i
   -- Step 5: strategy transport maps (strategy-level)
-  -- map_simplex k : stdSimplex ℝ (G.strategy (eI.symm k)) → stdSimplex ℝ (Fin (card' k))
-  let map_simplex : (k : Fin n) → stdSimplex ℝ (G.strategy (eI.symm k)) →
-      stdSimplex ℝ (Fin (card' k)) :=
+  -- map_simplex k : simplexWeights ℝ (G.strategy (eI.symm k)) → simplexWeights ℝ (Fin (card' k))
+  let map_simplex : (k : Fin n) → simplexWeights ℝ (G.strategy (eI.symm k)) →
+      simplexWeights ℝ (Fin (card' k)) :=
     fun k x => ⟨fun j => x.val ((eS k).symm j), by
       refine ⟨fun j => x.property.1 _, ?_⟩
       rw [Equiv.sum_comp (eS k).symm]; exact x.property.2⟩
-  -- map_simplex_inv k : stdSimplex ℝ (Fin (card' k)) → stdSimplex ℝ (G.strategy (eI.symm k))
-  let map_simplex_inv : (k : Fin n) → stdSimplex ℝ (Fin (card' k)) →
-      stdSimplex ℝ (G.strategy (eI.symm k)) :=
+  -- map_simplex_inv k : simplexWeights ℝ (Fin (card' k)) → simplexWeights ℝ (G.strategy (eI.symm k))
+  let map_simplex_inv : (k : Fin n) → simplexWeights ℝ (Fin (card' k)) →
+      simplexWeights ℝ (G.strategy (eI.symm k)) :=
     fun k z => ⟨fun a => z.val (eS k a), by
       refine ⟨fun a => z.property.1 _, ?_⟩
       rw [Equiv.sum_comp (eS k)]; exact z.property.2⟩
-  have map_simplex_left : ∀ k (x : stdSimplex ℝ (G.strategy (eI.symm k))),
+  have map_simplex_left : ∀ k (x : simplexWeights ℝ (G.strategy (eI.symm k))),
       map_simplex_inv k (map_simplex k x) = x := by
     intro k x; ext a; simp [map_simplex, map_simplex_inv]
-  have map_simplex_right : ∀ k (z : stdSimplex ℝ (Fin (card' k))),
+  have map_simplex_right : ∀ k (z : simplexWeights ℝ (Fin (card' k))),
       map_simplex k (map_simplex_inv k z) = z := by
     intro k z; ext j; simp [map_simplex, map_simplex_inv]
   -- Step 6: compose to get toProduct : MixedS G ↔ ProductSimplices card'
@@ -352,7 +354,7 @@ theorem exists_mixed_nash_equilibrium_finite
   -- The map w ↦ fun k => map_simplex_inv k (w k) is continuous by continuous_pi.
   have hfromProduct_cont : Continuous fromProduct := by
     have hreindex_inv_cont : Continuous reindex_inv := by
-      have heq : reindex_inv = (Homeomorph.piCongrLeft (Y := fun i => stdSimplex ℝ (G.strategy i)) eI.symm) := by
+      have heq : reindex_inv = (Homeomorph.piCongrLeft (Y := fun i => simplexWeights ℝ (G.strategy i)) eI.symm) := by
         ext y i; simp [reindex_inv, Homeomorph.piCongrLeft]; rfl
       rw [heq]; exact (Homeomorph.piCongrLeft _).continuous
     have hmap_cont : Continuous (fun w : ProductSimplices card' => fun k => map_simplex_inv k (w k)) := by

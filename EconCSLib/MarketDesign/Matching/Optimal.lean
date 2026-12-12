@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.MarketDesign.Matching.GaleShapley
+public import EconCSLib.MarketDesign.Matching.GaleShapley
+
+@[expose] public section
 
 /-!
 # EconCSLib.MarketDesign.Matching.Optimal
@@ -195,7 +198,7 @@ lemma daStep_NoAchievableRejection (s : DAState n)
             · exact (isFree_iff s h).mp hfree wh
             · intro hcon; exact hwh_ne (hinj wh wj h hcon hheld)
           have hge : s.nextChoice h ≤ (m.prefs h).idxOf wh := by
-            by_contra hlt2; push_neg at hlt2
+            by_contra hlt2; push Not at hlt2
             exact hnotheld (hinv h wh ⟨μ, hμ_stable, hwh⟩ hlt2)
           have hidx_ne : (m.prefs h).idxOf wj ≠ (m.prefs h).idxOf wh := fun heq =>
             hwh_ne ((List.idxOf_inj (pref_list_mem _ (m.valid h).1 (m.valid h).2 wj)).mp heq).symm
@@ -275,7 +278,7 @@ lemma daStep_NoAchievableRejection (s : DAState n)
               · rw [hh0j]
               · refine (build_block h0 hh0j ?_ ?_ (Or.inr hsw)).elim
                 · -- `wj` prefers `h0` to `j`: idxOf h0 ≤ idxOf q ≤ idxOf j, strict.
-                  push_neg at hcmp
+                  push Not at hcmp
                   exact idxOf_lt_of_ne wj h0 j hh0j (le_trans hcmp hq_le)
                 · -- `h0` holds `wj`, so by HoldInv `wj` is in his proposed-prefix.
                   have hmem := hhold h0 wj hsw
@@ -349,7 +352,7 @@ theorem galeShapley_isProposingOptimal
       final_holding_injective w m wj wjs j hwj_holds hwjs_holds
     rw [hwj_eq_wjs]
   · -- `wj` was not proposed to: `nextChoice j ≤ idxOf wj`.
-    push_neg at hwj_lt
+    push Not at hwj_lt
     omega
 
 end GS

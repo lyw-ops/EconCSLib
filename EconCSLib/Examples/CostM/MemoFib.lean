@@ -2,12 +2,15 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Foundation.CostM
-import EconCSLib.Foundation.CostM.Visited
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Range
-import Mathlib.Data.Nat.Fib.Basic
+public import EconCSLib.Foundation.CostM
+public import EconCSLib.Foundation.CostM.Visited
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Range
+public import Mathlib.Data.Nat.Fib.Basic
+
+@[expose] public section
 
 /-!
 # EconCSLib.Examples.CostM.MemoFib

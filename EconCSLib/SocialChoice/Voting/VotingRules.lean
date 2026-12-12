@@ -2,14 +2,17 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.Voting.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
+public import EconCSLib.SocialChoice.Voting.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.Voting.VotingRules

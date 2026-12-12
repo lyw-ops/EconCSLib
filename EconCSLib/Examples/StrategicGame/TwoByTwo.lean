@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
-import Mathlib.LinearAlgebra.Matrix.Notation
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+public import Mathlib.LinearAlgebra.Matrix.Notation
+
+@[expose] public section
 
 /-!
 # EconCSLib.Examples.StrategicGame.TwoByTwo
@@ -56,7 +59,7 @@ def twoByTwo (a b c d : ℝ) : MatrixGame (Fin 2) (Fin 2) ℝ where
 /-- Row player's completely-mixed strategy `((d-c)/denom, (a-b)/denom)`. -/
 noncomputable def twoByTwoRowMixed
     (a b c d : ℝ) (hdenom : 0 < a + d - b - c)
-    (hab : b ≤ a) (hdc : c ≤ d) : stdSimplex ℝ (Fin 2) :=
+    (hab : b ≤ a) (hdc : c ≤ d) : simplexWeights ℝ (Fin 2) :=
   ⟨![(d - c) / (a + d - b - c), (a - b) / (a + d - b - c)],
     by
       intro i
@@ -73,7 +76,7 @@ noncomputable def twoByTwoRowMixed
 /-- Column player's completely-mixed strategy `((d-b)/denom, (a-c)/denom)`. -/
 noncomputable def twoByTwoColumnMixed
     (a b c d : ℝ) (hdenom : 0 < a + d - b - c)
-    (hac : c ≤ a) (hdb : b ≤ d) : stdSimplex ℝ (Fin 2) :=
+    (hac : c ≤ a) (hdb : b ≤ d) : simplexWeights ℝ (Fin 2) :=
   ⟨![(d - b) / (a + d - b - c), (a - c) / (a + d - b - c)],
     by
       intro j

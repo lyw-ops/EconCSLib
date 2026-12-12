@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Minimax.Loomis
+public import EconCSLib.Math.Minimax.Loomis
+
+@[expose] public section
 
 /-!
 # EconCSLib.Math.LinearAlgebra.PerronFrobenius
@@ -53,13 +56,13 @@ variable {n : ℕ} [NeZero n]
 /-- The identity matrix on `Fin n`. -/
 private def idMat : Fin n → Fin n → ℝ := fun i j => if i = j then 1 else 0
 
-private theorem xA_idMat (x : stdSimplex ℝ (Fin n)) (j : Fin n) :
+private theorem xA_idMat (x : simplexWeights ℝ (Fin n)) (j : Fin n) :
     Loomis.xA idMat x j = x.val j := by
   classical
   show ∑ i, x.val i * (if i = j then (1 : ℝ) else 0) = x.val j
   simp only [mul_ite, mul_one, mul_zero, Fintype.sum_ite_eq']
 
-private theorem Ay_idMat (y : stdSimplex ℝ (Fin n)) (i : Fin n) :
+private theorem Ay_idMat (y : simplexWeights ℝ (Fin n)) (i : Fin n) :
     Loomis.Ay idMat y i = y.val i := by
   classical
   show ∑ j, y.val j * (if i = j then (1 : ℝ) else 0) = y.val i
@@ -73,7 +76,7 @@ strictly positive eigenvalue `λ > 0` with **both** a strictly positive
 left eigenvector `x` and a strictly positive right eigenvector `y` (each
 a probability distribution on `Fin n`). -/
 theorem perron_frobenius (M : Fin n → Fin n → ℝ) (hM_pos : ∀ i j, 0 < M i j) :
-    ∃ (x y : stdSimplex ℝ (Fin n)) (lam : ℝ),
+    ∃ (x y : simplexWeights ℝ (Fin n)) (lam : ℝ),
       0 < lam ∧
       (∀ i, 0 < x.val i) ∧
       (∀ i, 0 < y.val i) ∧
@@ -100,7 +103,7 @@ theorem perron_frobenius (M : Fin n → Fin n → ℝ) (hM_pos : ∀ i j, 0 < M 
   have hy_sum : (∑ i, y.val i) = 1 := y.property.2
   obtain ⟨i₀, hi₀⟩ : ∃ i₀, 0 < y.val i₀ := by
     by_contra hall
-    push_neg at hall
+    push Not at hall
     have hzero : ∀ i, y.val i = 0 := fun i => le_antisymm (hall i) (y.property.1 i)
     have hsum : (∑ i, y.val i) = 0 := by simp_rw [hzero]; simp
     linarith
@@ -108,7 +111,7 @@ theorem perron_frobenius (M : Fin n → Fin n → ℝ) (hM_pos : ∀ i j, 0 < M 
   have hv_pos : 0 < v := by
     have h := hy_ineq i₀
     by_contra hv_neg
-    push_neg at hv_neg
+    push Not at hv_neg
     have : v * Loomis.By M y i₀ ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg hv_neg hBy_pos₀.le
     linarith

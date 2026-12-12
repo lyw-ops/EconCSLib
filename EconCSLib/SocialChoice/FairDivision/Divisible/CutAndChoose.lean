@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.FairDivision.Divisible.DubinsSpanier
-import Mathlib.MeasureTheory.Measure.MeasureSpace
+public import EconCSLib.SocialChoice.FairDivision.Divisible.DubinsSpanier
+public import Mathlib.MeasureTheory.Measure.Basic
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Divisible.CutAndChoose
@@ -140,12 +143,12 @@ theorem cutAndChooseAlloc_isAllocation (μ : Fin 2 → Measure I) (t : I) :
     by_cases h : μ 1 (Iic t) ≥ μ 1 (Ioi t)
     · -- cutter gets Ioi, chooser gets Iic
       rcases hx with hx | hx
-      · exact ⟨1, by rw [cutAndChooseAlloc_one, if_pos h]; exact hx⟩
-      · exact ⟨0, by rw [cutAndChooseAlloc_zero, if_pos h]; exact hx⟩
+      · exact ⟨1, by rw [cutAndChooseAlloc_one, ite_eq_left h]; exact hx⟩
+      · exact ⟨0, by rw [cutAndChooseAlloc_zero, ite_eq_left h]; exact hx⟩
     · -- cutter gets Iic, chooser gets Ioi
       rcases hx with hx | hx
-      · exact ⟨0, by rw [cutAndChooseAlloc_zero, if_neg h]; exact hx⟩
-      · exact ⟨1, by rw [cutAndChooseAlloc_one, if_neg h]; exact hx⟩
+      · exact ⟨0, by rw [cutAndChooseAlloc_zero, ite_eq_right h]; exact hx⟩
+      · exact ⟨1, by rw [cutAndChooseAlloc_one, ite_eq_right h]; exact hx⟩
 
 /-! ### Chooser guarantee -/
 
@@ -164,7 +167,7 @@ theorem chooser_isEnvyFree (μ : Fin 2 → Measure I) (t : I) :
        μ 1 (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Iic t else Ioi t)
   split_ifs with h
   · exact h
-  · push_neg at h; exact le_of_lt h
+  · push Not at h; exact le_of_lt h
 
 /-! ### Cutter guarantee at fair cut -/
 

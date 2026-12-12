@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Data.Nat.Bits
-import Mathlib.Data.Nat.Log
+public import Mathlib.Data.Nat.Bits
+public import Mathlib.Data.Nat.Log
+
+@[expose] public section
 
 
 
@@ -166,7 +169,7 @@ private def inputMemory (input : List ℕ) : ℕ → ℕ :=
 
 /-- Initial state: input word `i` is stored at memory address `i`, and register zero
 contains the number of input words. -/
-def MachineState.initial (width : ℕ) (input : List ℕ) : MachineState where
+@[no_expose] def MachineState.initial (width : ℕ) (input : List ℕ) : MachineState where
   pc := 0
   registers := Function.update (fun _ ↦ 0) 0
     (normalizeWord width input.length)
@@ -208,7 +211,7 @@ private def binary (width : ℕ) (state : MachineState)
   | none => fault state
 
 /-- Execute one fetched instruction. -/
-def step (width : ℕ) (program : Program) (state : MachineState) : StepOutcome :=
+@[no_expose] def step (width : ℕ) (program : Program) (state : MachineState) : StepOutcome :=
   match program.code[state.pc]? with
   | none => fault state
   | some instruction =>

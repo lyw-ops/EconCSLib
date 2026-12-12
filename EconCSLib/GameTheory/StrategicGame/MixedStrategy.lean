@@ -2,15 +2,18 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FieldSimp
+public import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
+public import EconCSLib.Math.Simplex.Weights
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.MixedStrategy
@@ -51,7 +54,7 @@ variable {N U : Type*} [Field U] [LinearOrder U] [IsStrictOrderedRing U]
 /-- A mixed strategy for player `i`: a probability distribution over pure strategies.
     Requires `[Fintype (G.strategy i)]` but NOT `[Fintype N]`. -/
 abbrev MixedStrategy (G : StrategicGame N U) (i : N) [Fintype (G.strategy i)] :=
-  stdSimplex U (G.strategy i)
+  simplexWeights U (G.strategy i)
 
 /-- A mixed profile: each player has a mixed strategy.
     No finiteness constraint on `N` (player set can be arbitrary). -/

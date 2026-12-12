@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.Checker
-import EconCSLib.GameTheory.StrategicGame.MixedStrategy
+public import EconCSLib.GameTheory.StrategicGame.Checker
+public import EconCSLib.GameTheory.StrategicGame.MixedStrategy
+
+@[expose] public section
 
 /-!
 # EconCSLib.Examples.RockPaperScissors
@@ -18,7 +21,7 @@ Rock-Paper-Scissors: complete analysis of pure and mixed equilibria.
 * `rps_mixed_nash` — uniform (1/3, 1/3, 1/3) is a mixed Nash equilibrium
 * `rps_mixed_nash_unique` — uniform is the unique mixed Nash equilibrium
 
-Core finite checks are verified by `native_decide` over `ℚ`.
+Core finite checks are verified by `decide +kernel` over `ℚ`.
 -/
 
 -- The derived `Fintype` instance needs the pre-v4.36 defeq check for implicit arguments.
@@ -31,7 +34,8 @@ namespace RockPaperScissors
 open RPSMove StrategicGame
 open Finset BigOperators
 
-private def rpsPayoff0 : RPSMove → RPSMove → ℚ
+/-- The row player receives one for a win and loses one for a defeat. -/
+def rpsPayoff0 : RPSMove → RPSMove → ℚ
   | Rock,     Rock     =>  0
   | Rock,     Paper    => -1
   | Rock,     Scissors =>  1
@@ -162,19 +166,19 @@ private lemma eu1_eq_neg_eu0 (p : MixedProfile RPS) :
 theorem rps_no_pure_nash : ¬ ∃ σ : RPS.Profile, IsNashEquilibrium RPS σ := by
   show ¬ ∃ (σ : Fin 2 → RPSMove),
     ∀ (i : Fin 2) (s' : RPSMove), RPS.payoff (deviate σ i s') i ≤ RPS.payoff σ i
-  native_decide
+  decide +kernel
 
 theorem rps_zero_sum : ∀ σ : RPS.Profile,
     RPS.payoff σ 0 + RPS.payoff σ 1 = 0 := by
   show ∀ (σ : Fin 2 → RPSMove), RPS.payoff σ 0 + RPS.payoff σ 1 = 0
-  native_decide
+  decide +kernel
 
 /-! ### Mixed analysis -/
 
 /-- Uniform mixed strategy: each move with probability 1/3. -/
 def uniform : MixedStrategy RPS (i := (0 : Fin 2)) where
   val _ := 1 / 3
-  property := ⟨fun _ => by norm_num, by native_decide⟩
+  property := ⟨fun _ => by norm_num, by decide +kernel⟩
 
 -- Both players use the same uniform strategy (RPS is symmetric in strategy type)
 def uniformProfile : MixedProfile RPS := fun _ => uniform
@@ -187,28 +191,28 @@ theorem rps_uniform_completely_mixed : IsCompletelyMixedProfile RPS uniformProfi
 
 /-- Expected payoff under uniform profile is 0 for player 0. -/
 theorem rps_eu_uniform_0 :
-    expectedPayoff RPS uniformProfile 0 = 0 := by native_decide
+    expectedPayoff RPS uniformProfile 0 = 0 := by decide +kernel
 
 /-- Expected payoff under uniform profile is 0 for player 1. -/
 theorem rps_eu_uniform_1 :
-    expectedPayoff RPS uniformProfile 1 = 0 := by native_decide
+    expectedPayoff RPS uniformProfile 1 = 0 := by decide +kernel
 
 /-- EU when player 0 deviates to any pure strategy is 0. -/
 theorem rps_dev0 (s₀ : RPSMove) :
     expectedPayoff RPS (deviateMixed RPS uniformProfile 0 s₀) 0 = 0 := by
-  fin_cases s₀ <;> native_decide
+  fin_cases s₀ <;> decide +kernel
 
 /-- EU when player 1 deviates to any pure strategy is 0. -/
 theorem rps_dev1 (s₁ : RPSMove) :
     expectedPayoff RPS (deviateMixed RPS uniformProfile 1 s₁) 1 = 0 := by
-  fin_cases s₁ <;> native_decide
+  fin_cases s₁ <;> decide +kernel
 
 /-- **Uniform (1/3, 1/3, 1/3) is a mixed Nash equilibrium of RPS.**
 
     Uses the general n-player definition `IsMixedNashEq`. -/
 theorem rps_mixed_nash : IsMixedNashEq RPS uniformProfile := by
   intro who s'
-  fin_cases who <;> fin_cases s' <;> native_decide
+  fin_cases who <;> fin_cases s' <;> decide +kernel
 
 /-- **Uniqueness**: uniform is the only mixed Nash equilibrium. -/
 theorem rps_mixed_nash_unique
@@ -237,11 +241,11 @@ theorem rps_mixed_nash_unique
   have hU_nonpos : expectedPayoff RPS p 0 ≤ 0 := by linarith [h1R, h1P, h1S]
   have hU : expectedPayoff RPS p 0 = 0 := le_antisymm hU_nonpos hU_nonneg
   have hp1_sum : p 1 Rock + p 1 Paper + p 1 Scissors = 1 := by
-    have h := stdSimplex.sum_eq_one (p 1)
+    have h := simplexWeights.sum_eq_one (p 1)
     rw [sum_rps] at h
     exact h
   have hp0_sum : p 0 Rock + p 0 Paper + p 0 Scissors = 1 := by
-    have h := stdSimplex.sum_eq_one (p 0)
+    have h := simplexWeights.sum_eq_one (p 0)
     rw [sum_rps] at h
     exact h
   have hp1R : p 1 Rock = 1 / 3 := by linarith [h0R, h0P, h0S, hU, hp1_sum]
@@ -251,7 +255,7 @@ theorem rps_mixed_nash_unique
   have hp0P : p 0 Paper = 1 / 3 := by linarith [h1R, h1P, h1S, hU, hp0_sum]
   have hp0S : p 0 Scissors = 1 / 3 := by linarith [h1R, h1P, h1S, hU, hp0_sum]
   funext i
-  apply stdSimplex.ext
+  apply Subtype.ext
   funext s
   fin_cases i
   · fin_cases s

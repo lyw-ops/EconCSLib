@@ -56,6 +56,15 @@ class EFGGovernanceTest(unittest.TestCase):
                    f"import {checks.EFG_PREFIX}Basic\n")
         self.assertTrue(any("structural dependency change" in e for e in checks.run(self.root)))
 
+    def test_module_header_before_public_imports(self):
+        facade = checks.module_path(checks.FINITE, self.root)
+        imports = facade.read_text().replace("import ", "public import ")
+        facade.write_text("/- copyright -/\nmodule\n\n" + imports)
+        self.assertEqual(checks.run(self.root), [])
+        for extra in ("module", "def stray : Nat := 1", "import Mathlib"):
+            facade.write_text("module\n" + imports + extra + "\n")
+            self.assertTrue(any("must contain only" in e for e in checks.run(self.root)))
+
     def test_declaration_in_import_only_facade(self):
         facade = checks.module_path(checks.FINITE, self.root)
         facade.write_text(facade.read_text() + "def stray : Nat := 1\n")

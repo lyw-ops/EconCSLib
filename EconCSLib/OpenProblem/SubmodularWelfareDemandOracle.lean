@@ -2,11 +2,14 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.MechanismDesign.Auction.VCG
-import EconCSLib.Foundation.Utility.Lottery
-import EconCSLib.OpenProblem.Util.Answer
-import Mathlib.Analysis.SpecialFunctions.Exp
+public import EconCSLib.MechanismDesign.Auction.VCG
+public import EconCSLib.Foundation.Utility.Lottery
+public import EconCSLib.OpenProblem.Util.Answer
+public import Mathlib.Analysis.SpecialFunctions.Exp
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Probability.Effective.Semantics
-import EconCSLib.Math.Probability.Effective.Uniform
-import EconCSLib.Math.Probability.RationalIntervalUnion.Volume
+public import EconCSLib.Math.Probability.Effective.Semantics
+public import EconCSLib.Math.Probability.Effective.Uniform
+public import EconCSLib.Math.Probability.RationalIntervalUnion.Volume
+
+@[expose] public section
 
 /-!
 # Volume semantics for effective uniform-unit-interval queries

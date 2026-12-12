@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Logic.Function.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.Basic

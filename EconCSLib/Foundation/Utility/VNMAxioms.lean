@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Foundation.Utility.Lottery
-import EconCSLib.Foundation.Preference
+public import EconCSLib.Foundation.Utility.Lottery
+public import EconCSLib.Foundation.Preference
+
+@[expose] public section
 
 /-!
 # EconCSLib.Foundation.Utility.VNMAxioms
@@ -304,7 +307,7 @@ private theorem continuous : Continuity pref := by
              by simp only [pref, Lottery.mix, stdSimplex.mix] at h₁₂ ⊢; rcases h₁₂ with h | h <;> [left; right] <;> nlinarith⟩
     · -- Neither endpoint works ⟹ L₁ strictly dominates L₂ strictly dominates L₃ on both coords
       simp only [pref] at h₃₂ h₂₁
-      push_neg at h₃₂ h₂₁
+      push Not at h₃₂ h₂₁
       obtain ⟨h₃₂_0, h₃₂_1⟩ := h₃₂
       obtain ⟨h₂₁_0, h₂₁_1⟩ := h₂₁
       -- Match component 0: θ = (L₂(0) - L₃(0)) / (L₁(0) - L₃(0))
@@ -377,10 +380,10 @@ private theorem not_independent : ¬ Independence pref := by
     refine ⟨fun i => by fin_cases i <;> simp (config := { decide := true }) [*] <;> (try norm_num), ?_⟩
     simp [Fin.sum_univ_three]; ring⟩
   have h_not : ¬ pref L₁ L₂ := by
-    simp only [pref]; push_neg; constructor <;> native_decide
+    simp only [pref]; push Not; constructor <;> decide +kernel
   have h_mix : pref (Lottery.mix (1/2) (by norm_num) (by norm_num) L₁ N)
                      (Lottery.mix (1/2) (by norm_num) (by norm_num) L₂ N) := by
-    simp only [pref, Lottery.mix, stdSimplex.mix]; left; native_decide
+    simp only [pref, Lottery.mix, stdSimplex.mix]; left; decide +kernel
   exact h_not ((h L₁ L₂ N (1/2) (by norm_num) (by norm_num)).mpr h_mix)
 
 private theorem continuous : Continuity pref := by

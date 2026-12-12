@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Equiv.Defs
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.ImperfectInformation

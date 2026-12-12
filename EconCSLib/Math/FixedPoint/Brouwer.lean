@@ -2,9 +2,23 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib
-import EconCSLib.Math.FixedPoint.Scarf
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Order.PiLex
+public import Mathlib.Tactic.Cases
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Topology.Sequences
+public import EconCSLib.Math.Simplex.Weights
+public import EconCSLib.Math.FixedPoint.Scarf
+
+@[expose] public section
 
 /-!
 # EconCSLib.Math.FixedPoint.Brouwer
@@ -14,7 +28,7 @@ Scarf's combinatorial lemma.
 
 ## Main result
 
-* `Brouwer` — every continuous map `f : stdSimplex ℝ (Fin n) → stdSimplex ℝ (Fin n)`
+* `Brouwer` — every continuous map `f : simplexWeights ℝ (Fin n) → simplexWeights ℝ (Fin n)`
   has a fixed point.
 
 ## Setup
@@ -89,7 +103,7 @@ instance TT.finite : Finite (TT n l) := by
 instance TT.inhabited : Inhabited (TT n l) where
   default :=
     ⟨ fun i => if i = 0 then Fin.last l else 0,  by
-      simp only [TT, Set.mem_setOf_eq]
+      simp only [TT, Set.mem_ofPred_eq]
       rw [Finset.sum_eq_single (0 : Fin n)]
       · simp
       · intro b _ hb; simp [hb]
@@ -100,18 +114,18 @@ instance TT.funlike : FunLike (TT n l) (Fin n) (Fin (l+1)) where
   coe_injective := Subtype.val_injective
 
 variable {n l} in
-def TTtostdSimplex (x : TT n l) : stdSimplex ℝ (Fin n) := ⟨fun i => x i / l, by
-  rw [stdSimplex]
+def TTtostdSimplex (x : TT n l) : simplexWeights ℝ (Fin n) := ⟨fun i => x i / l, by
+  rw [simplexWeights]
   constructor
-  · intro;simp only[Set.coe_setOf]
+  · intro;simp only[Set.coe_ofPred]
     apply div_nonneg <;> simp
-  · simp only [Set.coe_setOf];
+  · simp only [Set.coe_ofPred];
     rw [<-Finset.sum_div, div_eq_one_iff_eq]
     · exact_mod_cast x.2
     · exact Iff.mpr Nat.cast_ne_zero (PNat.ne_zero l)
   ⟩
 
-instance TT.CoestdSimplex : CoeOut (TT n l) (stdSimplex ℝ (Fin n)) where
+instance TT.CoestdSimplex : CoeOut (TT n l) (simplexWeights ℝ (Fin n)) where
   coe := TTtostdSimplex
 
 
@@ -185,11 +199,11 @@ lemma size_bound_key (σ : Finset (TT n l)) (C : Finset (Fin n)) (h : TT.ILO.isD
         rw [← Finset.sum_insert (Finset.notMem_erase 0 Finset.univ)]
         rw [Finset.insert_erase (Finset.mem_univ 0)]
       rw [this]
-      simp only [M_coords, if_true]
+      simp only [M_coords, ite_true]
       have sum_eq : ∑ x ∈ Finset.univ.erase 0, (if x = 0 then M' 0 + R else M' x) = ∑ x ∈ Finset.univ.erase 0, M' x := by
         apply Finset.sum_congr rfl
         intro k hk
-        simp only [if_neg (Finset.ne_of_mem_erase hk)]
+        simp only [ite_eq_right (Finset.ne_of_mem_erase hk)]
       rw [sum_eq, add_comm (M' 0) R, add_assoc, ← h1]
       simp only [R]
       have hM'0_le_S : M' 0 ≤ S := by
@@ -429,13 +443,13 @@ theorem size_bound_out (σ : Finset (TT n l)) (C : Finset (Fin n)) (h : TT.ILO.i
 
 section Brouwer
 
---instance stdSimplex.cpt : CompactSpace ↑(stdSimplex ℝ (Fin n)) := inferInstance
+--instance stdSimplex.cpt : CompactSpace ↑(simplexWeights ℝ (Fin n)) := inferInstance
 
-variable (f : stdSimplex ℝ (Fin n) → stdSimplex ℝ (Fin n))
+variable (f : simplexWeights ℝ (Fin n) → simplexWeights ℝ (Fin n))
 
 variable {n l}
 
-instance stdSimplex.upidx (x y : stdSimplex ℝ (Fin n)) : Nonempty { i | x.1 i ≤ y.1 i} := by
+instance stdSimplex.upidx (x y : simplexWeights ℝ (Fin n)) : Nonempty { i | x.1 i ≤ y.1 i} := by
   by_contra h
   push Not at h
   have sum_x_eq_1 := x.2.2
@@ -452,7 +466,7 @@ instance stdSimplex.upidx (x y : stdSimplex ℝ (Fin n)) : Nonempty { i | x.1 i 
   exact (lt_irrefl 1 sum_lt).elim
 
 
-noncomputable def stdSimplex.pick (x  y : stdSimplex ℝ (Fin n)) := Classical.choice $ stdSimplex.upidx x y
+noncomputable def stdSimplex.pick (x  y : simplexWeights ℝ (Fin n)) := Classical.choice $ stdSimplex.upidx x y
 
 
 
@@ -558,10 +572,10 @@ abbrev g1 := gpkg f |>.1.2
 open Topology
 open Filter
 
-/- room_seq ∘ g1 ∘ hpkg.1.2 converge to a point in stdSimplex-/
+/- room_seq ∘ g1 ∘ hpkg.1.2 converge to a point in simplexWeights-/
 
-lemma dominant_coords_tend_to_zero (f : stdSimplex ℝ (Fin n) → stdSimplex ℝ (Fin n)) (C : Finset (Fin n)) (g : ℕ ↪o ℕ) (h_const : ∀ l', (room_seq f (g l')).1.2 = C) :
-  ∀ i ∉ C, Filter.Tendsto (fun l' => ((room_point_seq f (g l')) : stdSimplex ℝ (Fin n)).1 i) Filter.atTop (𝓝 0) := by
+lemma dominant_coords_tend_to_zero (f : simplexWeights ℝ (Fin n) → simplexWeights ℝ (Fin n)) (C : Finset (Fin n)) (g : ℕ ↪o ℕ) (h_const : ∀ l', (room_seq f (g l')).1.2 = C) :
+  ∀ i ∉ C, Filter.Tendsto (fun l' => ((room_point_seq f (g l')) : simplexWeights ℝ (Fin n)).1 i) Filter.atTop (𝓝 0) := by
   intro i hiC
   have h_tendsto_bound : Filter.Tendsto (fun l' => ((n : ℝ) + 1) / ((g l' : ℝ) + 1)) Filter.atTop (𝓝 0) := by
     have h_denom_tendsto : Filter.Tendsto (fun l' => (g l' : ℝ) + 1) Filter.atTop Filter.atTop := by
@@ -579,7 +593,7 @@ lemma dominant_coords_tend_to_zero (f : stdSimplex ℝ (Fin n) → stdSimplex �
     exact this
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0)) h_tendsto_bound
   · intro l'
-    exact ((room_point_seq f (g l')) : stdSimplex ℝ (Fin n)).2.1 i
+    exact ((room_point_seq f (g l')) : simplexWeights ℝ (Fin n)).2.1 i
   · intro l'
     let l_pnat : PNat := ⟨g l' + 1, Nat.succ_pos _⟩
     let rs := room_seq f (g l')
@@ -602,11 +616,11 @@ lemma dominant_coords_tend_to_zero (f : stdSimplex ℝ (Fin n) → stdSimplex �
 
 @[reducible]
 def hpkg_aux:
-  Nonempty {(z , h) : (stdSimplex ℝ  (Fin n)) × (ℕ → ℕ) | StrictMono h ∧ Filter.Tendsto
-    ((fun l' => (room_point_seq f (g1 f l'): stdSimplex ℝ (Fin n))) ∘ h)
+  Nonempty {(z , h) : (simplexWeights ℝ  (Fin n)) × (ℕ → ℕ) | StrictMono h ∧ Filter.Tendsto
+    ((fun l' => (room_point_seq f (g1 f l'): simplexWeights ℝ (Fin n))) ∘ h)
     Filter.atTop (𝓝 z) } := by
-  let u := fun l' : ℕ => (room_point_seq f (g1 f l') : stdSimplex ℝ (Fin n))
-  have h_compact : IsCompact (Set.univ : Set (stdSimplex ℝ (Fin n))) := isCompact_univ
+  let u := fun l' : ℕ => (room_point_seq f (g1 f l') : simplexWeights ℝ (Fin n))
+  have h_compact : IsCompact (Set.univ : Set (simplexWeights ℝ (Fin n))) := isCompact_univ
   have h_in_univ : ∀ n, u n ∈ Set.univ := fun _ => Set.mem_univ _
   obtain ⟨z, hz, subseq, subseq_mono, h_tendsto⟩ := h_compact.tendsto_subseq h_in_univ
   use ⟨z, subseq⟩
@@ -620,17 +634,17 @@ Use
 -- OrderEmbedding.strictMono: (f : X ↪o Y), StrictMono ⇑f
 -/
 
-theorem tendsto_diam_to_zero (f : stdSimplex ℝ (Fin n) → stdSimplex ℝ (Fin n)) :
+theorem tendsto_diam_to_zero (f : simplexWeights ℝ (Fin n) → simplexWeights ℝ (Fin n)) :
   Tendsto
     (fun k =>
       Metric.diam
         ((((room_seq f (g1 f ((hpkg f).1.2 k))).1.1.image (fun x => TTtostdSimplex x)) :
-          Set (stdSimplex ℝ (Fin n)))))
+          Set (simplexWeights ℝ (Fin n)))))
     atTop (𝓝 0) := by
   let l k := g1 f ((hpkg f).1.2 k)
   let σ k := (room_seq f (l k)).1.1
   let projected_σ k := (σ k).image (fun x => TTtostdSimplex x)
-  have h_diam_bounded : ∃ (C : ℝ), ∀ k, Metric.diam ((projected_σ k : Set (stdSimplex ℝ (Fin n)))) ≤ C / (l k + 1) := by
+  have h_diam_bounded : ∃ (C : ℝ), ∀ k, Metric.diam ((projected_σ k : Set (simplexWeights ℝ (Fin n)))) ≤ C / (l k + 1) := by
     use 2 * Real.sqrt (n : ℝ) * ((n : ℝ) + 1)
     intro k
     let l_pnat : PNat := ⟨l k + 1, Nat.succ_pos _⟩
@@ -687,12 +701,12 @@ theorem tendsto_diam_to_zero (f : stdSimplex ℝ (Fin n) → stdSimplex ℝ (Fin
     exact tendsto_const_nhds.div_atTop h_l_tends_to_inf
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le (tendsto_const_nhds : Tendsto (fun _ => (0:ℝ)) atTop (𝓝 0)) h_C_div_l_tends_to_zero (fun _ => Metric.diam_nonneg) hC_bound
 
-theorem f_coords_ge_z_coords (f : stdSimplex ℝ (Fin n) → stdSimplex ℝ (Fin n)) (hf : Continuous f) :
+theorem f_coords_ge_z_coords (f : simplexWeights ℝ (Fin n) → simplexWeights ℝ (Fin n)) (hf : Continuous f) :
   ∀ i ∈ (gpkg f).1.1, (f (hpkg f).1.1).1 i ≥ ((hpkg f).1.1).1 i := by
       let z := (hpkg f).1.1
       let C := (gpkg f).1.1
       let subseq := (hpkg f).1.2
-      have convergence_to_z : Filter.Tendsto ((fun l' => (room_point_seq f (g1 f l'): stdSimplex ℝ (Fin n))) ∘ subseq) Filter.atTop (𝓝 z) := by
+      have convergence_to_z : Filter.Tendsto ((fun l' => (room_point_seq f (g1 f l'): simplexWeights ℝ (Fin n))) ∘ subseq) Filter.atTop (𝓝 z) := by
         exact (hpkg f).2.2
       have constant_color_set : ∀ l', (room_seq f (g1 f l')).1.2 = C := by
         exact (gpkg f).2
@@ -730,13 +744,13 @@ theorem f_coords_ge_z_coords (f : stdSimplex ℝ (Fin n) → stdSimplex ℝ (Fin
         have h_color : (let l_pnat : PNat := ⟨(g1 f) l' + 1, by simp⟩; @Fcolor n l_pnat f chosen_point) = idx := h_spec.2
         let l_pnat : PNat := ⟨(g1 f) l' + 1, by simp⟩
         unfold Fcolor at h_color
-        have h_pick_property : ∃ h : Nonempty {i | (chosen_point : stdSimplex ℝ (Fin n)).1 i ≤ (f (chosen_point : stdSimplex ℝ (Fin n))).1 i},
+        have h_pick_property : ∃ h : Nonempty {i | (chosen_point : simplexWeights ℝ (Fin n)).1 i ≤ (f (chosen_point : simplexWeights ℝ (Fin n))).1 i},
           @Classical.choice _ h = idx := by
           rw [← h_color]
-          use stdSimplex.upidx (chosen_point : stdSimplex ℝ (Fin n)) (f (chosen_point : stdSimplex ℝ (Fin n)))
+          use stdSimplex.upidx (chosen_point : simplexWeights ℝ (Fin n)) (f (chosen_point : simplexWeights ℝ (Fin n)))
           rfl
         obtain ⟨h_nonempty, h_choice_eq⟩ := h_pick_property
-        have h_mem : idx ∈ {i | (chosen_point : stdSimplex ℝ (Fin n)).1 i ≤ (f (chosen_point : stdSimplex ℝ (Fin n))).1 i} := by
+        have h_mem : idx ∈ {i | (chosen_point : simplexWeights ℝ (Fin n)).1 i ≤ (f (chosen_point : simplexWeights ℝ (Fin n))).1 i} := by
           let choice_prop := Classical.choice h_nonempty
           have : idx = choice_prop.val := h_choice_eq.symm
           rw [this]
@@ -744,15 +758,15 @@ theorem f_coords_ge_z_coords (f : stdSimplex ℝ (Fin n) → stdSimplex ℝ (Fin
         exact h_mem
 
       have y_seq_subseq_converges_to_z : Filter.Tendsto (y_seq ∘ subseq) Filter.atTop (𝓝 z) := by
-        have h_dist_tends_to_zero : Filter.Tendsto (fun k => dist (y_seq (subseq k)) ((fun l' => (room_point_seq f (g1 f l') : stdSimplex ℝ (Fin n))) (subseq k))) Filter.atTop (𝓝 0) := by
-          have h_bound : ∀ k, dist (y_seq (subseq k)) ((room_point_seq f (g1 f (subseq k)) : stdSimplex ℝ (Fin n))) ≤
-                Metric.diam ((((room_seq f (g1 f (subseq k))).1.1.image (fun x => TTtostdSimplex x)) : Set (stdSimplex ℝ (Fin n)))) := by
+        have h_dist_tends_to_zero : Filter.Tendsto (fun k => dist (y_seq (subseq k)) ((fun l' => (room_point_seq f (g1 f l') : simplexWeights ℝ (Fin n))) (subseq k))) Filter.atTop (𝓝 0) := by
+          have h_bound : ∀ k, dist (y_seq (subseq k)) ((room_point_seq f (g1 f (subseq k)) : simplexWeights ℝ (Fin n))) ≤
+                Metric.diam ((((room_seq f (g1 f (subseq k))).1.1.image (fun x => TTtostdSimplex x)) : Set (simplexWeights ℝ (Fin n)))) := by
             intro k
             apply Metric.dist_le_diam_of_mem
             · exact Set.Finite.isBounded (Finset.finite_toSet _)
             · exact Finset.mem_image_of_mem TTtostdSimplex (y_seq_spec (subseq k)).1
             · exact Finset.mem_image_of_mem TTtostdSimplex (pick_colorful_point ((Finset.mem_filter.1 (room_seq f (g1 f (subseq k))).2).2)).2
-          have h_diam_tendsto : Tendsto (fun k => Metric.diam ((((room_seq f (g1 f (subseq k))).1.1.image TTtostdSimplex) : Set (stdSimplex ℝ (Fin n))))) atTop (𝓝 0) := by
+          have h_diam_tendsto : Tendsto (fun k => Metric.diam ((((room_seq f (g1 f (subseq k))).1.1.image TTtostdSimplex) : Set (simplexWeights ℝ (Fin n))))) atTop (𝓝 0) := by
             exact tendsto_diam_to_zero f
           exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_diam_tendsto
             (Eventually.of_forall (fun _ => dist_nonneg)) (Eventually.of_forall h_bound)
@@ -763,19 +777,19 @@ theorem f_coords_ge_z_coords (f : stdSimplex ℝ (Fin n) → stdSimplex ℝ (Fin
         apply (h1.and h2).mono
         intro k ⟨hk1, hk2⟩
         calc dist (y_seq (subseq k)) z
-          ≤ dist (y_seq (subseq k)) ((room_point_seq f (g1 f (subseq k)) : stdSimplex ℝ (Fin n)))
-            + dist ((room_point_seq f (g1 f (subseq k)) : stdSimplex ℝ (Fin n))) z := dist_triangle _ _ _
+          ≤ dist (y_seq (subseq k)) ((room_point_seq f (g1 f (subseq k)) : simplexWeights ℝ (Fin n)))
+            + dist ((room_point_seq f (g1 f (subseq k)) : simplexWeights ℝ (Fin n))) z := dist_triangle _ _ _
         _ < ε / 2 + ε / 2 := add_lt_add (by simp at hk2; exact hk2) hk1
         _ = ε := add_halves ε
 
       have f_y_seq_subseq_converges_to_f_z : Filter.Tendsto (f ∘ y_seq ∘ subseq) Filter.atTop (𝓝 (f z)) := by
         exact hf.continuousAt.tendsto.comp y_seq_subseq_converges_to_z
       have f_y_seq_subseq_coord_converges : Filter.Tendsto (fun l' => (f (y_seq (subseq l'))).1 idx) Filter.atTop (𝓝 ((f z).1 idx)) := by
-        have h_continuous : Continuous (fun x : stdSimplex ℝ (Fin n) => x.1 idx) :=
+        have h_continuous : Continuous (fun x : simplexWeights ℝ (Fin n) => x.1 idx) :=
           Continuous.comp (continuous_apply idx) continuous_subtype_val
         exact h_continuous.continuousAt.tendsto.comp f_y_seq_subseq_converges_to_f_z
       have y_seq_subseq_coord_converges : Filter.Tendsto (fun l' => (y_seq (subseq l')).1 idx) Filter.atTop (𝓝 (z.1 idx)) := by
-        have h_continuous : Continuous (fun x : stdSimplex ℝ (Fin n) => x.1 idx) :=
+        have h_continuous : Continuous (fun x : simplexWeights ℝ (Fin n) => x.1 idx) :=
           Continuous.comp (continuous_apply idx) continuous_subtype_val
         exact h_continuous.continuousAt.tendsto.comp y_seq_subseq_converges_to_z
 
@@ -790,7 +804,7 @@ theorem Brouwer (hf : Continuous f): ∃ x , f x = x := by
 
   have tendsto_diam_to_zero := tendsto_diam_to_zero f
 
-  have convergence_to_z : Filter.Tendsto ((fun l' => (room_point_seq f (g1 f l'): stdSimplex ℝ (Fin n))) ∘ subseq) Filter.atTop (𝓝 z) :=
+  have convergence_to_z : Filter.Tendsto ((fun l' => (room_point_seq f (g1 f l'): simplexWeights ℝ (Fin n))) ∘ subseq) Filter.atTop (𝓝 z) :=
     (hpkg f).2.2
 
   have constant_color_set : ∀ l', (room_seq f (g1 f l')).1.2 = C :=
@@ -798,13 +812,13 @@ theorem Brouwer (hf : Continuous f): ∃ x , f x = x := by
 
   have coords_outside_C_zero : ∀ i_1 ∉ C, z.1 i_1 = 0 := by
     intro i_1 hi_not_C
-    have tendsto_zero : Filter.Tendsto (fun l' => ((room_point_seq f (g1 f l')) : stdSimplex ℝ (Fin n)).1 i_1) Filter.atTop (𝓝 0) :=
+    have tendsto_zero : Filter.Tendsto (fun l' => ((room_point_seq f (g1 f l')) : simplexWeights ℝ (Fin n)).1 i_1) Filter.atTop (𝓝 0) :=
       dominant_coords_tend_to_zero f C (g1 f) constant_color_set i_1 hi_not_C
-    have h_tendsto_coord_z : Tendsto (fun k => ((room_point_seq f (g1 f (subseq k))) : stdSimplex ℝ (Fin n)).1 i_1) atTop (𝓝 (z.1 i_1)) := by
-      have h_continuous : Continuous (fun x : stdSimplex ℝ (Fin n) => x.1 i_1) :=
+    have h_tendsto_coord_z : Tendsto (fun k => ((room_point_seq f (g1 f (subseq k))) : simplexWeights ℝ (Fin n)).1 i_1) atTop (𝓝 (z.1 i_1)) := by
+      have h_continuous : Continuous (fun x : simplexWeights ℝ (Fin n) => x.1 i_1) :=
         Continuous.comp (continuous_apply i_1) continuous_subtype_val
       exact h_continuous.continuousAt.tendsto.comp convergence_to_z
-    have tendsto_zero_subseq : Tendsto (fun k => ((room_point_seq f (g1 f (subseq k))) : stdSimplex ℝ (Fin n)).1 i_1) atTop (𝓝 0) :=
+    have tendsto_zero_subseq : Tendsto (fun k => ((room_point_seq f (g1 f (subseq k))) : simplexWeights ℝ (Fin n)).1 i_1) atTop (𝓝 0) :=
       (dominant_coords_tend_to_zero f C (g1 f) constant_color_set i_1 hi_not_C).comp (hpkg f).2.1.tendsto_atTop
     exact tendsto_nhds_unique h_tendsto_coord_z tendsto_zero_subseq
 
@@ -862,8 +876,7 @@ theorem Brouwer (hf : Continuous f): ∃ x , f x = x := by
   ext i_1
   by_cases hi : i_1 ∈ C
   · exact f_coords_eq_z_coords i_1 hi
-  · change (f z).1 i_1 = z.1 i_1
-    rw [f_coords_outside_C_zero i_1 hi, coords_outside_C_zero i_1 hi]
+  · rw [f_coords_outside_C_zero i_1 hi, coords_outside_C_zero i_1 hi]
 
 
 end Brouwer

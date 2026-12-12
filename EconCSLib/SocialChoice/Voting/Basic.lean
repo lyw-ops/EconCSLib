@@ -2,13 +2,16 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Order.Basic
+public import EconCSLib.SocialChoice.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Order.Basic
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.Voting.Basic

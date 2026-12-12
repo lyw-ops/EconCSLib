@@ -2,17 +2,20 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # EconCSLib.Math.LinearAlgebra.FourierMotzkin
@@ -333,7 +336,7 @@ theorem feasible_of_fm_feasible (A : I → Fin (n+1) → 𝕜) (b : I → 𝕜)
       · -- x_last = sup' L; need sup' L ≤ U(hiN), i.e., ∀ p, L p ≤ U hiN.
         change (if h : _ then Finset.univ.sup' h L
                 else if h' : _ then Finset.univ.inf' h' U else 0) ≤ U hiN
-        rw [dif_pos hPos]
+        rw [dite_eq_left hPos]
         apply Finset.sup'_le
         intro p _
         exact reduced_pair_ineq hx' p hiN
@@ -342,7 +345,7 @@ theorem feasible_of_fm_feasible (A : I → Fin (n+1) → 𝕜) (b : I → 𝕜)
           ⟨hiN, Finset.mem_univ _⟩
         change (if h : _ then Finset.univ.sup' h L
                 else if h' : _ then Finset.univ.inf' h' U else 0) ≤ U hiN
-        rw [dif_neg hPos, dif_pos hNeg]
+        rw [dite_eq_right hPos, dite_eq_left hNeg]
         exact Finset.inf'_le _ (Finset.mem_univ hiN)
     have hUval : A i (Fin.last n) * U hiN
         = b i - ∑ j : Fin n, A i j.castSucc * x' j := by
@@ -367,7 +370,7 @@ theorem feasible_of_fm_feasible (A : I → Fin (n+1) → 𝕜) (b : I → 𝕜)
     have hLbound : L hiP ≤ x_last := by
       change L hiP ≤ (if h : _ then Finset.univ.sup' h L
                        else if h' : _ then Finset.univ.inf' h' U else 0)
-      rw [dif_pos hPos]
+      rw [dite_eq_left hPos]
       exact Finset.le_sup' _ (Finset.mem_univ hiP)
     have hLval : A i (Fin.last n) * L hiP
         = b i - ∑ j : Fin n, A i j.castSucc * x' j := by

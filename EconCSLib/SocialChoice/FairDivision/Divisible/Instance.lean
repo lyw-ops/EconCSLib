@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.FairDivision.Cardinal
-import EconCSLib.SocialChoice.FairDivision.Divisible.Basic
+public import EconCSLib.SocialChoice.FairDivision.Cardinal
+public import EconCSLib.SocialChoice.FairDivision.Divisible.Basic
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Divisible.Instance

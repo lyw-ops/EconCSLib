@@ -2,14 +2,17 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.MarketDesign.Matching.Basic
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.MinMax
-import Mathlib.Tactic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import EconCSLib.MarketDesign.Matching.Basic
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Tactic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+@[expose] public section
 
 /-!
 # EconCSLib.MarketDesign.Matching.GaleShapley
@@ -574,7 +577,7 @@ private lemma daStep_nc_le_n (w m : Preferences n) (s : DAState n)
     (i : Fin n) : (daStep w m s).nextChoice i ≤ n := by
   by_cases hfi : isFree s i = true
   · rw [daStep_nc_free hfi]
-    by_contra h_gt; push_neg at h_gt
+    by_contra h_gt; push Not at h_gt
     exact absurd (not_free_of_nc_ge m s i hj hinj (by omega)) (by simp [hfi])
   · rw [daStep_nc_held (by simpa using hfi)]; exact hnc0 i
 
@@ -1000,7 +1003,7 @@ lemma final_all_women_hold :
     ∀ j : Fin n, ∃ i : Fin n, (finalState w m).holding j = some i := by
   intro j
   by_contra hnone
-  push_neg at hnone
+  push Not at hnone
   -- j holds nobody, but every man is held by some woman ≠ j (pigeon-hole).
   have hall := final_all_men_held w m
   have hinj := final_holding_injective w m

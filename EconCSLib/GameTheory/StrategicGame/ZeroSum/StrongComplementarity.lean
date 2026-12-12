@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.LinearProgramming.StrongComplementarity
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+public import EconCSLib.Math.LinearProgramming.StrongComplementarity
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.StrongComplementarity
@@ -72,7 +75,7 @@ reverse direction comes from LP strong complementarity
 applied to the shifted matrix-game LP. See module docstring for the
 detailed proof outline. -/
 theorem exists_strong_complementary_pair :
-    ∃ (xx : stdSimplex ℝ I) (yy : stdSimplex ℝ J),
+    ∃ (xx : simplexWeights ℝ I) (yy : simplexWeights ℝ J),
       xx ∈ A.optimalRowStrategies ∧ yy ∈ A.optimalColumnStrategies ∧
       (∀ i, 0 < xx.val i ↔ A.Ei i yy = A.value) ∧
       (∀ j, 0 < yy.val j ↔ A.Ej xx j = A.value) := by
@@ -97,7 +100,7 @@ theorem exists_strong_complementary_pair :
     rw [hv'_def, hK_def]; linarith
   have hv'_ne : v' ≠ 0 := hv'_pos.ne'
   -- ===== Step 2: Shifted-payoff identities. =====
-  have hA'_Ej : ∀ (xx : stdSimplex ℝ I) (j : J),
+  have hA'_Ej : ∀ (xx : simplexWeights ℝ I) (j : J),
       ∑ i, (A.g i j + K) * xx.val i = A.Ej xx j + K := by
     intro xx j
     have hEj_eq : A.Ej xx j = ∑ i, A.g i j * xx.val i := by
@@ -110,7 +113,7 @@ theorem exists_strong_complementary_pair :
             Finset.sum_congr rfl (fun i _ => by ring)]
       rw [Finset.sum_add_distrib, ← Finset.mul_sum]]
     rw [xx.property.2, mul_one, hEj_eq]
-  have hA'_Ei : ∀ (yy : stdSimplex ℝ J) (i : I),
+  have hA'_Ei : ∀ (yy : simplexWeights ℝ J) (i : I),
       ∑ j, (A.g i j + K) * yy.val j = A.Ei i yy + K := by
     intro yy i
     have hEi_eq : A.Ei i yy = ∑ j, A.g i j * yy.val j := by
@@ -224,11 +227,11 @@ theorem exists_strong_complementary_pair :
   have hyy_star_sum : ∑ j, u'_star j * v' = 1 := by
     rw [← Finset.sum_mul]
     rw [hu'_star_sum_eq]; field_simp
-  let xx_star : stdSimplex ℝ I :=
+  let xx_star : simplexWeights ℝ I :=
     ⟨fun i => x'_star (e i) * v',
      fun i => mul_nonneg (hx_nn_str (e i)) hv'_pos.le,
      hxx_star_sum⟩
-  let yy_star : stdSimplex ℝ J :=
+  let yy_star : simplexWeights ℝ J :=
     ⟨fun j => u'_star j * v',
      fun j => mul_nonneg (hu_du_str.1 j) hv'_pos.le,
      hyy_star_sum⟩
@@ -300,7 +303,7 @@ theorem exists_strong_complementary_pair :
               hxx_star_row hyy_star_col h, ?_⟩
     intro hbr
     by_contra hxx_zero
-    push_neg at hxx_zero
+    push Not at hxx_zero
     have hxx_zero_eq : xx_star.val i = 0 :=
       le_antisymm hxx_zero (mul_nonneg (hx_nn_str (e i)) hv'_pos.le)
     have hx'_zero : x'_star (e i) = 0 := by
@@ -335,7 +338,7 @@ theorem exists_strong_complementary_pair :
               hxx_star_row hyy_star_col h, ?_⟩
     intro hbr
     by_contra hyy_zero
-    push_neg at hyy_zero
+    push Not at hyy_zero
     have hyy_zero_eq : yy_star.val j = 0 :=
       le_antisymm hyy_zero (mul_nonneg (hu_du_str.1 j) hv'_pos.le)
     have hu'_zero : u'_star j = 0 := by

@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.FiniteObservation
+public import EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.FiniteObservation
+
+@[expose] public section
 
 /-!
 # Effective path laws from coherent finite prefixes
@@ -320,9 +323,9 @@ def effectivePathLawFrom (policy : A.StateHistoryPolicy) (start : ℕ)
     StateEffectivePathLawFrom A start initialPrefix where
   prefixLaw := policy.prefixLawFrom start initialPrefix
   prefixLaw_zero := policy.prefixLawFrom_zero start initialPrefix
-  coherent := fun earlier extra =>
-    prefixLawFrom_truncate_equivalent
-      policy start initialPrefix earlier extra
+  coherent := by
+    intro earlier extra
+    exact prefixLawFrom_truncate_equivalent policy start initialPrefix earlier extra
 
 /-- Package time-zero state execution as an effective path law rooted at one
 state. -/
@@ -440,9 +443,9 @@ def effectivePathLawFrom (policy : A.EventHistoryPolicy) (start : ℕ)
     EventEffectivePathLawFrom A start initialPrefix where
   prefixLaw := policy.prefixLawFrom start initialPrefix
   prefixLaw_zero := policy.prefixLawFrom_zero start initialPrefix
-  coherent := fun earlier extra =>
-    prefixLawFrom_truncate_equivalent
-      policy start initialPrefix earlier extra
+  coherent := by
+    intro earlier extra
+    exact prefixLawFrom_truncate_equivalent policy start initialPrefix earlier extra
 
 /-- Package time-zero event execution as an effective path law rooted at one
 state. -/

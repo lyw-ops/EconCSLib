@@ -2,25 +2,26 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Examples.CandidateChoice
-import EconCSLib.Examples.CentipedeGame
-import EconCSLib.Examples.EntryDeterrence
-import EconCSLib.Examples.ExtensiveGame.CompletePlayBoundary
-import EconCSLib.Examples.ExtensiveGame.HistoryDiamond
-import EconCSLib.Examples.ExtensiveGame.LegacyApiMigration
-import EconCSLib.Examples.ExtensiveGame.ObservedInfoRealization
-import EconCSLib.Examples.ExtensiveGame.StructuralCoreImportBoundary
-import EconCSLib.Examples.ExtensiveGame.RandomTermination
-import EconCSLib.Examples.ExtensiveGame.TerminalMoverIgnored
-import EconCSLib.Examples.ExtensiveGame.TerminalStoppedExecution
-import EconCSLib.Examples.FiniteMarkovChain
-import EconCSLib.Examples.MatchingPennies
-import EconCSLib.Examples.PrisonersDilemma
-import EconCSLib.Examples.RockPaperScissors
-import EconCSLib.Examples.SimpleAuction
-import EconCSLib.Examples.SimpleGameTree
-import EconCSLib.Examples.TicTacToe
+public import EconCSLib.Examples.CandidateChoice
+public import EconCSLib.Examples.CentipedeGame
+public import EconCSLib.Examples.EntryDeterrence
+public import EconCSLib.Examples.ExtensiveGame.CompletePlayBoundary
+public import EconCSLib.Examples.ExtensiveGame.HistoryDiamond
+public import EconCSLib.Examples.ExtensiveGame.LegacyApiMigration
+public import EconCSLib.Examples.ExtensiveGame.ObservedInfoRealization
+public import EconCSLib.Examples.ExtensiveGame.StructuralCoreImportBoundary
+public import EconCSLib.Examples.ExtensiveGame.RandomTermination
+public import EconCSLib.Examples.ExtensiveGame.TerminalMoverIgnored
+public import EconCSLib.Examples.ExtensiveGame.TerminalStoppedExecution
+public import EconCSLib.Examples.FiniteMarkovChain
+public import EconCSLib.Examples.MatchingPennies
+public import EconCSLib.Examples.PrisonersDilemma
+public import EconCSLib.Examples.RockPaperScissors
+public import EconCSLib.Examples.SimpleAuction
+public import EconCSLib.Examples.SimpleGameTree
+public import EconCSLib.Examples.TicTacToe
 
 /-!
 # EconCSLib.Examples

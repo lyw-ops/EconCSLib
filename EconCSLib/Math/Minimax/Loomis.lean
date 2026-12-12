@@ -2,11 +2,14 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Simplex
-import EconCSLib.Math.Minimax.MinimaxLoomis
-import Mathlib.Topology.Order.Lattice
-import Mathlib.Topology.Order.Compact
+public import EconCSLib.Math.Simplex
+public import EconCSLib.Math.Minimax.MinimaxLoomis
+public import Mathlib.Topology.Order.Lattice
+public import Mathlib.Topology.Order.Compact
+
+@[expose] public section
 
 /-!
 # EconCSLib.Math.Minimax.Loomis
@@ -68,55 +71,55 @@ The generic positivity lemma `wsum_pos` lives in `Math.Simplex`; the
 Loomis-flavored aggregates below are one-line applications of it. -/
 
 /-- Row-vector product `(xA)_j = ∑ᵢ xᵢ Aᵢⱼ`. -/
-noncomputable def xA (A : I → J → ℝ) (x : stdSimplex ℝ I) (j : J) : ℝ :=
+noncomputable def xA (A : I → J → ℝ) (x : simplexWeights ℝ I) (j : J) : ℝ :=
   wsum x (fun i => A i j)
 
 /-- Row-vector product `(xB)_j = ∑ᵢ xᵢ Bᵢⱼ`. -/
-noncomputable def xB (B : I → J → ℝ) (x : stdSimplex ℝ I) (j : J) : ℝ :=
+noncomputable def xB (B : I → J → ℝ) (x : simplexWeights ℝ I) (j : J) : ℝ :=
   wsum x (fun i => B i j)
 
 /-- Column-vector product `(Ay)_i = ∑ⱼ Aᵢⱼ yⱼ`. -/
-noncomputable def Ay (A : I → J → ℝ) (y : stdSimplex ℝ J) (i : I) : ℝ :=
+noncomputable def Ay (A : I → J → ℝ) (y : simplexWeights ℝ J) (i : I) : ℝ :=
   wsum y (fun j => A i j)
 
 /-- Column-vector product `(By)_i = ∑ⱼ Bᵢⱼ yⱼ`. -/
-noncomputable def By (B : I → J → ℝ) (y : stdSimplex ℝ J) (i : I) : ℝ :=
+noncomputable def By (B : I → J → ℝ) (y : simplexWeights ℝ J) (i : I) : ℝ :=
   wsum y (fun j => B i j)
 
 /-- Positivity of the row aggregate when `B` is entrywise positive. -/
 theorem xB_pos {B : I → J → ℝ} (hB : IsPositive B)
-    (x : stdSimplex ℝ I) (j : J) : 0 < xB B x j :=
+    (x : simplexWeights ℝ I) (j : J) : 0 < xB B x j :=
   wsum_pos x (fun i => hB i j)
 
 /-- Positivity of the column aggregate when `B` is entrywise positive. -/
 theorem By_pos {B : I → J → ℝ} (hB : IsPositive B)
-    (y : stdSimplex ℝ J) (i : I) : 0 < By B y i :=
+    (y : simplexWeights ℝ J) (i : I) : 0 < By B y i :=
   wsum_pos y (fun j => hB i j)
 
 /-- Positivity of the bilinear pairing `xBy = ∑ᵢⱼ xᵢ Bᵢⱼ yⱼ`. -/
 theorem xBy_pos {B : I → J → ℝ} (hB : IsPositive B)
-    (x : stdSimplex ℝ I) (y : stdSimplex ℝ J) :
+    (x : simplexWeights ℝ I) (y : simplexWeights ℝ J) :
     0 < wsum x (fun i => By B y i) :=
   wsum_pos x (fun i => By_pos hB y i)
 
 /-! ### Loomis ratios and the scalars `lamB0`, `muB0` -/
 
 /-- Row player's per-column Loomis ratio `(xA)_j / (xB)_j`. -/
-noncomputable def colRatio (A B : I → J → ℝ) (x : stdSimplex ℝ I) (j : J) : ℝ :=
+noncomputable def colRatio (A B : I → J → ℝ) (x : simplexWeights ℝ I) (j : J) : ℝ :=
   xA A x j / xB B x j
 
 /-- Column player's per-row Loomis ratio `(Ay)_i / (By)_i`. -/
-noncomputable def rowRatio (A B : I → J → ℝ) (y : stdSimplex ℝ J) (i : I) : ℝ :=
+noncomputable def rowRatio (A B : I → J → ℝ) (y : simplexWeights ℝ J) (i : I) : ℝ :=
   Ay A y i / By B y i
 
 /-- Player I's guaranteed Loomis ratio under mixed strategy `x`: infimum over
 pure columns. -/
-noncomputable def lamB.aux (A B : I → J → ℝ) (x : stdSimplex ℝ I) : ℝ :=
+noncomputable def lamB.aux (A B : I → J → ℝ) (x : simplexWeights ℝ I) : ℝ :=
   Finset.inf' Finset.univ Finset.univ_nonempty (fun j => colRatio A B x j)
 
 /-- Player II's Loomis-ratio cap under mixed strategy `y`: supremum over
 pure rows. -/
-noncomputable def muB.aux (A B : I → J → ℝ) (y : stdSimplex ℝ J) : ℝ :=
+noncomputable def muB.aux (A B : I → J → ℝ) (y : simplexWeights ℝ J) : ℝ :=
   Finset.sup' Finset.univ Finset.univ_nonempty (fun i => rowRatio A B y i)
 
 /-- Maxmin Loomis scalar `λ₀ = sup_x λ_aux(x)`. -/
@@ -126,12 +129,12 @@ noncomputable def lamB0 (A B : I → J → ℝ) : ℝ := iSup (lamB.aux A B)
 noncomputable def muB0 (A B : I → J → ℝ) : ℝ := iInf (muB.aux A B)
 
 /-- Characterisation: `lamB.aux A B x > c` iff every column ratio exceeds `c`. -/
-theorem lamB.aux_gt_iff_gt (A B : I → J → ℝ) (c : ℝ) (x : stdSimplex ℝ I) :
+theorem lamB.aux_gt_iff_gt (A B : I → J → ℝ) (c : ℝ) (x : simplexWeights ℝ I) :
     c < lamB.aux A B x ↔ ∀ j, c < colRatio A B x j := by
   simp [lamB.aux, Finset.lt_inf'_iff]
 
 /-- Characterisation: `muB.aux A B y < c` iff every row ratio is below `c`. -/
-theorem muB.aux_lt_iff_lt (A B : I → J → ℝ) (c : ℝ) (y : stdSimplex ℝ J) :
+theorem muB.aux_lt_iff_lt (A B : I → J → ℝ) (c : ℝ) (y : simplexWeights ℝ J) :
     muB.aux A B y < c ↔ ∀ i, rowRatio A B y i < c := by
   simp [muB.aux, Finset.sup'_lt_iff]
 
@@ -143,7 +146,7 @@ their extrema `lamB0` / `muB0` are attained. -/
 
 /-- Each column ratio `(xA)_j / (xB)_j` is continuous on `Δ(I)`. -/
 theorem colRatio.continuous {A B : I → J → ℝ} (hB : IsPositive B) (j : J) :
-    Continuous (fun x : stdSimplex ℝ I => colRatio A B x j) := by
+    Continuous (fun x : simplexWeights ℝ I => colRatio A B x j) := by
   unfold colRatio xA xB
   exact (wsum_continuous (fun i => A i j)).div
     (wsum_continuous (fun i => B i j))
@@ -151,7 +154,7 @@ theorem colRatio.continuous {A B : I → J → ℝ} (hB : IsPositive B) (j : J) 
 
 /-- Each row ratio `(Ay)_i / (By)_i` is continuous on `Δ(J)`. -/
 theorem rowRatio.continuous {A B : I → J → ℝ} (hB : IsPositive B) (i : I) :
-    Continuous (fun y : stdSimplex ℝ J => rowRatio A B y i) := by
+    Continuous (fun y : simplexWeights ℝ J => rowRatio A B y i) := by
   unfold rowRatio Ay By
   exact (wsum_continuous (fun j => A i j)).div
     (wsum_continuous (fun j => B i j))
@@ -188,7 +191,7 @@ theorem muB.aux.bddBelow {A B : I → J → ℝ} (hB : IsPositive B) :
 
 /-- Every `lamB.aux` value is bounded by the supremum `lamB0`. -/
 theorem lamB.aux.le_lamB0 {A B : I → J → ℝ} (hB : IsPositive B)
-    (x : stdSimplex ℝ I) :
+    (x : simplexWeights ℝ I) :
     lamB.aux A B x ≤ lamB0 A B :=
   le_ciSup (bddAbove_def.2 (by
     obtain ⟨C, hC⟩ := lamB.aux.bddAbove hB
@@ -196,7 +199,7 @@ theorem lamB.aux.le_lamB0 {A B : I → J → ℝ} (hB : IsPositive B)
 
 /-- Every `muB.aux` value dominates the infimum `muB0`. -/
 theorem muB.aux.ge_muB0 {A B : I → J → ℝ} (hB : IsPositive B)
-    (y : stdSimplex ℝ J) :
+    (y : simplexWeights ℝ J) :
     muB0 A B ≤ muB.aux A B y :=
   ciInf_le (bddBelow_def.2 (by
     obtain ⟨C, hC⟩ := muB.aux.bddBelow hB
@@ -205,9 +208,9 @@ theorem muB.aux.ge_muB0 {A B : I → J → ℝ} (hB : IsPositive B)
 /-- Attainment of `lamB0`: there exists a mixed strategy `xx` with
 `(xA xx)_j ≥ lamB0 · (xB xx)_j` for every column. -/
 theorem exists_xx_lamB0 (A B : I → J → ℝ) (hB : IsPositive B) :
-    ∃ xx : stdSimplex ℝ I, ∀ j, lamB0 A B * xB B xx j ≤ xA A xx j := by
+    ∃ xx : simplexWeights ℝ I, ∀ j, lamB0 A B * xB B xx j ≤ xA A xx j := by
   obtain ⟨xx, _, hxx⟩ :=
-    isCompact_univ.exists_isMaxOn (α := ℝ) (β := stdSimplex ℝ I)
+    isCompact_univ.exists_isMaxOn (α := ℝ) (β := simplexWeights ℝ I)
       Set.univ_nonempty (lamB.aux.continuous hB).continuousOn
   rw [isMaxOn_iff] at hxx
   refine ⟨xx, fun j => ?_⟩
@@ -224,9 +227,9 @@ theorem exists_xx_lamB0 (A B : I → J → ℝ) (hB : IsPositive B) :
 /-- Attainment of `muB0`: there exists a mixed strategy `yy` with
 `(Ay yy)_i ≤ muB0 · (By yy)_i` for every row. -/
 theorem exists_yy_muB0 (A B : I → J → ℝ) (hB : IsPositive B) :
-    ∃ yy : stdSimplex ℝ J, ∀ i, Ay A yy i ≤ muB0 A B * By B yy i := by
+    ∃ yy : simplexWeights ℝ J, ∀ i, Ay A yy i ≤ muB0 A B * By B yy i := by
   obtain ⟨yy, _, hyy⟩ :=
-    isCompact_univ.exists_isMinOn (α := ℝ) (β := stdSimplex ℝ J)
+    isCompact_univ.exists_isMinOn (α := ℝ) (β := simplexWeights ℝ J)
       Set.univ_nonempty (muB.aux.continuous hB).continuousOn
   rw [isMinOn_iff] at hyy
   refine ⟨yy, fun i => ?_⟩
@@ -243,7 +246,7 @@ theorem exists_yy_muB0 (A B : I → J → ℝ) (hB : IsPositive B) :
 
 /-- The bilinear pairing `xBy` and its symmetric variants. -/
 private theorem xBy_swap (B : I → J → ℝ)
-    (x : stdSimplex ℝ I) (y : stdSimplex ℝ J) :
+    (x : simplexWeights ℝ I) (y : simplexWeights ℝ J) :
     wsum x (fun i => By B y i) = wsum y (fun j => xB B x j) := by
   unfold xB By
   exact wsum_wsum_comm x y B
@@ -251,7 +254,7 @@ private theorem xBy_swap (B : I → J → ℝ)
 /-- Weight a constant multiple under `wsum`: `wsum z (c · f) = c · wsum z f`.
 A direct unfold of `wsum_smul`, restated here so chained rewrites match the
 shape used in the weak-duality proof. -/
-private theorem wsum_const_mul {K : Type*} [Fintype K] (z : stdSimplex ℝ K)
+private theorem wsum_const_mul {K : Type*} [Fintype K] (z : simplexWeights ℝ K)
     (c : ℝ) (f : K → ℝ) :
     wsum z (fun a => c * f a) = c * wsum z f := by
   change (∑ a, z.val a * (c * f a)) = c * (∑ a, z.val a * f a)
@@ -311,13 +314,13 @@ theorem loomis_value_IJ_2 (Hn : 2 = Fintype.card I + Fintype.card J)
   obtain ⟨i0, hi⟩ := MinimaxLoomis.singleton_of_card_one HSI
   obtain ⟨j0, hj⟩ := MinimaxLoomis.singleton_of_card_one HSJ
   -- On a singleton simplex every distribution puts mass 1 at the single point.
-  have Hxx0 : ∀ x : stdSimplex ℝ I, x.val i0 = 1 := by
+  have Hxx0 : ∀ x : simplexWeights ℝ I, x.val i0 = 1 := by
     intro x
     have hsum : (∑ i : I, x.val i) = 1 := x.property.2
     have hcol : (∑ i : I, x.val i) = x.val i0 := by
       rw [show (Finset.univ : Finset I) = {i0} from hi, Finset.sum_singleton]
     linarith
-  have Hyy0 : ∀ y : stdSimplex ℝ J, y.val j0 = 1 := by
+  have Hyy0 : ∀ y : simplexWeights ℝ J, y.val j0 = 1 := by
     intro y
     have hsum : (∑ j : J, y.val j) = 1 := y.property.2
     have hrow : (∑ j : J, y.val j) = y.val j0 := by
@@ -367,17 +370,17 @@ combinations then reduce to the constant-`c = 0` `linear_comb_*` and
 Note that `colOffset A B λ x j = wsum x (fun i => A i j - λ * B i j)` is
 linear in `x`. -/
 private noncomputable def colOffset (A B : I → J → ℝ) (lam : ℝ)
-    (x : stdSimplex ℝ I) (j : J) : ℝ :=
+    (x : simplexWeights ℝ I) (j : J) : ℝ :=
   xA A x j - lam * xB B x j
 
 /-- Linearised row constraint: `rowOffset A B μ y i = μ · (By)_i - (Ay)_i`. -/
 private noncomputable def rowOffset (A B : I → J → ℝ) (mu : ℝ)
-    (y : stdSimplex ℝ J) (i : I) : ℝ :=
+    (y : simplexWeights ℝ J) (i : I) : ℝ :=
   mu * By B y i - Ay A y i
 
 /-- `colOffset` is a `wsum` of `A i j - λ B i j` over `i`. -/
 private theorem colOffset_eq_wsum (A B : I → J → ℝ) (lam : ℝ)
-    (x : stdSimplex ℝ I) (j : J) :
+    (x : simplexWeights ℝ I) (j : J) :
     colOffset A B lam x j = wsum x (fun i => A i j - lam * B i j) := by
   unfold colOffset xA xB
   change (∑ i, x.val i * A i j) - lam * (∑ i, x.val i * B i j)
@@ -389,7 +392,7 @@ private theorem colOffset_eq_wsum (A B : I → J → ℝ) (lam : ℝ)
 
 /-- `rowOffset` is a `wsum` of `μ B i j - A i j` over `j`. -/
 private theorem rowOffset_eq_wsum (A B : I → J → ℝ) (mu : ℝ)
-    (y : stdSimplex ℝ J) (i : I) :
+    (y : simplexWeights ℝ J) (i : I) :
     rowOffset A B mu y i = wsum y (fun j => mu * B i j - A i j) := by
   unfold rowOffset Ay By
   change mu * (∑ j, y.val j * B i j) - (∑ j, y.val j * A i j)
@@ -401,7 +404,7 @@ private theorem rowOffset_eq_wsum (A B : I → J → ℝ) (mu : ℝ)
 
 /-- Convex combination linearity for `colOffset` in the simplex argument. -/
 private theorem colOffset_mix (A B : I → J → ℝ) (lam : ℝ)
-    (x y : stdSimplex ℝ I) (t : ℝ) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (j : J) :
+    (x y : simplexWeights ℝ I) (t : ℝ) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (j : J) :
     colOffset A B lam (stdSimplex.mix t ht₀ ht₁ x y) j
       = t * colOffset A B lam x j + (1 - t) * colOffset A B lam y j := by
   simp only [colOffset_eq_wsum]
@@ -409,7 +412,7 @@ private theorem colOffset_mix (A B : I → J → ℝ) (lam : ℝ)
 
 /-- Convex combination linearity for `rowOffset` in the simplex argument. -/
 private theorem rowOffset_mix (A B : I → J → ℝ) (mu : ℝ)
-    (x y : stdSimplex ℝ J) (t : ℝ) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (i : I) :
+    (x y : simplexWeights ℝ J) (t : ℝ) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (i : I) :
     rowOffset A B mu (stdSimplex.mix t ht₀ ht₁ x y) i
       = t * rowOffset A B mu x i + (1 - t) * rowOffset A B mu y i := by
   simp only [rowOffset_eq_wsum]
@@ -420,7 +423,7 @@ private theorem rowOffset_mix (A B : I → J → ℝ) (mu : ℝ)
 /-- `lamB.aux A B x` strictly exceeds `lam` iff every offset `colOffset` is
 strictly positive at `x`. -/
 private theorem lamB.aux_gt_of_colOffset_pos {A B : I → J → ℝ}
-    (hB : IsPositive B) {lam : ℝ} {x : stdSimplex ℝ I}
+    (hB : IsPositive B) {lam : ℝ} {x : simplexWeights ℝ I}
     (H : ∀ j, 0 < colOffset A B lam x j) :
     lam < lamB.aux A B x := by
   rw [lamB.aux_gt_iff_gt]
@@ -435,7 +438,7 @@ private theorem lamB.aux_gt_of_colOffset_pos {A B : I → J → ℝ}
 /-- `muB.aux A B y` is strictly below `mu` iff every offset `rowOffset` is
 strictly positive at `y`. -/
 private theorem muB.aux_lt_of_rowOffset_pos {A B : I → J → ℝ}
-    (hB : IsPositive B) {mu : ℝ} {y : stdSimplex ℝ J}
+    (hB : IsPositive B) {mu : ℝ} {y : simplexWeights ℝ J}
     (H : ∀ i, 0 < rowOffset A B mu y i) :
     muB.aux A B y < mu := by
   rw [muB.aux_lt_iff_lt]
@@ -471,28 +474,28 @@ private theorem dropRow.IsPositive [DecidableEq I] {B : I → J → ℝ}
 /-- Extending `y' ∈ Δ(J')` to `Δ(J)` by zero at `j₀` recovers the same row
 aggregates from `A` (and `B`). -/
 private theorem Ay_extendDropColumn [DecidableEq J] (i : I) (A : I → J → ℝ)
-    (j₀ : J) (y' : stdSimplex ℝ {j : J // j ≠ j₀}) :
+    (j₀ : J) (y' : simplexWeights ℝ {j : J // j ≠ j₀}) :
     Ay A (MinimaxLoomis.extendDropColumn j₀ y') i = Ay (dropCol A j₀) y' i := by
   unfold Ay
   rw [MinimaxLoomis.wsum_extendDropColumn]
   rfl
 
 private theorem By_extendDropColumn [DecidableEq J] (i : I) (B : I → J → ℝ)
-    (j₀ : J) (y' : stdSimplex ℝ {j : J // j ≠ j₀}) :
+    (j₀ : J) (y' : simplexWeights ℝ {j : J // j ≠ j₀}) :
     By B (MinimaxLoomis.extendDropColumn j₀ y') i = By (dropCol B j₀) y' i := by
   unfold By
   rw [MinimaxLoomis.wsum_extendDropColumn]
   rfl
 
 private theorem xA_extendDropRow [DecidableEq I] (j : J) (A : I → J → ℝ)
-    (i₀ : I) (x' : stdSimplex ℝ {i : I // i ≠ i₀}) :
+    (i₀ : I) (x' : simplexWeights ℝ {i : I // i ≠ i₀}) :
     xA A (MinimaxLoomis.extendDropRow i₀ x') j = xA (dropRow A i₀) x' j := by
   unfold xA
   rw [MinimaxLoomis.wsum_extendDropRow]
   rfl
 
 private theorem xB_extendDropRow [DecidableEq I] (j : J) (B : I → J → ℝ)
-    (i₀ : I) (x' : stdSimplex ℝ {i : I // i ≠ i₀}) :
+    (i₀ : I) (x' : simplexWeights ℝ {i : I // i ≠ i₀}) :
     xB B (MinimaxLoomis.extendDropRow i₀ x') j = xB (dropRow B i₀) x' j := by
   unfold xB
   rw [MinimaxLoomis.wsum_extendDropRow]
@@ -531,7 +534,7 @@ private theorem loomis_value_eq_aux :
           (∃ j : J, 0 < colOffset A B (lamB0 A B) xx j)
             ∨ (∃ i : I, 0 < rowOffset A B (muB0 A B) yy i) := by
         by_contra HP
-        push_neg at HP
+        push Not at HP
         obtain ⟨HP1, HP2⟩ := HP
         have HxxZero : ∀ j, colOffset A B (lamB0 A B) xx j = 0 :=
           fun j => le_antisymm (HP1 j) (HxxOff j)
@@ -604,7 +607,7 @@ private theorem loomis_value_eq_aux :
         have nonempty_J' : Nonempty {j : J // j ≠ j₀} := by
           obtain ⟨j, hj⟩ : ∃ j : J, j ≠ j₀ := by
             by_contra H1
-            push_neg at H1
+            push Not at H1
             have hsubsing : Fintype.card J ≤ 1 := by
               have hsingle : (Finset.univ : Finset J) = {j₀} := by ext; simp [H1]
               simpa [← Finset.card_univ, hsingle]
@@ -718,7 +721,7 @@ private theorem loomis_value_eq_aux :
         have nonempty_I' : Nonempty {i : I // i ≠ i₀} := by
           obtain ⟨i, hi⟩ : ∃ i : I, i ≠ i₀ := by
             by_contra H1
-            push_neg at H1
+            push Not at H1
             have hsubsing : Fintype.card I ≤ 1 := by
               have hsingle : (Finset.univ : Finset I) = {i₀} := by ext; simp [H1]
               simpa [← Finset.card_univ, hsingle]
@@ -824,7 +827,7 @@ $$
 $$
 The common value `v = lamB0 A B = muB0 A B`. -/
 theorem loomis_theorem (A B : I → J → ℝ) (hB : IsPositive B) :
-    ∃ (x : stdSimplex ℝ I) (y : stdSimplex ℝ J) (v : ℝ),
+    ∃ (x : simplexWeights ℝ I) (y : simplexWeights ℝ J) (v : ℝ),
       (∀ j, v * xB B x j ≤ xA A x j) ∧
       (∀ i, Ay A y i ≤ v * By B y i) := by
   obtain ⟨x, Hx⟩ := exists_xx_lamB0 A B hB
@@ -842,37 +845,37 @@ positive-`B` Loomis theorem above, validating the
 `minimax_from_loomis` blueprint node's "all-ones specialisation"
 claim. -/
 
-private theorem xB_one (x : stdSimplex ℝ I) (j : J) :
+private theorem xB_one (x : simplexWeights ℝ I) (j : J) :
     xB (fun (_ : I) (_ : J) => (1 : ℝ)) x j = 1 := by
   unfold xB
   exact wsum_const x 1
 
-private theorem By_one (y : stdSimplex ℝ J) (i : I) :
+private theorem By_one (y : simplexWeights ℝ J) (i : I) :
     By (fun (_ : I) (_ : J) => (1 : ℝ)) y i = 1 := by
   unfold By
   exact wsum_const y 1
 
-private theorem colRatio_one (A : I → J → ℝ) (x : stdSimplex ℝ I) (j : J) :
+private theorem colRatio_one (A : I → J → ℝ) (x : simplexWeights ℝ I) (j : J) :
     colRatio A (fun _ _ => 1) x j = wsum x (fun i => A i j) := by
   unfold colRatio
   rw [xB_one]
   unfold xA
   exact div_one _
 
-private theorem rowRatio_one (A : I → J → ℝ) (y : stdSimplex ℝ J) (i : I) :
+private theorem rowRatio_one (A : I → J → ℝ) (y : simplexWeights ℝ J) (i : I) :
     rowRatio A (fun _ _ => 1) y i = wsum y (fun j => A i j) := by
   unfold rowRatio
   rw [By_one]
   unfold Ay
   exact div_one _
 
-private theorem lamB.aux_one (A : I → J → ℝ) (x : stdSimplex ℝ I) :
+private theorem lamB.aux_one (A : I → J → ℝ) (x : simplexWeights ℝ I) :
     lamB.aux A (fun _ _ => 1) x = MinimaxLoomis.lam.aux A x := by
   unfold lamB.aux MinimaxLoomis.lam.aux
   congr 1; ext j
   exact colRatio_one A x j
 
-private theorem muB.aux_one (A : I → J → ℝ) (y : stdSimplex ℝ J) :
+private theorem muB.aux_one (A : I → J → ℝ) (y : simplexWeights ℝ J) :
     muB.aux A (fun _ _ => 1) y = MinimaxLoomis.mu.aux A y := by
   unfold muB.aux MinimaxLoomis.mu.aux
   congr 1; ext i

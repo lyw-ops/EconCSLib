@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGame
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
-import Mathlib.Algebra.BigOperators.Field
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGame
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+public import Mathlib.Algebra.BigOperators.Field
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.Learning.FictitiousPlay
@@ -50,7 +53,7 @@ variable {I J : Type*} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J] [Decida
 /-- **Empirical frequency** of the first `n` pure actions of a sequence
 `a : ℕ → I`. For `n = 0` we fall back to the uniform distribution so the
 function is total; the FP statements always require `0 < n`. -/
-noncomputable def empiricalFrequency (a : ℕ → I) (n : ℕ) : stdSimplex ℝ I :=
+noncomputable def empiricalFrequency (a : ℕ → I) (n : ℕ) : simplexWeights ℝ I :=
   if hn : 0 < n then
     ⟨fun i => (((Finset.range n).filter (fun s => a s = i)).card : ℝ) / n, by
       refine ⟨fun i => ?_, ?_⟩

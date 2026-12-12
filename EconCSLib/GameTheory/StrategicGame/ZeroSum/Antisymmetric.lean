@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.Antisymmetric
@@ -57,7 +60,7 @@ theorem IsAntisymmetric.quadform_zero {B : I → I → ℝ} (hB : IsAntisymmetri
 /-- `xᵀ B x = 0` for any mixed strategy `x` (when `B` is antisymmetric),
 where `xᵀ B x = ∑ i, xx_i * (∑ j, B_ij * xx_j)`. -/
 private theorem antisymmetric_self_pairing_zero {B : I → I → ℝ}
-    (hB : IsAntisymmetric B) (x : stdSimplex ℝ I) :
+    (hB : IsAntisymmetric B) (x : simplexWeights ℝ I) :
     ∑ i, x.val i * (∑ j, B i j * x.val j) = 0 := by
   have hsplit : (∑ i, x.val i * (∑ j, B i j * x.val j))
               = ∑ i, ∑ j, x.val i * B i j * x.val j := by
@@ -140,7 +143,7 @@ theorem MatrixGame.antisymmetric_value_zero {B : I → I → ℝ}
 with `(B y*)_i ≤ 0` for every `i`. -/
 theorem MatrixGame.antisymmetric_exists_optimal_strategy {B : I → I → ℝ}
     (hB : IsAntisymmetric B) :
-    ∃ y : stdSimplex ℝ I, ∀ i, ∑ j, B i j * y.val j ≤ 0 := by
+    ∃ y : simplexWeights ℝ I, ∀ i, ∑ j, B i j * y.val j ≤ 0 := by
   classical
   set game : MatrixGame I I ℝ := ⟨B⟩
   obtain ⟨xx, yy, _hxx_row, hyy_col⟩ : ∃ xx yy,

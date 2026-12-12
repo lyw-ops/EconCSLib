@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.TruthfulSubmodularCA.Problem
-import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import EconCSLib.OpenProblem.New.TruthfulSubmodularCA.Problem
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+
+@[expose] public section
 
 /-!
 # TruthfulSubmodularCA: supporting material
@@ -284,7 +287,7 @@ theorem Mechanism.toPartial_hasMeasurableOutcomes {mode : OracleConvention} {n m
     · have hEmpty : {seed | ((M.toPartial.program seed).run oracle reports).1.assignment = B}
           = ∅ := by
         ext seed
-        simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
         intro h
         exact hB ⟨((M.program seed).run oracle reports).1.assignment,
           by simpa only [toPartial, QueryTree.toPartial_run, Outcome.toPartial] using h⟩

@@ -2,9 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib
-import EconCSLib.GameTheory.CoalitionalGame.Core
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Nat.Factorial.Basic
+public import EconCSLib.GameTheory.CoalitionalGame.Core
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.CoalitionalGame.ShapleyValue

@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Probability.Effective.Core
-import EconCSLib.Math.Probability.RationalIntervalUnion
+public import EconCSLib.Math.Probability.Effective.Core
+public import EconCSLib.Math.Probability.RationalIntervalUnion
+
+@[expose] public section
 
 /-!
 # Exact effective queries for the uniform unit interval

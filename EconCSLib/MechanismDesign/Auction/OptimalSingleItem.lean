@@ -2,13 +2,18 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.MechanismDesign.Auction.BayesianSingleItem
-import EconCSLib.MechanismDesign.Auction.Myerson
-import Mathlib.Data.Prod.Lex
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Tactic.Ring
+public import EconCSLib.MechanismDesign.Auction.BayesianSingleItem
+public import EconCSLib.MechanismDesign.Auction.Myerson
+public import Mathlib.Order.Prod.Lex.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Tactic.Ring
+
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
+
+@[expose] public section
 
 /-!
 # EconCSLib.MechanismDesign.Auction.OptimalSingleItem

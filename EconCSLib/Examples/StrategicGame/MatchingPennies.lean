@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.StochasticMatrix
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.StochasticMatrix
+
+@[expose] public section
 
 /-!
 # EconCSLib.Examples.StrategicGame.MatchingPennies
@@ -36,7 +39,7 @@ def matchingPennies : MatrixGame (Fin 2) (Fin 2) ℝ where
     matchingPennies.g i j = if i = j then 1 else -1 := rfl
 
 /-- Both players' uniform mixed strategy `(1/2, 1/2)` on `Fin 2`. -/
-noncomputable abbrev matchingPenniesUniform : stdSimplex ℝ (Fin 2) :=
+noncomputable abbrev matchingPenniesUniform : simplexWeights ℝ (Fin 2) :=
   EconCSLib.StrategicGame.uniformDist
 
 /-- Player 1 uniformly mixing guarantees a payoff of at least `0` against

@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.ExtensiveGame.Basic
-import Mathlib.Data.Rat.Cast.Defs
+public import EconCSLib.GameTheory.ExtensiveGame.Basic
+public import Mathlib.Data.Rat.Cast.Defs
+
+@[expose] public section
 
 /-!
 # EconCSLib.Examples.EntryDeterrence

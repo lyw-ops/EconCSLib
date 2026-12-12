@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Polyrith
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Polyrith
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 /-!
 # EconCSLib.Examples.StrategicGame.ThreePlayerMinimaxFailure
@@ -119,7 +122,7 @@ theorem maximin_upper_bound (x y : ℝ)
       _ ≤ 1 / 16 := hprod
   -- min ≤ sqrt(1/16) = 1/4.
   have : min (x * y) ((1 - x) * (1 - y)) ≤ 1 / 4 := by
-    by_contra h; push_neg at h
+    by_contra h; push Not at h
     have : (1 / 4 : ℝ) ^ 2 < (min (x * y) ((1 - x) * (1 - y))) ^ 2 := by
       have := sq_lt_sq' (by linarith) h
       simpa using this
@@ -168,7 +171,7 @@ theorem minimax_lower_bound (z : ℝ) (hz0 : 0 ≤ z) (hz1 : z ≤ 1) :
   have hmax_ge : (1 / 2 : ℝ) ≤ max z (1 - z) := by
     by_cases h : z ≤ 1/2
     · exact le_max_of_le_right (by linarith)
-    · push_neg at h; exact le_max_of_le_left (by linarith)
+    · push Not at h; exact le_max_of_le_left (by linarith)
   exact le_trans hmax_ge (max_over_xy z hz0 hz1)
 
 /-- **Minimax equality**: `min_{z ∈ [0,1]} max_{x,y} G(x,y,z) = 1/2`. -/

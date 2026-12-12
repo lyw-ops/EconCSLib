@@ -2,11 +2,14 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.Complexity.WordRAM.Machine
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Fintype.Basic
+public import EconCSLib.OpenProblem.New.Complexity.WordRAM.Machine
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Basic
+
+@[expose] public section
 
 
 
@@ -113,10 +116,12 @@ structure StepResult (Operation : Type) where
   status : Status Operation
   cost : ℕ
 
-private def continuing {Operation : Type} (state : State) : StepResult Operation :=
+/-- Advance to the next instruction and charge one step. -/
+def continuing {Operation : Type} (state : State) : StepResult Operation :=
   ⟨state.advance, .running, 1⟩
 
-private def fault {Operation : Type} (state : State) (cost : ℕ := 1) :
+/-- End local execution with a fault and record the supplied cost. -/
+def fault {Operation : Type} (state : State) (cost : ℕ := 1) :
     StepResult Operation := ⟨state, .faulted, cost⟩
 
 @[simp] theorem continuing_state {Operation : Type} (state : State) :

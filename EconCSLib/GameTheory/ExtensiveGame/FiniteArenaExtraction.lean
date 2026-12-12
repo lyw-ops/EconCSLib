@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.ExtensiveGame.Execution.History
-import EconCSLib.GameTheory.ExtensiveGame.GameTreeNE
+public import EconCSLib.GameTheory.ExtensiveGame.Execution.History
+public import EconCSLib.GameTheory.ExtensiveGame.GameTreeNE
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.FiniteArenaExtraction

@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Tactic.Linarith
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 -- The `delta_zero` simp argument in `add_zero`/`zero_add` is flagged as unused
 -- by the linter but removing it makes `omega` fail; the unfolding of `(0 : Cells).delta`

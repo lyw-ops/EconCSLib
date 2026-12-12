@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Simplex
-import Mathlib.Topology.Order.Lattice
-import Mathlib.Topology.Order.Compact
+public import EconCSLib.Math.Simplex
+public import Mathlib.Topology.Order.Lattice
+public import Mathlib.Topology.Order.Compact
+
+@[expose] public section
 
 /-!
 # EconCSLib.Math.Minimax.MinimaxLoomis
@@ -50,22 +53,22 @@ variable {I J : Type*} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J]
 /-! ### Expected payoff in mixed strategies -/
 
 /-- Expected payoff of a matrix game `A : I → J → ℝ` under mixed strategies
-`x : stdSimplex ℝ I` and `y : stdSimplex ℝ J`. -/
-noncomputable def E (A : I → J → ℝ) (x : stdSimplex ℝ I) (y : stdSimplex ℝ J) : ℝ :=
+`x : simplexWeights ℝ I` and `y : simplexWeights ℝ J`. -/
+noncomputable def E (A : I → J → ℝ) (x : simplexWeights ℝ I) (y : simplexWeights ℝ J) : ℝ :=
   wsum x (fun i => wsum y (A i))
 
 /-! ### Row aggregate `lam.aux` and its scalar value `lam0` -/
 
 /-- Player I's guaranteed payoff from mixed strategy `x`: the minimum over
 pure columns of the expected payoff. -/
-noncomputable def lam.aux (A : I → J → ℝ) (x : stdSimplex ℝ I) : ℝ :=
+noncomputable def lam.aux (A : I → J → ℝ) (x : simplexWeights ℝ I) : ℝ :=
   Finset.inf' Finset.univ Finset.univ_nonempty (fun j => wsum x (fun i => A i j))
 
 /-- Player I's maxmin value (the row player's best guarantee). -/
 noncomputable def lam0 (A : I → J → ℝ) : ℝ := iSup (lam.aux A)
 
 /-- `lam.aux A x > c` iff every pure-column expected payoff exceeds `c`. -/
-theorem lam.aux_gt_iff_gt (A : I → J → ℝ) (c : ℝ) (x : stdSimplex ℝ I) :
+theorem lam.aux_gt_iff_gt (A : I → J → ℝ) (c : ℝ) (x : simplexWeights ℝ I) :
     c < lam.aux A x ↔ ∀ j, c < wsum x (fun i => A i j) := by
   simp [lam.aux, Finset.lt_inf'_iff]
 
@@ -102,7 +105,7 @@ theorem lam.aux.bddAbove (A : I → J → ℝ) :
     (Finset.mem_univ j₀)).trans hcol
 
 /-- The supremum `lam0` dominates every `lam.aux` value. -/
-theorem lam.aux.le_lam0 (A : I → J → ℝ) (x : stdSimplex ℝ I) :
+theorem lam.aux.le_lam0 (A : I → J → ℝ) (x : simplexWeights ℝ I) :
     lam.aux A x ≤ lam0 A :=
   le_ciSup (bddAbove_def.2 (by
     obtain ⟨C, hC⟩ := lam.aux.bddAbove A
@@ -112,9 +115,9 @@ theorem lam.aux.le_lam0 (A : I → J → ℝ) (x : stdSimplex ℝ I) :
 `lam0 A`. Compactness + continuity gives a maximiser of `lam.aux`; that
 maximiser realises the supremum and beats every pure-column expectation. -/
 theorem exists_xx_lam0 (A : I → J → ℝ) :
-    ∃ xx : stdSimplex ℝ I, ∀ j, lam0 A ≤ wsum xx (fun i => A i j) := by
+    ∃ xx : simplexWeights ℝ I, ∀ j, lam0 A ≤ wsum xx (fun i => A i j) := by
   obtain ⟨xx, _, hxx⟩ :=
-    isCompact_univ.exists_isMaxOn (α := ℝ) (β := stdSimplex ℝ I)
+    isCompact_univ.exists_isMaxOn (α := ℝ) (β := simplexWeights ℝ I)
       Set.univ_nonempty (lam.aux.continuous A).continuousOn
   rw [isMaxOn_iff] at hxx
   refine ⟨xx, fun j => ?_⟩
@@ -127,14 +130,14 @@ theorem exists_xx_lam0 (A : I → J → ℝ) :
 
 /-- Player II's maximum loss against mixed strategy `y`: the maximum over
 pure rows of the expected payoff. -/
-noncomputable def mu.aux (A : I → J → ℝ) (y : stdSimplex ℝ J) : ℝ :=
+noncomputable def mu.aux (A : I → J → ℝ) (y : simplexWeights ℝ J) : ℝ :=
   Finset.sup' Finset.univ Finset.univ_nonempty (fun i => wsum y (fun j => A i j))
 
 /-- Player II's minmax value (the column player's best cap). -/
 noncomputable def mu0 (A : I → J → ℝ) : ℝ := iInf (mu.aux A)
 
 /-- `mu.aux A y < c` iff every pure-row expected payoff is below `c`. -/
-theorem mu.aux_lt_iff_lt (A : I → J → ℝ) (c : ℝ) (y : stdSimplex ℝ J) :
+theorem mu.aux_lt_iff_lt (A : I → J → ℝ) (c : ℝ) (y : simplexWeights ℝ J) :
     mu.aux A y < c ↔ ∀ i, wsum y (fun j => A i j) < c := by
   simp [mu.aux, Finset.sup'_lt_iff]
 
@@ -167,7 +170,7 @@ theorem mu.aux.bddBelow (A : I → J → ℝ) :
     (Finset.mem_univ i₀))
 
 /-- The infimum `mu0` is dominated by every `mu.aux` value. -/
-theorem mu.aux.ge_mu0 (A : I → J → ℝ) (y : stdSimplex ℝ J) :
+theorem mu.aux.ge_mu0 (A : I → J → ℝ) (y : simplexWeights ℝ J) :
     mu0 A ≤ mu.aux A y :=
   ciInf_le (bddBelow_def.2 (by
     obtain ⟨C, hC⟩ := mu.aux.bddBelow A
@@ -176,9 +179,9 @@ theorem mu.aux.ge_mu0 (A : I → J → ℝ) (y : stdSimplex ℝ J) :
 /-- There exists a mixed strategy `yy` whose row-payoffs are all dominated by
 `mu0 A`. -/
 theorem exists_yy_mu0 (A : I → J → ℝ) :
-    ∃ yy : stdSimplex ℝ J, ∀ i, wsum yy (fun j => A i j) ≤ mu0 A := by
+    ∃ yy : simplexWeights ℝ J, ∀ i, wsum yy (fun j => A i j) ≤ mu0 A := by
   obtain ⟨yy, _, hyy⟩ :=
-    isCompact_univ.exists_isMinOn (α := ℝ) (β := stdSimplex ℝ J)
+    isCompact_univ.exists_isMinOn (α := ℝ) (β := simplexWeights ℝ J)
       Set.univ_nonempty (mu.aux.continuous A).continuousOn
   rw [isMinOn_iff] at hyy
   refine ⟨yy, fun i => ?_⟩
@@ -240,8 +243,8 @@ theorem sum_split_at [DecidableEq J] (j₀ : J) (f : J → ℝ) :
 /-- Extend a mixed strategy on `J' = {j // j ≠ j₀}` to a mixed strategy on `J`
 by putting zero mass on `j₀`. -/
 noncomputable def extendDropColumn [DecidableEq J] (j₀ : J)
-    (y' : stdSimplex ℝ {j : J // j ≠ j₀}) :
-    stdSimplex ℝ J := by
+    (y' : simplexWeights ℝ {j : J // j ≠ j₀}) :
+    simplexWeights ℝ J := by
   refine ⟨fun j => if h : j = j₀ then 0 else y'.val ⟨j, h⟩, ?_, ?_⟩
   · intro j
     by_cases h : j = j₀
@@ -258,14 +261,14 @@ noncomputable def extendDropColumn [DecidableEq J] (j₀ : J)
 
 /-- Dual: extend a mixed strategy on `I' = {i // i ≠ i₀}` to one on `I`. -/
 noncomputable def extendDropRow [DecidableEq I] (i₀ : I)
-    (x' : stdSimplex ℝ {i : I // i ≠ i₀}) :
-    stdSimplex ℝ I :=
+    (x' : simplexWeights ℝ {i : I // i ≠ i₀}) :
+    simplexWeights ℝ I :=
   extendDropColumn (J := I) i₀ x'
 
 /-- `wsum (extendDropColumn j₀ y') f` equals the `wsum` of `y'` restricted
 to the corresponding sub-function on `{j // j ≠ j₀}`. -/
 theorem wsum_extendDropColumn [DecidableEq J] (j₀ : J)
-    (y' : stdSimplex ℝ {j : J // j ≠ j₀}) (f : J → ℝ) :
+    (y' : simplexWeights ℝ {j : J // j ≠ j₀}) (f : J → ℝ) :
     wsum (extendDropColumn j₀ y') f
       = ∑ j' : {j : J // j ≠ j₀}, y'.val j' * f j'.val := by
   change (∑ j, (if h : j = j₀ then (0 : ℝ) else y'.val ⟨j, h⟩) * f j)
@@ -282,7 +285,7 @@ theorem wsum_extendDropColumn [DecidableEq J] (j₀ : J)
 
 /-- Companion for row extension. -/
 theorem wsum_extendDropRow [DecidableEq I] (i₀ : I)
-    (x' : stdSimplex ℝ {i : I // i ≠ i₀}) (f : I → ℝ) :
+    (x' : simplexWeights ℝ {i : I // i ≠ i₀}) (f : I → ℝ) :
     wsum (extendDropRow i₀ x') f
       = ∑ i' : {i : I // i ≠ i₀}, x'.val i' * f i'.val :=
   wsum_extendDropColumn (J := I) i₀ x' f

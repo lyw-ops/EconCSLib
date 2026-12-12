@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.GameForm.Continuation.Core
+public import EconCSLib.GameTheory.GameForm.Continuation.Core
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.GameForm.Continuation.Simulation

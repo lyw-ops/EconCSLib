@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.BlackBoxDSICMechanismDesign.Problem
+public import EconCSLib.OpenProblem.New.BlackBoxDSICMechanismDesign.Problem
+
+@[expose] public section
 
 /-!
 # BlackBoxDSICMechanismDesign: supporting material
@@ -411,10 +414,10 @@ theorem runFrom_add_fuel_of_halts (width : ℕ) (program : Program)
               simp only [Nat.succ_add, runFrom, status] at halts ⊢
               split at halts
               next fits =>
-                simp only [if_pos fits]
+                simp only [ite_eq_left fits]
                 split at halts
                 next nonnegative =>
-                  simp only [dif_pos nonnegative]
+                  simp only [dite_eq_left nonnegative]
                   rw [ih _ _ _ halts]
                 next invalid => simp at halts
               next invalid => simp at halts
@@ -422,7 +425,7 @@ theorem runFrom_add_fuel_of_halts (width : ℕ) (program : Program)
               simp only [Nat.succ_add, runFrom, status] at halts ⊢
               split at halts
               next fits =>
-                simp only [if_pos fits]
+                simp only [ite_eq_left fits]
                 rw [ih _ _ _ halts]
               next invalid => simp at halts
           | randomBit =>
@@ -439,7 +442,7 @@ theorem run_add_fuel_of_halts (model : WordRAM.Model) (program : Program)
   simp only [run] at halts ⊢
   split at halts
   next fits =>
-    simp only [if_pos fits]
+    simp only [ite_eq_left fits]
     rw [runFrom_add_fuel_of_halts _ _ _ _ _ _ _ _ _ _ halts]
   next invalid => simp at halts
 
@@ -568,7 +571,7 @@ theorem FixedRealSampleLaw.nonempty {n : ℕ} (O : RealOracle n) :
   letI : IsProbabilityMeasure O.prior := O.probability
   have bitProbability : IsProbabilityMeasure fairBitMeasure := by
     constructor
-    norm_num [fairBitMeasure, Measure.add_apply, Measure.smul_apply]
+    norm_num [fairBitMeasure, _root_.add_apply, _root_.smul_apply]
     rw [← two_mul]
     exact ENNReal.mul_inv_cancel (by norm_num) (by norm_num)
   letI : IsProbabilityMeasure fairBitMeasure := bitProbability

@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteLaw
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import EconCSLib.Math.Probability.FiniteLaw
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+@[expose] public section
 
 /-!
 # Exact finite absorbing Markov-chain computation

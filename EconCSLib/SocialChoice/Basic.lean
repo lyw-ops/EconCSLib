@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Foundation.Preference
-import Mathlib.Data.Set.Basic
+public import EconCSLib.Foundation.Preference
+public import Mathlib.Data.Set.Basic
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.Basic

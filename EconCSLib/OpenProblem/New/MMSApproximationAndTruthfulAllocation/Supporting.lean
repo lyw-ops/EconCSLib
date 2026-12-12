@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.MMSApproximationAndTruthfulAllocation.Problem
+public import EconCSLib.OpenProblem.New.MMSApproximationAndTruthfulAllocation.Problem
+
+@[expose] public section
 
 /-!
 # MMSApproximationAndTruthfulAllocation: supporting material
@@ -226,7 +229,7 @@ noncomputable def CanonicalMMSImplementation.toRationalSolver
         have hi : inputCode I = code := Classical.choose_spec hcode
         refine ⟨ownerCode (W.output I), ?_, I, hi, W.output I, rfl,
           W.output_correct hsolve I⟩
-        simpa only [dif_pos hcode, hi] using W.halts I }
+        simpa only [dite_eq_left hcode, hi] using W.halts I }
 
 /-- The rational search adapter preserves the actual execution-cost bound. -/
 theorem CanonicalMMSImplementation.toRationalSolver_isPolynomialTime
@@ -241,7 +244,7 @@ theorem CanonicalMMSImplementation.toRationalSolver_isPolynomialTime
   let I : RationalInput := Classical.choose code.property
   have hi : inputCode I = code.val := Classical.choose_spec code.property
   have hI := hbound I (by simpa only [hi] using hsize)
-  simpa only [toRationalSolver, dif_pos code.property, cost, hi] using hI
+  simpa only [toRationalSolver, dite_eq_left code.property, cost, hi] using hI
 
 /-- The canonical full-real specification implies its rational Word-RAM specialization,
 with the same program and without a decoder assumption. -/

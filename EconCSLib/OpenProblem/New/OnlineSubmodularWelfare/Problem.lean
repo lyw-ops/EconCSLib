@@ -2,12 +2,15 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.Complexity.All
-import EconCSLib.OpenProblem.New.SharedConcepts.All
-import EconCSLib.OpenProblem.Util.Answer
-import Mathlib.Data.Fintype.Perm
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import EconCSLib.OpenProblem.New.Complexity.All
+public import EconCSLib.OpenProblem.New.SharedConcepts.All
+public import EconCSLib.OpenProblem.Util.Answer
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+
+@[expose] public section
 
 /-!
 # 14. Online submodular welfare in random order

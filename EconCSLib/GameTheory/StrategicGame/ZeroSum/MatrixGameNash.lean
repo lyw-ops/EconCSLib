@@ -2,11 +2,14 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGame
-import EconCSLib.GameTheory.StrategicGame.MixedStrategy
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.Basic
-import EconCSLib.Math.Minimax.Minimax
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGame
+public import EconCSLib.GameTheory.StrategicGame.MixedStrategy
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.Basic
+public import EconCSLib.Math.Minimax.Minimax
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
@@ -62,9 +65,9 @@ variable (A : MatrixGame I J ℝ)
     Field-generic: the saddle-point inequalities only need a linearly ordered
     field, not order-completeness. -/
 def IsMixedNashEq {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (xx : stdSimplex 𝕜 I) (yy : stdSimplex 𝕜 J) : Prop :=
-  (∀ x' : stdSimplex 𝕜 I, A.E x' yy ≤ A.E xx yy) ∧
-  (∀ y' : stdSimplex 𝕜 J, A.E xx yy ≤ A.E xx y')
+    (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) : Prop :=
+  (∀ x' : simplexWeights 𝕜 I, A.E x' yy ≤ A.E xx yy) ∧
+  (∀ y' : simplexWeights 𝕜 J, A.E xx yy ≤ A.E xx y')
 
 /-- A pair of mixed strategies is a **saddle point** when player I's payoff is
 maximised by the row strategy against the column strategy and minimised by
@@ -72,7 +75,7 @@ the column strategy against the row strategy. For a matrix game this is
 synonymous with the mixed Nash equilibrium predicate
 [`MatrixGame.IsMixedNashEq`]. -/
 abbrev IsSaddlePoint {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (xx : stdSimplex 𝕜 I) (yy : stdSimplex 𝕜 J) : Prop :=
+    (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) : Prop :=
   A.IsMixedNashEq xx yy
 
 /-- **Nash equilibrium ↔ saddle point** for matrix games. Both sides unfold to
@@ -80,7 +83,7 @@ the same saddle-point inequality system; the equivalence is therefore
 definitional. -/
 theorem isMixedNashEq_iff_isSaddlePoint
     {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (xx : stdSimplex 𝕜 I) (yy : stdSimplex 𝕜 J) :
+    (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) :
     A.IsMixedNashEq xx yy ↔ A.IsSaddlePoint xx yy := Iff.rfl
 
 /-- The **value** of a matrix game (`sSup`-based; needs order completeness).
@@ -105,61 +108,61 @@ Always nonnegative, zero exactly at optimal pairs.
 
 Field-generic: just the difference of two L2 guarantees, no sup/inf. -/
 noncomputable def dualityGap {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (xx : stdSimplex 𝕜 I) (yy : stdSimplex 𝕜 J) : 𝕜 :=
+    (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) : 𝕜 :=
   A.guarantee_II yy - A.guarantee_I xx
 
 /-- The set of **optimal row strategies**: mixed strategies that achieve the
 maximin value. -/
 def optimalRowStrategies {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) : Set (stdSimplex 𝕜 I) :=
+    (A : MatrixGame I J 𝕜) : Set (simplexWeights 𝕜 I) :=
   { xx | A.guarantee_I xx = A.value }
 
 /-- The set of **optimal column strategies**: mixed strategies that achieve
 the minimax value. -/
 def optimalColumnStrategies {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) : Set (stdSimplex 𝕜 J) :=
+    (A : MatrixGame I J 𝕜) : Set (simplexWeights 𝕜 J) :=
   { yy | A.guarantee_II yy = A.value }
 
 /-- An **ε-optimal row strategy** guarantees at least `value - ε`. -/
 def IsEpsilonOptimalRow {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (ε : 𝕜) (xx : stdSimplex 𝕜 I) : Prop :=
+    (A : MatrixGame I J 𝕜) (ε : 𝕜) (xx : simplexWeights 𝕜 I) : Prop :=
   A.value - ε ≤ A.guarantee_I xx
 
 /-- An **ε-optimal column strategy** caps player I's payoff at `value + ε`. -/
 def IsEpsilonOptimalColumn {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (ε : 𝕜) (yy : stdSimplex 𝕜 J) : Prop :=
+    (A : MatrixGame I J 𝕜) (ε : 𝕜) (yy : simplexWeights 𝕜 J) : Prop :=
   A.guarantee_II yy ≤ A.value + ε
 
 /-- `w` is a **guarantee for player I** when some mixed row strategy achieves
 expected payoff `≥ w` against every pure column. Equivalent to `w ≤ A.maximin`. -/
 def IsPlayerIGuarantee {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
     (A : MatrixGame I J 𝕜) (w : 𝕜) : Prop :=
-  ∃ xx : stdSimplex 𝕜 I, ∀ j, w ≤ A.Ej xx j
+  ∃ xx : simplexWeights 𝕜 I, ∀ j, w ≤ A.Ej xx j
 
 /-- `w` is a **guarantee for player II** when some mixed column strategy caps
 expected payoff `≤ w` against every pure row. Equivalent to `A.minimax ≤ w`. -/
 def IsPlayerIIGuarantee {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
     (A : MatrixGame I J 𝕜) (w : 𝕜) : Prop :=
-  ∃ yy : stdSimplex 𝕜 J, ∀ i, A.Ei i yy ≤ w
+  ∃ yy : simplexWeights 𝕜 J, ∀ i, A.Ei i yy ≤ w
 
 /-- **Support** of a mixed strategy: the indices with positive probability. -/
 noncomputable def support {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    [DecidableEq I] (xx : stdSimplex 𝕜 I) : Finset I :=
+    [DecidableEq I] (xx : simplexWeights 𝕜 I) : Finset I :=
   Finset.univ.filter (fun i => 0 < xx.val i)
 
 /-! ### Optimal pairs ↔ saddle points -/
 
 /-- A row strategy is optimal iff against every mixed column it secures the
 value. -/
-theorem mem_optimalRowStrategies_iff_E_ge (xx : stdSimplex ℝ I) :
-    xx ∈ A.optimalRowStrategies ↔ ∀ y' : stdSimplex ℝ J, A.value ≤ A.E xx y' := by
+theorem mem_optimalRowStrategies_iff_E_ge (xx : simplexWeights ℝ I) :
+    xx ∈ A.optimalRowStrategies ↔ ∀ y' : simplexWeights ℝ J, A.value ≤ A.E xx y' := by
   classical
   unfold optimalRowStrategies
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · intro hxx y'
     have hj : ∀ j, A.value ≤ A.Ej xx j := by
@@ -197,11 +200,11 @@ theorem mem_optimalRowStrategies_iff_E_ge (xx : stdSimplex ℝ I) :
 
 /-- A column strategy is optimal iff against every mixed row it caps payoff
 at the value. -/
-theorem mem_optimalColumnStrategies_iff_E_le (yy : stdSimplex ℝ J) :
-    yy ∈ A.optimalColumnStrategies ↔ ∀ x' : stdSimplex ℝ I, A.E x' yy ≤ A.value := by
+theorem mem_optimalColumnStrategies_iff_E_le (yy : simplexWeights ℝ J) :
+    yy ∈ A.optimalColumnStrategies ↔ ∀ x' : simplexWeights ℝ I, A.E x' yy ≤ A.value := by
   classical
   unfold optimalColumnStrategies
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · intro hyy x'
     have hi : ∀ i, A.Ei i yy ≤ A.value := by
@@ -236,7 +239,7 @@ theorem mem_optimalColumnStrategies_iff_E_le (yy : stdSimplex ℝ J) :
 row `i` with positive probability under `xx` is a best response to `yy`,
 i.e., `A.Ei i yy = A.value`. -/
 theorem support_complementarity_row [DecidableEq I]
-    (xx : stdSimplex ℝ I) (yy : stdSimplex ℝ J)
+    (xx : simplexWeights ℝ I) (yy : simplexWeights ℝ J)
     (hxx : xx ∈ A.optimalRowStrategies) (hyy : yy ∈ A.optimalColumnStrategies)
     {i : I} (hi : 0 < xx.val i) :
     A.Ei i yy = A.value := by
@@ -273,7 +276,7 @@ theorem support_complementarity_row [DecidableEq I]
 column `j` with positive probability under `yy` is a best response to `xx`,
 i.e., `A.Ej xx j = A.value`. -/
 theorem support_complementarity_column [DecidableEq J]
-    (xx : stdSimplex ℝ I) (yy : stdSimplex ℝ J)
+    (xx : simplexWeights ℝ I) (yy : simplexWeights ℝ J)
     (hxx : xx ∈ A.optimalRowStrategies) (hyy : yy ∈ A.optimalColumnStrategies)
     {j : J} (hj : 0 < yy.val j) :
     A.Ej xx j = A.value := by
@@ -341,7 +344,7 @@ theorem common_guarantee_eq_value (w : ℝ)
 /-- **Optimal pairs ↔ saddle points.** A pair of mixed strategies is in the
 product `X(A) × Y(A)` of optimal strategy sets iff it is a saddle point. -/
 theorem optimal_pairs_iff_saddle_point
-    (xx : stdSimplex ℝ I) (yy : stdSimplex ℝ J) :
+    (xx : simplexWeights ℝ I) (yy : simplexWeights ℝ J) :
     (xx ∈ A.optimalRowStrategies ∧ yy ∈ A.optimalColumnStrategies)
       ↔ A.IsSaddlePoint xx yy := by
   rw [A.mem_optimalRowStrategies_iff_E_ge, A.mem_optimalColumnStrategies_iff_E_le]
@@ -403,13 +406,13 @@ theorem optimal_pairs_iff_saddle_point
     the saddle-point bounds rely on. -/
 private theorem E_eq_wsum_wsum
     {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (x : stdSimplex 𝕜 I) (y : stdSimplex 𝕜 J) :
+    (A : MatrixGame I J 𝕜) (x : simplexWeights 𝕜 I) (y : simplexWeights 𝕜 J) :
     A.E x y = wsum x (fun i => wsum y (A.g i)) := rfl
 
 /-- Helper: swap order of the iterated `wsum` in `A.E`. -/
 private theorem E_eq_wsum_wsum_swap
     {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (x : stdSimplex 𝕜 I) (y : stdSimplex 𝕜 J) :
+    (A : MatrixGame I J 𝕜) (x : simplexWeights 𝕜 I) (y : simplexWeights 𝕜 J) :
     A.E x y = wsum y (fun j => wsum x (fun i => A.g i j)) := by
   rw [E_eq_wsum_wsum, wsum_wsum_comm]
 
@@ -420,7 +423,7 @@ Nash equilibrium. Field-generic — only the saddle inequalities are used
 (no order-completeness). -/
 theorem isMixedNashEq_of_pure {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜] (A : MatrixGame I J 𝕜)
-    {xx : stdSimplex 𝕜 I} {yy : stdSimplex 𝕜 J} {v : 𝕜}
+    {xx : simplexWeights 𝕜 I} {yy : simplexWeights 𝕜 J} {v : 𝕜}
     (Hxx : ∀ j, v ≤ wsum xx (fun i => A.g i j))
     (Hyy : ∀ i, wsum yy (A.g i) ≤ v) :
     A.IsMixedNashEq xx yy := by
@@ -457,7 +460,7 @@ von Neumann symmetrisation; no compactness, no order-completeness) into the
 ℝ consumers are unaffected. -/
 theorem exists_mixed_nash_equilibrium {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜] (A : MatrixGame I J 𝕜) :
-    ∃ (xx : stdSimplex 𝕜 I) (yy : stdSimplex 𝕜 J), A.IsMixedNashEq xx yy := by
+    ∃ (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J), A.IsMixedNashEq xx yy := by
   classical
   obtain ⟨x, y, v, hx_nn, hx_sum, hy_nn, hy_sum, hxA, hAy⟩ := Minimax.minimax A.g
   refine ⟨⟨x, hx_nn, hx_sum⟩, ⟨y, hy_nn, hy_sum⟩, ?_⟩
@@ -532,19 +535,19 @@ variable [DecidableEq I] [DecidableEq J]
 /-- Build a `MixedProfile` of `toStrategicGame` from a saddle-point pair. -/
 noncomputable def toMixedProfile {𝕜 : Type}
     [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (xx : stdSimplex 𝕜 I) (yy : stdSimplex 𝕜 J) :
+    (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) :
     StrategicGame.MixedProfile A.toStrategicGame
   | 0 => xx
   | 1 => yy
 
 @[simp] theorem toMixedProfile_zero {𝕜 : Type}
     [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (xx : stdSimplex 𝕜 I) (yy : stdSimplex 𝕜 J) :
+    (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) :
     A.toMixedProfile xx yy 0 = xx := rfl
 
 @[simp] theorem toMixedProfile_one {𝕜 : Type}
     [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    (A : MatrixGame I J 𝕜) (xx : stdSimplex 𝕜 I) (yy : stdSimplex 𝕜 J) :
+    (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) :
     A.toMixedProfile xx yy 1 = yy := rfl
 
 /-! ### Profile expansion for `Fin 2`

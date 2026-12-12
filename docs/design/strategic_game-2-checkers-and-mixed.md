@@ -93,14 +93,12 @@ need, and you could not state Nash for an infinite game at all. The `Bool` layer
 is purely additive: execution on the finite fragment without contaminating the
 general theory.
 
-### Where this gets used: `native_decide` examples
+### Executable examples
 
-The executable layer is what makes the `Examples/` developments self-checking.
-`PrisonersDilemma.lean`, `RockPaperScissors.lean`, `TicTacToe.lean`, and
-`SimpleAuction.lean` all use `native_decide` to verify concrete equilibrium /
-zero-sum claims by compilation. This is also why the mixed layer (§4) is built on
-`stdSimplex ℚ` rather than `ℝ`: `ℚ` has decidable equality and arithmetic, so
-`native_decide` can evaluate a mixed-strategy example, while `ℝ` cannot be run.
+`PrisonersDilemma.lean`, `RockPaperScissors.lean`, and `SimpleAuction.lean`
+use `decide +kernel` to check concrete claims. `TicTacToe.lean` uses
+`native_decide` for the final board. Rational coordinates in
+`simplexWeights ℚ` support exact computation and decidable equality.
 
 ---
 
@@ -139,7 +137,7 @@ over players (expected payoff, mixed Nash) — never to the carrier types.
 ### Mixed strategies and profiles
 
 ```lean
-abbrev MixedStrategy (G) (i) [Fintype (G.strategy i)] := stdSimplex U (G.strategy i)
+abbrev MixedStrategy (G) (i) [Fintype (G.strategy i)] := simplexWeights U (G.strategy i)
 def MixedProfile (G) [∀ i, Fintype (G.strategy i)] := ∀ i, MixedStrategy G i
 ```
 
@@ -148,14 +146,12 @@ def MixedProfile (G) [∀ i, Fintype (G.strategy i)] := ∀ i, MixedStrategy G i
 | `MixedStrategy G i` | `[Field U] [LinearOrder U] [IsStrictOrderedRing U] [Fintype (G.strategy i)]` | A distribution over player `i`'s pure strategies. |
 | `MixedProfile G` | `+ [∀ i, Fintype (G.strategy i)]` | One mixed strategy per player. |
 
-A mixed strategy *is* a point of Mathlib's `stdSimplex U (G.strategy i)` — the
-set of nonneg weight vectors summing to 1. We reuse `stdSimplex` rather than
-rolling a bespoke distribution type so that all the convexity/topology lemmas
-Mathlib already proves about the simplex are available for free (this is what
-§5's continuity argument leans on). Note the asymmetry: `MixedStrategy` needs
-`[Fintype (G.strategy i)]` (a single player's strategy set must be finite to be a
-simplex), but `MixedProfile` still does **not** need `[Fintype N]` — the player
-set may be arbitrary.
+A mixed strategy assigns a nonnegative weight to each pure strategy.
+The weights sum to one. For `p : MixedStrategy G i`, the Mathlib point
+`simplexWeights.equiv p` has the same weights by
+`simplexWeights.equiv_weights`. The finite-coordinate subtype keeps the
+product topology used in §5. It requires `[Fintype (G.strategy i)]` for each
+player, while the player type itself can be infinite.
 
 ### Complete mixing
 
@@ -240,6 +236,6 @@ the mixed-deviation form.
   once finiteness is available + a one-line bridge that is trivial by
   construction. Decidability is the gateway to `native_decide`.
 - One ordered-field hypothesis serves both the executable `ℚ` track and the
-  existence `ℝ` track; `stdSimplex` is reused to inherit Mathlib's lemmas.
+  existence `ℝ` track. Both use `simplexWeights`.
 - `[Fintype N]` enters exactly at `expectedPayoff`. Pure-deviation Nash equals
   full mixed-deviation Nash by linearity; the cheaper pure form is the default.

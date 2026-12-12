@@ -2,14 +2,17 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.Complexity.All
-import EconCSLib.OpenProblem.New.SharedConcepts.All
-import EconCSLib.OpenProblem.Util.Answer
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Data.Real.Basic
+public import EconCSLib.OpenProblem.New.Complexity.All
+public import EconCSLib.OpenProblem.New.SharedConcepts.All
+public import EconCSLib.OpenProblem.Util.Answer
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Basic.Real.Basic
+
+@[expose] public section
 
 /-!
 # 15. PCP for PPAD

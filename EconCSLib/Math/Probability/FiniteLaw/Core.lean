@@ -2,9 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Data.NNRat.BigOperators
-import Mathlib.Data.NNRat.Lemmas
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Data.NNRat.BigOperators
+public import Mathlib.Data.NNRat.Lemmas
+
+@[expose] public section
 
 /-!
 # Finite exact probability laws
@@ -844,19 +848,16 @@ private theorem totalWeight_map_div
   | cons atom atoms ih =>
       simp [ih, add_div]
 
-/-- Normalize using an already computed total. The equality and nonzero
-witnesses are erased during evaluation. -/
-private def normalizeWithTotal (atoms : List (α × ℚ≥0)) (total : ℚ≥0)
-    (htotal : total = totalWeight atoms) (hnonzero : total ≠ 0) : FiniteLaw α where
-  atoms := atoms.map fun atom => (atom.1, atom.2 / total)
-  normalized := by
-    change totalWeight (atoms.map fun atom => (atom.1, atom.2 / total)) = 1
-    rw [totalWeight_map_div, ← htotal, div_self hnonzero]
-
-/-- Normalize an explicitly nonzero finite weighted list. -/
+/-- Normalize an explicitly nonzero finite weighted list. Inlining lets the
+checked version share the total with its zero test. -/
+@[inline]
 def normalize (atoms : List (α × ℚ≥0))
     (hnonzero : totalWeight atoms ≠ 0) : FiniteLaw α :=
-  normalizeWithTotal atoms (totalWeight atoms) rfl hnonzero
+  let total := totalWeight atoms
+  { atoms := atoms.map fun atom => (atom.1, atom.2 / total)
+    normalized := by
+      change totalWeight (atoms.map fun atom => (atom.1, atom.2 / totalWeight atoms)) = 1
+      rw [totalWeight_map_div, div_self hnonzero] }
 
 /-- Point mass after normalization is the raw point weight divided by the
 raw total weight. -/
@@ -867,7 +868,7 @@ theorem mass_normalize [DecidableEq α]
       (atoms.map fun atom =>
         if atom.1 = outcome then atom.2 else 0).sum /
         totalWeight atoms := by
-  unfold normalize normalizeWithTotal mass eventMass
+  unfold normalize mass eventMass
   simp only [List.map_map, Function.comp_def]
   have sum_indicator_div
       (raw : List (α × ℚ≥0)) (divisor : ℚ≥0) :
@@ -895,7 +896,7 @@ def normalize? (atoms : List (α × ℚ≥0)) : Option (FiniteLaw α) :=
   if hzero : total = 0 then
     none
   else
-    some (normalizeWithTotal atoms total rfl hzero)
+    some (normalize atoms hzero)
 
 @[simp]
 theorem normalize?_eq_none_iff (atoms : List (α × ℚ≥0)) :

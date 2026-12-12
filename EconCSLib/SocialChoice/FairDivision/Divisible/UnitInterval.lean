@@ -2,16 +2,19 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.FairDivision.Divisible.Instance
-import Mathlib.Data.ENNReal.Real
-import Mathlib.MeasureTheory.Constructions.UnitInterval
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
-import Mathlib.Topology.Order.IsLUB
-import Mathlib.Topology.Order.LeftRightLim
-import Mathlib.Topology.Order.OrderClosed
-import Mathlib.Tactic.Linarith
+public import EconCSLib.SocialChoice.FairDivision.Divisible.Instance
+public import Mathlib.Basic.ENNReal.Real
+public import Mathlib.MeasureTheory.Constructions.UnitInterval
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
+public import Mathlib.Topology.Order.IsLUB
+public import Mathlib.Topology.Order.LeftRightLim
+public import Mathlib.Topology.Order.OrderClosed
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Divisible.UnitInterval
@@ -61,7 +64,7 @@ lemma cdfRealContinuous (ν : Measure ℝ) [IsFiniteMeasure ν] [NullSingletonCl
           ext x; simp only [mem_iInter, mem_Iic, gt_iff_lt]
           constructor
           · intro h
-            by_contra hxa; push_neg at hxa
+            by_contra hxa; push Not at hxa
             linarith [h ((a + x) / 2) (by linarith)]
           · intro h r hr; exact le_trans h hr.le
         rwa [h_eq] at key

@@ -2,13 +2,16 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.Complexity.All
-import EconCSLib.OpenProblem.SubmodularWelfareDemandOracle
-import EconCSLib.OpenProblem.Util.Answer
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Data.Fintype.Pi
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import EconCSLib.OpenProblem.New.Complexity.All
+public import EconCSLib.OpenProblem.SubmodularWelfareDemandOracle
+public import EconCSLib.OpenProblem.Util.Answer
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+
+@[expose] public section
 
 /-!
 # 23. Submodular welfare maximization with demand oracles

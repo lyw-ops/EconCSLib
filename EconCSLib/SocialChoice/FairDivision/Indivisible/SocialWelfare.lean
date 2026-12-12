@@ -2,12 +2,15 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.FairDivision.Indivisible.Fairness
-import EconCSLib.SocialChoice.FairDivision.Welfare
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Max
+public import EconCSLib.SocialChoice.FairDivision.Indivisible.Fairness
+public import EconCSLib.SocialChoice.FairDivision.Welfare
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Max
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Indivisible.SocialWelfare

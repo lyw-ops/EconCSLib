@@ -2,8 +2,11 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.LinearProgramming.StrongDuality
+public import EconCSLib.Math.LinearProgramming.StrongDuality
+
+@[expose] public section
 
 /-!
 # EconCSLib.Math.LinearProgramming.StrongComplementarity
@@ -292,7 +295,7 @@ theorem exists_row_strict_pair
     linarith
   · -- Case B: ∀ primal-optimal x, (Ax - b)_{i₀} ≤ 0 (forced = 0 by Ax ≥ b).
     -- We now construct a dual-optimal u with u_{i₀} > 0 via Farkas.
-    push_neg at hCaseA
+    push Not at hCaseA
     -- hCaseA : ∀ x, (Ax ≥ b) → (x ≥ 0) → (⟨c,x⟩ = v) → (Ax)_{i₀} ≤ b_{i₀}
     -- Encode "primal-optimal" as "primal-feasible + ⟨c, x⟩ ≤ v"; combined
     -- with weak duality (⟨c, x⟩ ≥ v), this is "= v".
@@ -438,7 +441,7 @@ theorem exists_row_strict_pair
         have hAx_nn : 0 ≤ ∑ j, A i₀ j * x₀ j - b i₀ := by linarith [hx₀A i₀]
         linarith
     · -- Sub-case B.2: lam ≤ 0 (i.e., lam = 0 since lam ≥ 0).
-      push_neg at hlam_pos
+      push Not at hlam_pos
       have hlam_zero : lam = 0 := le_antisymm hlam_pos hlam_nn
       -- u' = u₀ + (μ + e_{i₀}).
       refine ⟨x₀, fun i => u₀ i + μ i + (if i = i₀ then 1 else 0), hx₀A, hx₀nn, ?_, hx₀_val,
@@ -555,7 +558,7 @@ theorem exists_col_strict_pair
     refine ⟨x, u₀, hxA, hxnn, hu₀, hcx, hu₀_val, ?_⟩
     have hu₀_slack : 0 ≤ c j₀ - ∑ i, u₀ i * A i j₀ := by linarith [hu₀.2 j₀]
     linarith
-  · push_neg at hCaseA
+  · push Not at hCaseA
     have hCaseA' : ∀ x : Fin n → 𝕜,
         (∀ idx, optAugB b v idx ≤ ∑ j, optAugA A c idx j * x j) →
           (0 : 𝕜) ≤ ∑ j, (if j = j₀ then (-1 : 𝕜) else 0) * x j := by
@@ -663,7 +666,7 @@ theorem exists_col_strict_pair
           exact div_pos (by linarith) hlam_pos
         linarith
     · -- Sub-case B.2: lam = 0.
-      push_neg at hlam_pos
+      push Not at hlam_pos
       have hlam_zero : lam = 0 := le_antisymm hlam_pos hlam_nn
       refine ⟨x₀, fun i => u₀ i + μ i, hx₀A, hx₀nn, ?_, hx₀_val, ?_, ?_⟩
       · -- DualFeasible

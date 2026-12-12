@@ -2,13 +2,16 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.SharedConcepts.All
-import EconCSLib.OpenProblem.New.Complexity.All
-import EconCSLib.OpenProblem.Util.Answer
-import Mathlib.Data.Fintype.Perm
-import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
-import Mathlib.Probability.Independence.Basic
+public import EconCSLib.OpenProblem.New.SharedConcepts.All
+public import EconCSLib.OpenProblem.New.Complexity.All
+public import EconCSLib.OpenProblem.Util.Answer
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+public import Mathlib.Probability.Independence.Basic
+
+@[expose] public section
 
 /-!
 # 16. Posted pricing with multiple copies and XOS valuations

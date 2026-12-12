@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.OpenProblem.New.Complexity.WordRAM.Search
-import Mathlib.Data.Fintype.Basic
+public import EconCSLib.OpenProblem.New.Complexity.WordRAM.Search
+public import Mathlib.Data.Fintype.Basic
+
+@[expose] public section
 
 
 
@@ -109,7 +112,7 @@ private def exchange (width : ℕ) (state : State)
   else fault state
 
 /-- The core branch reuses the original mini core's arithmetic semantics. -/
-def step {Operation : Type u} [Fintype Operation] (width : ℕ)
+@[no_expose] def step {Operation : Type u} [Fintype Operation] (width : ℕ)
     (environment : Environment Operation) (program : Program Operation)
     (state : State) : StepResult :=
   match program.code[state.machine.pc]? with

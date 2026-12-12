@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.ZeroSum.Basic
-import Mathlib.Data.Fintype.Pi
+public import EconCSLib.GameTheory.StrategicGame.ZeroSum.Basic
+public import Mathlib.Data.Fintype.Pi
+
+@[expose] public section
 
 /-!
 # EconCSLib.Examples.MatchingPennies

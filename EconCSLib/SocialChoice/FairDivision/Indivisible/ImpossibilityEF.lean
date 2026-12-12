@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.SocialChoice.FairDivision.Indivisible.Fairness
-import Mathlib.Tactic.FinCases
+public import EconCSLib.SocialChoice.FairDivision.Indivisible.Fairness
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Indivisible.ImpossibilityEF

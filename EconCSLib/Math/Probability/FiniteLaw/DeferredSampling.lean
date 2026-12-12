@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteLaw.Product
-import Mathlib.Data.Fintype.BigOperators
+public import EconCSLib.Math.Probability.FiniteLaw.Product
+public import Mathlib.Data.Fintype.BigOperators
+
+@[expose] public section
 
 /-!
 # EconCSLib.Math.Probability.FiniteLaw.DeferredSampling

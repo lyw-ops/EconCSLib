@@ -2,12 +2,15 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.MechanismDesign.Auction.Myerson
-import EconCSLib.Foundation.Argmax
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Finset.Sort
+public import EconCSLib.MechanismDesign.Auction.Myerson
+public import EconCSLib.Foundation.Argmax
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Sort
+
+@[expose] public section
 
 /-!
 # EconCSLib.MechanismDesign.Auction.Knapsack

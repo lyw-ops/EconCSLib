@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.GameForm.IndexedContinuation
-import Mathlib.Topology.Order.OrderClosed
-import Mathlib.Topology.Instances.Real.Lemmas
+public import EconCSLib.GameTheory.GameForm.IndexedContinuation
+public import Mathlib.Topology.Order.OrderClosed
+public import Mathlib.Topology.Instances.Real.Lemmas
+
+@[expose] public section
 
 /-!
 # Uniform approximation and limit Nash on declared roots

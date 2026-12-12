@@ -2,13 +2,16 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Foundation.Utility.Lottery
-import EconCSLib.OpenProblem.New.Complexity.All
-import EconCSLib.OpenProblem.Util.Answer
-import Lean.Elab.Tactic.NormCast
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Real.Basic
+public import EconCSLib.Foundation.Utility.Lottery
+public import EconCSLib.OpenProblem.New.Complexity.All
+public import EconCSLib.OpenProblem.Util.Answer
+public import Lean.Elab.Tactic.NormCast
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Basic.Real.Basic
+
+@[expose] public section
 
 /-!
 # 01. Bayesian security games

@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Math.LinearAlgebra.FourierMotzkin
-import Mathlib.Algebra.BigOperators.Field
+public import EconCSLib.Math.LinearAlgebra.FourierMotzkin
+public import Mathlib.Algebra.BigOperators.Field
+
+@[expose] public section
 
 /-!
 # EconCSLib.Math.LinearAlgebra.Farkas

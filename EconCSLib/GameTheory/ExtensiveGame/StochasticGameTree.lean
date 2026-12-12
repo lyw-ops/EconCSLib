@@ -2,11 +2,14 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.ExtensiveGame.GameTree
-import EconCSLib.Math.Probability.FiniteLaw
-import Mathlib.Basic.Real.Basic
-import Lean.Elab.Tactic.Omega
+public import EconCSLib.GameTheory.ExtensiveGame.GameTree
+public import EconCSLib.Math.Probability.FiniteLaw
+public import Mathlib.Basic.Real.Basic
+public import Lean.Elab.Tactic.Omega
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.StochasticGameTree
@@ -74,25 +77,13 @@ def headPolicy : Policy N :=
   fun _path _mover arity _child =>
     ⟨0, Nat.zero_lt_succ arity⟩
 
-mutual
-  private def compileGameTree : GameTree N ℝ → StochasticGameTree N
-    | GameTree.Leaf payoff => StochasticGameTree.Leaf payoff
-    | GameTree.Node mover head tail =>
-        let compiledHead := compileGameTree head
-        let compiledTail := compileGameTreeList tail
-        StochasticGameTree.Player mover compiledTail.length
-          (childrenOfList compiledHead compiledTail)
-
-  private def compileGameTreeList : List (GameTree N ℝ) →
-      List (StochasticGameTree N)
-    | [] => []
-    | head :: tail => compileGameTree head :: compileGameTreeList tail
-end
-
-/-- Embed an ordinary no-chance real-payoff `GameTree` into the stochastic
-tree layer. -/
-def ofGameTree (tree : GameTree N ℝ) : StochasticGameTree N :=
-  compileGameTree tree
+/-- Embed an ordinary no-chance real-payoff tree. Mapping the tail keeps
+the child indices in their original order, including repeated subtrees. -/
+def ofGameTree : GameTree N ℝ → StochasticGameTree N
+  | .Leaf payoff => .Leaf payoff
+  | .Node mover head tail =>
+      let children := tail.map ofGameTree
+      .Player mover children.length (childrenOfList (ofGameTree head) children)
 
 /-- Fuel-bounded expected payoff under an occurrence-sensitive pure policy.
 

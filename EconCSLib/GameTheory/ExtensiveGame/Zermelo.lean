@@ -2,10 +2,13 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.GameTheory.ExtensiveGame.GameTreeNE
-import Mathlib.Algebra.Order.Ring.Rat
-import Mathlib.Tactic.Linarith
+public import EconCSLib.GameTheory.ExtensiveGame.GameTreeNE
+public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.Zermelo

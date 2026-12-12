@@ -2,9 +2,12 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import Mathlib.Data.Fintype.Defs
-import Mathlib.Basic.IsEmpty.Basic
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Basic.IsEmpty.Basic
+
+@[expose] public section
 
 /-!
 # Payoff-free structural carriers for extensive games

@@ -2,15 +2,18 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
-import EconCSLib.Foundation.Utility.Lottery
-import EconCSLib.OpenProblem.Util.Answer
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Combinatorics.Matroid.Basic
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.NNReal.Basic
-import Mathlib.Tactic.Linarith
+public import EconCSLib.Foundation.Utility.Lottery
+public import EconCSLib.OpenProblem.Util.Answer
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Combinatorics.Matroid.Basic
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # 04. Disproving the strong matroid secretary conjecture
