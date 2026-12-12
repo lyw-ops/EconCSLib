@@ -218,6 +218,7 @@ OPT_IN = {
     EFG_PREFIX + "Execution.Objective",
     "EconCSLib.GameTheory.GameForm.LimitSPE",
     "EconCSLib.Math.Probability.FiniteLaw.Measure",
+    "EconCSLib.Math.Probability.PMF.ToMeasure",
     "EconCSLib.Math.Probability.Effective.Analytic",
     "EconCSLib.Math.Probability.Effective.Semantics",
     "EconCSLib.Math.Probability.Effective.UniformSemantics",
@@ -279,7 +280,7 @@ def run(root: Path) -> list[str]:
     for name in sorted(stable | finite):
         if name in OPT_IN or name.startswith((
             EFG_PREFIX + "Relations.", EFG_PREFIX + "Compiler.", EFG_PREFIX + "FOSG.",
-            WINNING, OBSERVED, "EconCSLib.Examples", "EconCSLib.OpenProblem",
+            EFG_PREFIX + "Simulation.", WINNING, OBSERVED, "EconCSLib.Examples", "EconCSLib.OpenProblem",
         )):
             errors.append(f"opt-in dependency in stable surface: {name}")
     for module in sorted(scoped):

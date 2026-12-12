@@ -308,3 +308,48 @@ The inventory now also covers twelve compiler, serialization, winning and
 unfolding modules. Re-scanning the unchanged previous sources with the shared
 Lean lexer recovers 32 missed declarations and corrects `Reachable.step'`.
 The previous 1,328 records become 1,360. The twelve modules add 380.
+
+## Measurable execution
+
+For a fair initial bit, compare keeping its value forever with flipping it
+once after time zero. Every time coordinate has the same law in both
+processes. The event that the first two values agree has probability one
+in the first process and zero in the second. The
+[client](../../tests/SimulationClients.lean) checks both claims.
+
+Use explicit imports for these interfaces. The aggregate import stays unchanged.
+
+| Module suffix | What the caller supplies or obtains |
+|---|---|
+| `Simulation.Kernel.Arena` and `Execution` | A measurable state projection, a Markov transition on legal bundles and an action kernel with almost-sure legality. The stopped step needs a measurable terminal set. |
+| `Simulation.Kernel.Endpoint` and `StatePath` | `ActionPolicy.EndpointExecution` and `PathExecution` package laws with their defining equations. Their `nonempty` theorems prove existence. |
+| `Simulation.Kernel.EventPath` | Event histories retain selected actions. Projection to states forgets them. |
+| `Simulation.Presentation.Chance.Countable` | Supply a terminal decision and, for action decoding, decidable tag equality. Wrong tags return `none`. Enumeration requires an encoding. |
+| `Simulation.Presentation.Kernel.ProfileAssembly` | Supply the measurable realization and player kernels for an assembled profile. |
+| `Observed.Controlled.Compat.AnalyticLaw` | Import the downstream adapter for observed games with payoffs. The resulting controlled law forgets payoffs. The caller proves almost-sure legal play, while the execution supplies normalization. |
+
+`Arena.pathLaw_eq_historyKernelArena_toMeasurable_pathMeasure` consumes an
+equality for the supplied full law. For two probability measures on paths,
+use `MeasurableKernelArena.probabilityMeasure_eq_iff_map_frestrictLe_eq` in
+`Simulation.Kernel.StatePath` to reduce that premise to equality on **joint**
+initial prefixes. Any finite set of times lies in such a prefix, so the
+two measures agree on the generating cylinders. No countability of the
+state type or terminal decision is needed by this compatibility lemma.
+
+Finite transitions use the existing weighted Dirac interpretation of
+`FiniteLaw`. Import `EconCSLib.Math.Probability.PMF.ToMeasure` separately
+for `PMF.toMeasure_bind_eq_bind_toMeasure` on a source with measurable
+singletons and an almost-everywhere measurable continuation. The analytic
+layer also admits atomless laws. No sampler follows from a measure.
+
+### Porting older simulation clients
+
+- Replace the old `Observed.Controlled.Law.Analytic` import with
+  `Observed.Controlled.Compat.AnalyticLaw`. The adapter keeps its namespace.
+- Drop the two unused instance arguments preceding the policy in explicit
+  `@` applications of the discrete path-law compatibility lemma.
+- The continuous, terminal and observed bridge examples now pass concrete
+  inputs explicitly. Use the named terminal and realization lemmas
+  `informationAtHistory_of_terminal_of_no_mover`,
+  `realizationKernel_apply_first` and `realizationKernel_apply_second`
+  directly when rewriting.

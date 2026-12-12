@@ -92,10 +92,11 @@ class EFGGovernanceTest(unittest.TestCase):
                 for module in entries - self.registry:
                     checks.module_path(module, self.root).unlink()
 
-    def test_compilers_winning_and_fosg_stay_opt_in(self):
+    def test_compilers_winning_fosg_and_simulation_stay_opt_in(self):
         group = {checks.EFG_PREFIX + name for name in (
             "Compiler.GameTreeOccurrenceObserved", "Winning.Basic", "FOSG.FOSG",
-        )}
+            "Simulation.Kernel.Arena", "Simulation.Presentation.Kernel.ProfileAssembly",
+        )} | {"EconCSLib.Math.Probability.PMF.ToMeasure"}
         self.register.write_text("".join(
             f"| `{name}` | Canonical | Test |\n" for name in sorted(self.registry | group)
         ))

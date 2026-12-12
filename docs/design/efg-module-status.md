@@ -68,6 +68,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Chance` | Canonical | Normalized chance kernels and chance isomorphisms |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Continuation` | Canonical | Pure/behavioral compilation to continuation forms |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled` | Canonical | Observation-free decision core, optional private/public observation extension, represented strategy coordinates, bijective player relabeling, pure-profile reindexing, and external root presentations |
+| `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.AnalyticLaw` | Internal | Payoff-aware observed kernel adapter to controlled complete-history path semantics |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.DiscreteLaw` | Internal | Forget-payoff adapter from `ObservedChanceGame` to discrete controlled chance |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.Infrastructure` | Internal | `ObservedGame` projection and legacy recall/quasistrategy compatibility lemmas |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.Morphism` | Internal | Payoff-aware strict-isomorphism commuting square and legacy-Iso projection |
@@ -124,6 +125,27 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.Morphism` | Internal | Arena homomorphism, simulation, bisimulation, and weak simulation |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.StochasticNaturality` | Canonical | Exact finite-law history-execution naturality under strict arena isomorphisms |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Preservation` | Experimental | Comparison of relation strengths and candidate coupling and compiler certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.Arena` | Internal | Non-atomic analytic arena and discrete embedding |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.DiscreteBridge` | Internal | Exact discrete-path/analytic-path coherence |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.Endpoint` | Internal | Supplied analytic endpoint kernels with exact iteration certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.EventPath` | Internal | Joint state/action event-path execution |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.Execution` | Internal | Legal terminal-aware analytic one-step policy |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.FiniteCompleteEventPath` | Internal | Analytic prefix and coordinate semantics for bounded terminal-absorbing complete event-path laws |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.FiniteExecution` | Internal | Semantic compatibility for executable one-step, arbitrary finite-prefix, and state/event coordinate laws under local analytic realization |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.FiniteRealizedInformation` | Internal | Exact analytic correspondence for finite abstract-action selection and prefix-dependent finite realization |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.HistoryPath` | Internal | Prefix-dependent state-history policy execution |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.ObservedEvent` | Internal | Fixed information-indexed event policies |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.RealizedInformation` | Internal | Abstract action realization for observed event policies |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.StatePath` | Internal | Supplied infinite state law and exact prefix/coordinate marginals |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.Countable` | Internal | Effective countable information and action selectors with supplied analytic laws |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.FiniteExecution` | Internal | Semantic compatibility for direct observed-chance action laws, bounded event prefixes, and complete finite state-prefix marginals |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.KernelBridge` | Internal | Complete-history lift of finite rational behavioral and chance laws |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.Measurable` | Internal | Explicit uncountable observed-chance presentation |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.MeasurableHistory` | Internal | Explicit measurable complete-history model |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.ProfileAssembly` | Internal | Exact compilation after splitting and reassembling finite-law profiles |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.Realized` | Internal | Explicit observed-chance realization certificate |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Kernel.Core` | Internal | Non-atomic observed kernel-valued strategy presentation |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Kernel.ProfileAssembly` | Internal | Measurable player profiles with executable role decisions and deviations |
 | `EconCSLib.GameTheory.ExtensiveGame.StochasticGameTree` | Frontend | Finite stochastic occurrence-sensitive tree syntax |
 | `EconCSLib.GameTheory.ExtensiveGame.Strategy` | Historical | State-indexed Arena strategies without observed information |
 | `EconCSLib.GameTheory.ExtensiveGame.Structural.Basic` | Canonical | Minimal payoff-free `Arena` and `ControlledGame` carriers |
@@ -164,5 +186,6 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.Math.Probability.FiniteLaw.Product` | Internal | Ordered finite dependent products |
 | `EconCSLib.Math.Probability.FiniteMarkovChain` | Internal | Exact finite absorbing-chain execution, full-domain absorption checking, and rational Bellman solving with explicit failure |
 | `EconCSLib.Math.Probability.FiniteMarkovChain.Semantics` | Internal | Analytic correctness of the exact chain checker and solver via the original first-hit law, reward integral, and duration integral |
+| `EconCSLib.Math.Probability.PMF.ToMeasure` | Internal | PMF/Giry bridge for analytic consumers |
 | `EconCSLib.Math.Probability.RationalIntervalUnion` | Internal | Pure exact inclusion-exclusion evaluator for finite rational interval-union descriptions |
 | `EconCSLib.Math.Probability.RationalIntervalUnion.Volume` | Internal | Set and unit-interval volume semantics of the rational event evaluator, including probability bounds |
