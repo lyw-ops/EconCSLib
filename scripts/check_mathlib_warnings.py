@@ -18,17 +18,24 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
+# Direct Lean emits the location first. Canonicalize to Lake's spelling before
+# deduplication and before applying the narrowly scoped open-answer rule.
+LEAN_LOCATION = re.compile(r"(.+?:\d+:\d+:) (warning|info):(.*)")
 OPEN_PROBLEM = re.compile(
     r"warning: EconCSLib/OpenProblem/[\w/]+\.lean:\d+:\d+: declaration uses `sorry`"
 )
 FORBIDDEN = {
     "set_option", "nolint", "native_decide", "withOptions", "modifyOptions",
-    "withCurrHeartbeats", "withRecDepth", "maxHeartbeats", "maxRecDepth",
-    "maxSynthPendingDepth",
+    "withCurrHeartbeats", "withRecDepth",
 }
-OPTION_SETTER = re.compile(r"(?:^|\.)(?:Options|KVMap|Option)\.set\w*$")
+LIMITS = {"maxHeartbeats", "maxRecDepth", "maxSynthPendingDepth"}
+OPTION_SETTER = re.compile(
+    r"(?:^|\.)(?:Options|KVMap|Option|linter(?:\.\w+)*|maxHeartbeats|maxRecDepth|"
+    r"maxSynthPendingDepth|warningAsError)\.set\w*$"
+)
 CODE_LINE_LIMIT = 10_000
-DIAGNOSTICS = {"check", "eval", "print", "reduce", "guard_msgs", "lint"}
+DIAGNOSTICS = {"check", "eval", "print", "reduce", "guard_msgs", "lint",
+               "check_failure", "exit", "synth"}
 
 
 def targets(root: Path) -> list[str]:
@@ -57,20 +64,30 @@ def source_violations(path: Path, root: Path) -> list[str]:
             line += len(parts) - 1
         if len(code_lines) > CODE_LINE_LIMIT:
             errors.append(f"{relative}: exceeds {CODE_LINE_LIMIT} non-comment code lines")
-    previous = ""
+    # CI metaprograms register/read linter options, inspect quoted names such as
+    # `sorryAx and recurse over syntax. The common prohibitions still apply.
+    tool = relative.parts[:2] == ("scripts", "ci")
+    previous = penultimate = ""
     for token in tokens:
         value = token.value
-        name = value.rsplit(".", 1)[-1]
-        if (name in FORBIDDEN or value.startswith("linter.")
-                or value in {"axiom", "axioms", "unsafe", "opaque", "partial", "extern"}
-                or OPTION_SETTER.search(value)
-                or (previous == "import" and value == "Mathlib")
-                or (previous == "#" and value in DIAGNOSTICS)):
+        name = lean.identifier_tail(value)
+        # Lean.Parser.Module.import allows "all" between import and the name.
+        importing = previous == "import" or (penultimate == "import" and previous == "all")
+        whole_mathlib = value == "Mathlib" or (
+            value == "«Mathlib»" and not text.startswith(".", token.end)
+        )
+        if (name in FORBIDDEN or OPTION_SETTER.search(value)
+                or value in {"axiom", "axioms", "unsafe", "opaque", "extern"}
+                or (importing and whole_mathlib)
+                or (previous == "#" and value in DIAGNOSTICS)
+                or (not tool and (name in LIMITS or value.startswith("linter.")
+                                  or value == "partial"))
+                or (tool and previous != "`" and name in {"sorry", "admit", "sorryAx"})
+                or (tool and name in {"setBool", "setNat", "setString"})):
             line, column = lean.line_col(text, token.start)
             errors.append(f"{relative}:{line}:{column}: disallowed Lean token {value}")
-        previous = value
-    # Use the same scoped proof-hole rules as the standalone placeholder audit.
-    if any(marker in text for marker in ("sorry", "admit")):
+        penultimate, previous = previous, value
+    if not tool and any(marker in text for marker in ("sorry", "admit")):
         errors.extend(lean.check_file(path, root))
     return errors
 
@@ -118,6 +135,9 @@ def diagnostics(output: str) -> tuple[set[str], set[str]]:
     unexpected, open_problems = set(), set()
     for line in ANSI.sub("", output).splitlines():
         line = line.strip().replace("\\", "/")
+        if not line.startswith(("warning:", "info:")) and (match := LEAN_LOCATION.fullmatch(line)):
+            location, severity, message = match.groups()
+            line = f"{severity}: {location}{message}"
         if OPEN_PROBLEM.fullmatch(line):
             open_problems.add(line)
         elif line.startswith(("warning:", "info: EconCSLib/", "info: EconCSLib.lean:")):
@@ -153,7 +173,7 @@ def lint_declarations(modules: list[str]) -> int:
         source.write_text("module\n" + "".join(f"public import {m}\n" for m in modules),
                           encoding="utf-8")
         module = ".".join(source.relative_to(build).with_suffix("").parts)
-        code = run(["lake", "env", "lean", f"--root={build}", "-o",
+        code = run(["lake", "env", "lean", "-DwarningAsError=true", f"--root={build}", "-o",
                     str(source.with_suffix(".olean")), str(source)])
         return code or run(["lake", "exe", "runLinter", "--no-build", module])
 
@@ -162,7 +182,9 @@ def main() -> int:
     errors = configuration_violations(ROOT)
     modules = targets(ROOT)
     sources = [ROOT.joinpath(*m.split(".")).with_suffix(".lean") for m in modules]
-    for path in [*sources, *sorted((ROOT / "tests").rglob("*.lean"))]:
+    for directory in (ROOT / "tests", ROOT / "scripts/ci"):
+        sources.extend(sorted(directory.rglob("*.lean")))
+    for path in sources:
         errors.extend(source_violations(path, ROOT))
     if errors:
         print("\n".join(errors), file=sys.stderr)

@@ -29,6 +29,68 @@ class MathlibWarningsTest(unittest.TestCase):
         output = "\n".join([*unexpected, *unexpected, f"\x1b[33m{OPEN}\x1b[0m", OPEN])
         self.assertEqual(checks.diagnostics(output), (unexpected, {OPEN}))
 
+    def test_direct_lean_and_lake_diagnostics(self):
+        direct = "/tmp/Style Audit/All.lean:3:17: warning: unused variable"
+        lake = "warning: /tmp/Style Audit/All.lean:3:17: unused variable"
+        info = "EconCSLib/A.lean:4:0: info: Try this:"
+        allowed = "EconCSLib/OpenProblem/A.lean:5:0: warning: declaration uses `sorry`"
+        output = "\n".join([direct, lake, info, allowed, OPEN, f"\x1b[33m{direct}\x1b[0m"])
+        self.assertEqual(checks.diagnostics(output),
+                         ({lake, "info: EconCSLib/A.lean:4:0: Try this:"}, {OPEN}))
+        for message in [direct, allowed + " extra", allowed.replace("/OpenProblem/", "/Other/")]:
+            with self.subTest(message=message):
+                self.assertTrue(checks.diagnostics(message)[0])
+
+    @patch.object(checks, "run", return_value=1)
+    def test_aggregate_warnings_stop_before_linter(self, run):
+        with TemporaryDirectory() as directory, patch.object(checks, "ROOT", Path(directory)):
+            (checks.ROOT / ".lake/build/lib/lean/EconCSLib").mkdir(parents=True)
+            self.assertEqual(checks.lint_declarations(["EconCSLib"]), 1)
+            run.assert_called_once()
+            command = run.call_args.args[0]
+            self.assertIn("-DwarningAsError=true", command)
+            self.assertEqual(Path(command[-1]).name, "All.lean")
+
+    def test_import_forms_and_ci_tools(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("tests/A.lean", "scripts/ci/Tool.lean", "EconCSLib/A.lean"):
+                source = root / name
+                source.parent.mkdir(parents=True)
+                for code in ("set_option linter.all false", "@[nolint] def x := 1",
+                             "example : False := by sorry"):
+                    source.write_text(code)
+                    self.assertTrue(checks.source_violations(source, root))
+                for prefix in ("import", "public import", "meta import", "public meta import"):
+                    for modifier in ("", " /- nested /- comment -/ -/ all\n"):
+                        for module in ("Mathlib", "«Mathlib»"):
+                            with self.subTest(name=name, prefix=prefix, modifier=modifier,
+                                              module=module):
+                                header = f"module\n{prefix}{modifier} {module}"
+                                source.write_text(header)
+                                self.assertTrue(checks.source_violations(source, root))
+                                source.write_text(header + '.Data.Nat.Basic\n'
+                                                  'def msg := "import all Mathlib"\n')
+                                self.assertEqual(checks.source_violations(source, root), [])
+            for path in (checks.ROOT / "scripts/ci").glob("*.lean"):
+                self.assertEqual(checks.source_violations(path, checks.ROOT), [])
+
+    def test_ci_metaprogram_names_and_writes(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "scripts/ci/Audit.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("def banned := #[`sorryAx, `maxHeartbeats, `warningAsError]\n"
+                              "register_option linter.audit : Bool := { defValue := true }\n"
+                              "private partial def visit := visit")
+            self.assertEqual(checks.source_violations(source, root), [])
+            for code in ("sorryAx.{0}", "«sorryAx»", "Lean.sorryAx.{0}",
+                         "linter.audit.set opts false", "opts.setBool `linter.all false",
+                         "maxHeartbeats.set opts 0", "warningAsError.set opts false"):
+                with self.subTest(code=code):
+                    source.write_text(code)
+                    self.assertTrue(checks.source_violations(source, root))
+
     def test_source_policy(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -42,6 +104,9 @@ class MathlibWarningsTest(unittest.TestCase):
                 "public import /- comment -/ Mathlib",
                 "run_cmd Lean.withOptions (fun o => o) (pure ())",
                 "run_cmd let _ := Lean.Options.setBool",
+                "#exit",
+                "#synth Inhabited Nat",
+                "#check_failure 1 + true",
                 "#guard_msgs in\n#check Nat",
                 "axiom bogus : False",
                 "unsafe def x := 1",
@@ -114,6 +179,7 @@ class MathlibWarningsTest(unittest.TestCase):
         for code, log, expected in [
             (0, "Build completed successfully", 0),
             (0, OPEN, 0),
+            (0, "C:\\proj\\Main.lean:2:0: warning: unused variable", 1),
             (0, "warning: A.lean:5:0: `if_pos` has been deprecated", 1),
             (0, "warning: B.lean:1:0: unexpected lint", 1),
             (2, "error: build failed", 2),
@@ -131,6 +197,8 @@ class MathlibWarningsTest(unittest.TestCase):
         self.assertEqual(checks.main(), 2)
         self.assertEqual(run.call_args.args[0], ["lake", "exe", "lint-style", "EconCSLib"])
         lint.assert_not_called()
+        for path in (checks.ROOT / "scripts/ci").glob("*.lean"):
+            sources.assert_any_call(path, checks.ROOT)
         run.side_effect = [0, 0]
         self.assertEqual(checks.main(), 3)
         lint.assert_called_once_with(["EconCSLib"])
@@ -149,6 +217,18 @@ class LeanQualityIntegrationTest(unittest.TestCase):
             ["lake", "env", "lean", *args], cwd=checks.ROOT, env=env,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120,
         )
+
+    def test_direct_lean_warning(self):
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "Probe.lean"
+            source.write_text("module\ndef keepFirst (x y : Nat) : Nat := x\n")
+            probe = self.lean(source)
+            self.assertEqual(probe.returncode, 0, probe.stdout)
+            self.assertIn("warning:", probe.stdout)
+            self.assertTrue(checks.diagnostics(probe.stdout)[0])
+            strict = self.lean("-DwarningAsError=true", source)
+            self.assertNotEqual(strict.returncode, 0, strict.stdout)
+            self.assertIn("error:", strict.stdout)
 
     def test_private_axiom_and_transitive_dependency_rejected(self):
         with TemporaryDirectory() as directory:
