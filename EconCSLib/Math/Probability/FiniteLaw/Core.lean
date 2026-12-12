@@ -31,7 +31,9 @@ comparison does not require equality on the outcome carrier.
 * `FiniteLaw.expectRat_eq_sum_mass_of_mem` and `FiniteLaw.sum_mass` for
   comparison with finite tables.
 
-No declaration in this module uses classical choice or infinite sums.
+The executable operations use finite lists and exact rational arithmetic.
+Some proofs use classical reasoning, including the forward implication of
+`FiniteLaw.mass_ne_zero_iff_hasPositiveAtom`.
 -/
 
 open BigOperators
