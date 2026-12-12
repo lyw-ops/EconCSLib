@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Math.LinearProgramming.StrongDuality
-
-@[expose] public section
 
 /-!
 # EconCSLib.Math.LinearProgramming.StrongComplementarity
@@ -21,8 +20,8 @@ For the standard-form primal/dual pair
 
 if both are feasible, then there exist optimal `x` and `u` such that
 
-  (Ax − b)_i > 0  ⟺  u_i = 0,        for every row i,
-  (c − uᵀA)_j > 0 ⟺  x_j = 0,        for every column j.
+  (Ax − b)_i > 0  ↔  u_i = 0,        for every row i,
+  (c − uᵀA)_j > 0 ↔  x_j = 0,        for every column j.
 
 That is, for every complementary pair (primal slack on row i, dual
 variable u_i; resp. dual slack on column j, primal variable x_j),
@@ -47,9 +46,9 @@ This file proves:
 * `docs/knowledge/nodes/core/linear_programming.strong_complementarity.md`
 -/
 
-open Finset BigOperators EconCSLib.LinearAlgebra
+@[expose] public section
 
-set_option linter.unusedSectionVars false
+open Finset BigOperators EconCSLib.LinearAlgebra
 
 namespace EconCSLib.LinearProgramming
 
@@ -69,6 +68,7 @@ variable to vanish, and strict dual slack forces the corresponding
 primal variable to vanish.
 -/
 
+omit [DecidableEq I] in
 /-- **Weak complementary slackness**, row form. -/
 theorem lp_weak_complementarity_row
     (A : I → Fin n → 𝕜) (b : I → 𝕜) (c : Fin n → 𝕜)
@@ -118,6 +118,7 @@ theorem lp_weak_complementarity_row
   rw [mul_comm] at hindiv
   exact hindiv
 
+omit [DecidableEq I] in
 /-- **Weak complementary slackness**, column form. -/
 theorem lp_weak_complementarity_col
     (A : I → Fin n → 𝕜) (b : I → 𝕜) (c : Fin n → 𝕜)
@@ -191,26 +192,33 @@ def optAugB (b : I → 𝕜) (v : 𝕜) : OptAugRow I n → 𝕜
   | Sum.inl (Sum.inr _) => 0
   | Sum.inr () => -v
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [Fintype I] [DecidableEq I] in
 @[simp] theorem optAugA_inl_inl (A : I → Fin n → 𝕜) (c : Fin n → 𝕜)
     (i : I) (j : Fin n) :
     optAugA A c (Sum.inl (Sum.inl i)) j = A i j := rfl
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [Fintype I] [DecidableEq I] in
 @[simp] theorem optAugA_inl_inr (A : I → Fin n → 𝕜) (c : Fin n → 𝕜)
     (j' j : Fin n) :
     optAugA A c (Sum.inl (Sum.inr j')) j = if j = j' then 1 else 0 := rfl
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [Fintype I] [DecidableEq I] in
 @[simp] theorem optAugA_inr (A : I → Fin n → 𝕜) (c : Fin n → 𝕜) (j : Fin n) :
     optAugA A c (Sum.inr ()) j = -c j := rfl
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [Fintype I] [DecidableEq I] in
 @[simp] theorem optAugB_inl_inl (b : I → 𝕜) (v : 𝕜) (i : I) :
     optAugB b v (Sum.inl (Sum.inl i) : OptAugRow I n) = b i := rfl
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [Fintype I] [DecidableEq I] in
 @[simp] theorem optAugB_inl_inr (b : I → 𝕜) (v : 𝕜) (j' : Fin n) :
     optAugB b v (Sum.inl (Sum.inr j') : OptAugRow I n) = 0 := rfl
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [Fintype I] [DecidableEq I] in
 @[simp] theorem optAugB_inr (b : I → 𝕜) (v : 𝕜) :
     optAugB b v (Sum.inr () : OptAugRow I n) = -v := rfl
 
+omit [Fintype I] [DecidableEq I] in
 /-- An `x` satisfies `optAugA · x ≥ optAugB` iff `x` is primal-feasible and
 has objective at most `v`. -/
 theorem optAug_feasible_iff (A : I → Fin n → 𝕜) (b : I → 𝕜) (c : Fin n → 𝕜)
@@ -240,7 +248,7 @@ theorem optAug_feasible_iff (A : I → Fin n → 𝕜) (b : I → 𝕜) (c : Fin
     · simp only [optAugB_inl_inr, optAugA_inl_inr, ite_mul, one_mul, zero_mul,
                  Fintype.sum_ite_eq']
       exact hxnn j'
-    · show optAugB b v (Sum.inr ()) ≤ ∑ j, optAugA A c (Sum.inr ()) j * x j
+    · change optAugB b v (Sum.inr ()) ≤ ∑ j, optAugA A c (Sum.inr ()) j * x j
       simp only [optAugB_inr, optAugA_inr]
       have : (∑ j, -c j * x j) = -(∑ j, c j * x j) := by
         simp [Finset.sum_neg_distrib, neg_mul]
@@ -262,6 +270,7 @@ row. The proof is by classical case analysis:
   system; the certificate yields a dual-optimal `u` with `u_{i₀} > 0`.
 -/
 
+omit [DecidableEq I] in
 /-- **Per-row strict-CS witness**: for each row `i₀`, there exists an
 optimal primal-dual pair with `(Ax - b)_{i₀} + u_{i₀} > 0`.
 
@@ -375,7 +384,7 @@ theorem exists_row_strict_pair
               rw [← Finset.sum_add_distrib]
               refine Finset.sum_congr rfl (fun i _ => ?_); ring
             have hsel : (∑ i, (if i = i₀ then (1 : 𝕜) else 0) * A i j) = A i₀ j := by
-              simp [Fintype.sum_ite_eq]
+              simp
             have hsplit2 : (∑ i, (μ i + (if i = i₀ then 1 else 0)) * A i j)
                 = (∑ i, μ i * A i j) + A i₀ j := by rw [hsplit, hsel]
             have hreorg : (∑ i, μ i * A i j) + A i₀ j = lam * c j - ν j := by linarith [hcol j]
@@ -395,7 +404,7 @@ theorem exists_row_strict_pair
               rw [← Finset.sum_add_distrib]
               refine Finset.sum_congr rfl (fun i _ => ?_); ring
             have hsel : (∑ i, (if i = i₀ then (1 : 𝕜) else 0) * b i) = b i₀ := by
-              simp [Fintype.sum_ite_eq]
+              simp
             rw [hsplit, hsel]; linarith [hb]
           rw [show (∑ i, (μ i + (if i = i₀ then 1 else 0)) / lam * b i)
               = (∑ i, (μ i + (if i = i₀ then 1 else 0)) * b i) / lam from by
@@ -418,7 +427,7 @@ theorem exists_row_strict_pair
                   rw [← Finset.sum_add_distrib]
                   refine Finset.sum_congr rfl (fun i _ => ?_); ring
                 have hsel : (∑ i, (if i = i₀ then (1 : 𝕜) else 0) * A i j) = A i₀ j := by
-                  simp [Fintype.sum_ite_eq]
+                  simp
                 have hsplit2 : (∑ i, (μ i + (if i = i₀ then 1 else 0)) * A i j)
                     = (∑ i, μ i * A i j) + A i₀ j := by rw [hsplit, hsel]
                 have hreorg : (∑ i, μ i * A i j) + A i₀ j = lam * c j - ν j := by linarith [hcol j]
@@ -433,7 +442,7 @@ theorem exists_row_strict_pair
           linarith [hx₀_val]
         linarith
       · -- (Ax₀ - b)_{i₀} + u_{i₀} > 0.
-        show 0 < (∑ j, A i₀ j * x₀ j - b i₀) + (μ i₀ + (if i₀ = i₀ then 1 else 0)) / lam
+        change 0 < (∑ j, A i₀ j * x₀ j - b i₀) + (μ i₀ + (if i₀ = i₀ then 1 else 0)) / lam
         have hu_i₀_pos : 0 < (μ i₀ + (if i₀ = i₀ then 1 else 0)) / lam := by
           have : μ i₀ + (if i₀ = i₀ then (1 : 𝕜) else 0) ≥ 1 := by
             simp; linarith [hμ_nn i₀]
@@ -467,7 +476,7 @@ theorem exists_row_strict_pair
             rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
             refine Finset.sum_congr rfl (fun i _ => ?_); ring
           have hsel : (∑ i, (if i = i₀ then (1 : 𝕜) else 0) * A i j) = A i₀ j := by
-            simp [Fintype.sum_ite_eq]
+            simp
           rw [hsplit, hsel]
           linarith
       · -- ⟨u', b⟩ = v.
@@ -477,7 +486,7 @@ theorem exists_row_strict_pair
           rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl (fun i _ => ?_); ring
         have hsel : (∑ i, (if i = i₀ then (1 : 𝕜) else 0) * b i) = b i₀ := by
-          simp [Fintype.sum_ite_eq]
+          simp
         rw [hub_split, hsel]
         -- From hb with lam = 0: ⟨μ, b⟩ ≥ -b_{i₀}, i.e., ⟨μ, b⟩ + b_{i₀} ≥ 0.
         have hμb_ge : (∑ i, μ i * b i) + b i₀ ≥ 0 := by
@@ -501,7 +510,7 @@ theorem exists_row_strict_pair
               rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
               refine Finset.sum_congr rfl (fun i _ => ?_); ring
             have hsel2 : (∑ i, (if i = i₀ then (1 : 𝕜) else 0) * A i j) = A i₀ j := by
-              simp [Fintype.sum_ite_eq]
+              simp
             rw [hsplit, hsel2]
             linarith
         have hwd := lp_weak_duality A b c hx₀A hx₀nn hu'_du
@@ -536,6 +545,7 @@ vector `-e_{j₀}` on the primal-feasibility set:
   certificate yields a dual-optimal `u` with `(c - uᵀA)_{j₀} > 0`.
 -/
 
+omit [DecidableEq I] in
 /-- **Per-column strict-CS witness**: for each column `j₀`, there exists
 an optimal primal-dual pair with `x_{j₀} + (c - uᵀA)_{j₀} > 0`. -/
 theorem exists_col_strict_pair
@@ -570,7 +580,7 @@ theorem exists_col_strict_pair
       have hcx_eq : ∑ j, c j * x j = v := le_antisymm hcx_le hcx_ge
       have hxj₀_le : x j₀ ≤ 0 := hCaseA x hxA hxnn hcx_eq
       have hsel : (∑ j, (if j = j₀ then (-1 : 𝕜) else 0) * x j) = -x j₀ := by
-        simp [Fintype.sum_ite_eq, ite_mul, neg_mul, one_mul, zero_mul]
+        simp [ite_mul, neg_mul, one_mul, zero_mul]
       linarith [hsel]
     have hAug_feas : EconCSLib.LinearAlgebra.IsFeasible (optAugA A c) (optAugB b v) :=
       ⟨x₀, (optAug_feasible_iff A b c v x₀).mpr ⟨hx₀A, hx₀nn, hx₀_val.le⟩⟩
@@ -648,7 +658,7 @@ theorem exists_col_strict_pair
         have hwd := lp_weak_duality A b c hx₀A hx₀nn hu'_du
         linarith [hx₀_val]
       · -- (c - u'ᵀA)_{j₀} > 0 + x₀_{j₀} ≥ 0.
-        show 0 < x₀ j₀ + (c j₀ - ∑ i, μ i / lam * A i j₀)
+        change 0 < x₀ j₀ + (c j₀ - ∑ i, μ i / lam * A i j₀)
         have hcol_j₀ : (∑ i, μ i * A i j₀) = lam * c j₀ - ν j₀ - 1 := by
           have h := hcol j₀
           simp at h
@@ -677,14 +687,14 @@ theorem exists_col_strict_pair
         have h_u₀A : (∑ i, u₀ i * A i j) ≤ c j := hu₀.2 j
         by_cases hjj : j = j₀
         · rw [hjj] at hcol_j
-          simp at hcol_j
+          simp only [zero_mul, sub_zero, ↓reduceIte] at hcol_j
           have hμA_neg : (∑ i, μ i * A i j₀) ≤ -1 := by linarith [hν_nn j₀]
           have hsplit : (∑ i, (u₀ i + μ i) * A i j₀)
               = (∑ i, u₀ i * A i j₀) + (∑ i, μ i * A i j₀) := by
             rw [← Finset.sum_add_distrib]
             refine Finset.sum_congr rfl (fun i _ => ?_); ring
           rw [hjj, hsplit]; linarith [hu₀.2 j₀]
-        · simp [hjj] at hcol_j
+        · simp only [zero_mul, sub_zero, hjj, ↓reduceIte] at hcol_j
           have hμA_nn : (∑ i, μ i * A i j) ≤ 0 := by linarith [hν_nn j]
           have hsplit : (∑ i, (u₀ i + μ i) * A i j)
               = (∑ i, u₀ i * A i j) + (∑ i, μ i * A i j) := by
@@ -705,14 +715,14 @@ theorem exists_col_strict_pair
           have h_u₀A : (∑ i, u₀ i * A i j) ≤ c j := hu₀.2 j
           by_cases hjj : j = j₀
           · rw [hjj] at hcol_j
-            simp at hcol_j
+            simp only [zero_mul, sub_zero, ↓reduceIte] at hcol_j
             have hμA_neg : (∑ i, μ i * A i j₀) ≤ -1 := by linarith [hν_nn j₀]
             have hsplit : (∑ i, (u₀ i + μ i) * A i j₀)
                 = (∑ i, u₀ i * A i j₀) + (∑ i, μ i * A i j₀) := by
               rw [← Finset.sum_add_distrib]
               refine Finset.sum_congr rfl (fun i _ => ?_); ring
             rw [hjj, hsplit]; linarith [hu₀.2 j₀]
-          · simp [hjj] at hcol_j
+          · simp only [zero_mul, sub_zero, hjj, ↓reduceIte] at hcol_j
             have hμA_nn : (∑ i, μ i * A i j) ≤ 0 := by linarith [hν_nn j]
             have hsplit : (∑ i, (u₀ i + μ i) * A i j)
                 = (∑ i, u₀ i * A i j) + (∑ i, μ i * A i j) := by
@@ -723,10 +733,10 @@ theorem exists_col_strict_pair
         rw [hub_split]
         linarith [hx₀_val, hu₀_val]
       · -- (c - u'ᵀA)_{j₀} > 0.
-        show 0 < x₀ j₀ + (c j₀ - ∑ i, (u₀ i + μ i) * A i j₀)
+        change 0 < x₀ j₀ + (c j₀ - ∑ i, (u₀ i + μ i) * A i j₀)
         have hcol_j₀ : (∑ i, μ i * A i j₀) = -1 - ν j₀ := by
           have h := hcol j₀
-          simp at h
+          simp only [↓reduceIte] at h
           rw [hlam_zero] at h; linarith
         have hsplit : (∑ i, (u₀ i + μ i) * A i j₀)
             = (∑ i, u₀ i * A i j₀) + (∑ i, μ i * A i j₀) := by
@@ -746,6 +756,7 @@ strict at each row and each column. Convex combination (averaging)
 preserves optimality and gives a single pair strict at every index.
 -/
 
+omit [DecidableEq I] in
 /-- **LP Strong Complementarity** [MFoGT, Section 2.8, Exercise 11]:
 given an optimal primal-dual pair `(x₀, u₀)` with common value `v`,
 there exists an optimal pair `(x*, u*)` such that for **every** row

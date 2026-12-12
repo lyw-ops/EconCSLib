@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import Mathlib.Algebra.Order.Ring.Rat
 public import Mathlib.Tactic.Linarith
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.ZeroSumGameTreeWithChance
@@ -76,6 +75,8 @@ pure-strategy saddle inequalities and the exact value identity.
 * `EconCSLib.GameTheory.ExtensiveGame.StochasticGameTree` — n-player
   real-payoff trees with exact rational `FiniteLaw` chance distributions.
 -/
+
+@[expose] public section
 
 namespace ZeroSumChance
 
@@ -258,9 +259,13 @@ end GameTree
 def PUInterval (a : ℚ) : Set.Icc (0 : ℚ) 1 :=
   if h : 0 ≤ a ∧ a ≤ 1 then ⟨a, h⟩ else ⟨0, le_refl _, zero_le_one⟩
 
+/-- A leaf with the given payoff. -/
 notation:100 "[L " v:101 "]"               => GameTree.Leaf v
+/-- A chance node with the given probability of going left. -/
 notation:100 "[N " p:100 ", " L:100 ", " R:100 "]" => GameTree.Nnode (PUInterval p) L R
+/-- A binary choice for player A. -/
 notation:100 "[A " L:100 ", " R:100 "]"   => GameTree.Pnode Player.A L R
+/-- A binary choice for player B. -/
 notation:100 "[B " L:100 ", " R:100 "]"   => GameTree.Pnode Player.B L R
 
 /-! ### Quick smoke test -/

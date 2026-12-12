@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Basic
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.CompletePlay
-
-@[expose] public section
 
 /-!
 # Terminal and complete-path objectives
@@ -36,6 +35,8 @@ later through `GameForm`, `LawGameForm`, or `ContinuationGameForm`.
 * `Arena.TerminalOutcome.toPathOutcome`.
 * `ExtensiveGame.terminalPayoffOutcome`.
 -/
+
+@[expose] public section
 
 namespace Arena
 

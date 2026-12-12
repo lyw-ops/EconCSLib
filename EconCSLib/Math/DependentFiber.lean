@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import Mathlib.Logic.Equiv.Basic
-
-@[expose] public section
 
 /-!
 # Dependent-fiber equivalences
@@ -17,6 +16,8 @@ This module deliberately depends only on Mathlib.  Game-theory morphism and
 refinement layers reuse it without forcing neutral dependent type calculus to
 depend on any extensive-game relation hierarchy.
 -/
+
+@[expose] public section
 
 namespace Equiv
 

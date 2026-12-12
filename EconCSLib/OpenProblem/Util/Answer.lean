@@ -64,11 +64,13 @@ instance : KVMap.Value AnswerSetting where
     | .ofString "always_true" => some .alwaysTrue
     | _ => none
 
+/-- Select how the elaborator interprets an open problem's answer. -/
 register_option econcslib.answer : AnswerSetting := {
   defValue := .alwaysTrue
   descr := "Modifies the behaviour of the EconCSLib open-problem answer() elaborator."
 }
 
+/-- Mark an expression so the answer extractor can find it. -/
 def mkAnswerAnnotation (e : Expr) : Expr := mkAnnotation `answer e
 
 /-- Find the first subexpression carrying the `answer` annotation,
@@ -94,6 +96,7 @@ where
     | .proj _ _ e => go e acc
     | _ => acc
 
+/-- Elaborate the submitted term and annotate the resulting expression. -/
 def elabTermAndAnnotate (stx : TSyntax `term) (expectedType? : Option Expr)
     (postpone : Bool := false) :=
   mkAnswerAnnotation <$> do
@@ -138,7 +141,9 @@ open InfoTree
 
 /-- An answer term and the context in which it was elaborated. -/
 structure AnswerInfo where
+  /-- Elaboration context in which the answer was recorded. -/
   ctx : Elab.ContextInfo
+  /-- Elaboration information for the annotated answer term. -/
   term : Elab.TermInfo
 
 /-- Print an answer. -/

@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Structural.History
-
-@[expose] public section
 
 /-!
 # Complete legal plays
@@ -31,6 +30,8 @@ states merge.
 * `Arena.CompletePlayFromHistory.EventuallyTerminates` - eventual terminal
   absorption.
 -/
+
+@[expose] public section
 
 namespace Arena
 

@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Math.Probability.FiniteMarkovChain.Semantics
-
-@[expose] public section
 
 /-!
 # Exact finite absorbing-chain examples
@@ -17,6 +16,8 @@ full-domain rejection example. Runtime regressions live in
 `tests/FiniteMarkovChainSmoke.lean`; the propositions below are ordinary Lean
 proofs instantiating the library's analytic correctness theorems.
 -/
+
+@[expose] public section
 
 namespace Examples.FiniteMarkovChain
 

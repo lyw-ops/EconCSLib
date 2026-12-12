@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -12,8 +13,6 @@ public import Mathlib.Data.Fin.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FinCases
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.Basic
@@ -41,6 +40,8 @@ Zero-sum and constant-sum two-player games.
 
 * [MSZ] Maschler, Solan, Zamir, *Game Theory*, Chapter 4, Sections 4.4–4.6
 -/
+
+@[expose] public section
 
 namespace StrategicGame
 
@@ -129,7 +130,7 @@ theorem IsZeroSum.neg' [AddGroup U]
 /-! ### Decidability
 
 For a finite-strategy two-player game with decidable equality on payoffs,
-`IsZeroSum` is checkable by `decide` / `native_decide`. The proof reduces to
+`IsZeroSum` is checkable by `decide +kernel`. The proof reduces to
 `Fintype.decidableForallFintype` on the underlying `∀ σ : G.Profile, …` form. -/
 
 instance IsZeroSum.decidable [Add U] [Zero U] [DecidableEq U]
@@ -151,7 +152,6 @@ assumptions per concept.
 -/
 
 section Properties
-set_option linter.unusedSectionVars false
 variable [Field U] [LinearOrder U] [IsStrictOrderedRing U]
 variable {G : StrategicGame (Fin 2) U}
 
@@ -279,6 +279,7 @@ sum manipulations at every mixed-strategy use site. -/
 
 variable [∀ i, Fintype (G.strategy i)]
 
+omit [IsStrictOrderedRing U] in
 /-- In a zero-sum game, player 1's expected payoff is the negation of player 0's. -/
 theorem IsZeroSum.expectedPayoff_neg
     (hzs : IsZeroSum G) (p : StrategicGame.MixedProfile G) :
@@ -291,6 +292,7 @@ theorem IsZeroSum.expectedPayoff_neg
   rw [hzs.neg σ]
   ring
 
+omit [IsStrictOrderedRing U] in
 /-- In a zero-sum game, player 0's expected payoff is the negation of player 1's. -/
 theorem IsZeroSum.expectedPayoff_neg'
     (hzs : IsZeroSum G) (p : StrategicGame.MixedProfile G) :
@@ -298,6 +300,7 @@ theorem IsZeroSum.expectedPayoff_neg'
       = -(StrategicGame.expectedPayoff G p 1) := by
   rw [hzs.expectedPayoff_neg, neg_neg]
 
+omit [IsStrictOrderedRing U] in
 /-- Mixed-strategy version of the zero-sum axiom: expected payoffs sum to `0`. -/
 @[simp] theorem IsZeroSum.expectedPayoff_add_zero
     (hzs : IsZeroSum G) (p : StrategicGame.MixedProfile G) :

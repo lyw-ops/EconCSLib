@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Structural.History
-
-@[expose] public section
 
 /-!
 # Payoff-free observed controlled games
@@ -33,6 +32,8 @@ independent payoff-free certificate that can be added by a higher layer.
   information-coordinate plans).
 * `ControlledObservedGame.completeInformation`.
 -/
+
+@[expose] public section
 
 namespace ExtensiveGame
 

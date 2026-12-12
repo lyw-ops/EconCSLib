@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.MarketDesign.Matching.GaleShapley
 public import EconCSLib.MarketDesign.Matching.RuralHospitals
 public import EconCSLib.MarketDesign.Matching.Optimal
-
-@[expose] public section
 
 /-!
 # EconCSLib.MarketDesign.Matching.Lattice
@@ -31,6 +30,8 @@ remainder of #231 item B and builds on this lemma.
 * Knuth (1976), *Mariages Stables*.
 * Roth & Sotomayor (1990), Ch. 2 §2.3.
 -/
+
+@[expose] public section
 
 open GS
 
@@ -73,10 +74,10 @@ theorem opposed_preferences
     exact (List.idxOf_inj (pref_list_mem _ (w.valid wj).1 (w.valid wj).2 j)).mp e
   -- `(wj, j)` blocks `μ`.
   exact hμ wj j
-    ⟨by rw [hμ_w]; exact ⟨by show (w.prefs wj).idxOf j ≤ (w.prefs wj).idxOf m'; omega,
-                          by show ¬ (w.prefs wj).idxOf m' ≤ (w.prefs wj).idxOf j; omega⟩,
-     by rw [hμ_j]; exact ⟨by show (m.prefs j).idxOf wj ≤ (m.prefs j).idxOf wj'; omega,
-                          by show ¬ (m.prefs j).idxOf wj' ≤ (m.prefs j).idxOf wj; omega⟩⟩
+    ⟨by rw [hμ_w]; exact ⟨by change (w.prefs wj).idxOf j ≤ (w.prefs wj).idxOf m'; omega,
+                          by change ¬ (w.prefs wj).idxOf m' ≤ (w.prefs wj).idxOf j; omega⟩,
+     by rw [hμ_j]; exact ⟨by change (m.prefs j).idxOf wj ≤ (m.prefs j).idxOf wj'; omega,
+                          by change ¬ (m.prefs j).idxOf wj' ≤ (m.prefs j).idxOf wj; omega⟩⟩
 
 /-! ### Partner extraction (stable ⇒ perfect) -/
 
@@ -93,11 +94,11 @@ noncomputable def mPartner (μ : Matching (Fin n) (Fin n))
     (hμ : Matching.IsStable (MatchingMarket.ofEquivData w m) μ) (i : Fin n) : Fin n :=
   (μ.matchM i).get ((stable_matching_perfect w m μ hμ).1 i)
 
-@[simp] lemma matchW_wPartner (μ : Matching (Fin n) (Fin n))
+lemma matchW_wPartner (μ : Matching (Fin n) (Fin n))
     (hμ : Matching.IsStable (MatchingMarket.ofEquivData w m) μ) (j : Fin n) :
     μ.matchW j = some (wPartner μ hμ j) := (Option.some_get _).symm
 
-@[simp] lemma matchM_mPartner (μ : Matching (Fin n) (Fin n))
+lemma matchM_mPartner (μ : Matching (Fin n) (Fin n))
     (hμ : Matching.IsStable (MatchingMarket.ofEquivData w m) μ) (i : Fin n) :
     μ.matchM i = some (mPartner μ hμ i) := (Option.some_get _).symm
 
@@ -325,10 +326,10 @@ theorem opposed_preferences_women
     refine lt_of_le_of_ne hle (fun e => hi_ne ?_)
     exact (List.idxOf_inj (pref_list_mem _ (m.valid mi).1 (m.valid mi).2 i)).mp e
   exact hcandidate i mi
-    ⟨by rw [hcandidate_i]; exact ⟨by show (w.prefs i).idxOf mi ≤ (w.prefs i).idxOf mi'; omega,
-                          by show ¬ (w.prefs i).idxOf mi' ≤ (w.prefs i).idxOf mi; omega⟩,
-     by rw [hcandidate_m]; exact ⟨by show (m.prefs mi).idxOf i ≤ (m.prefs mi).idxOf j'; omega,
-                          by show ¬ (m.prefs mi).idxOf j' ≤ (m.prefs mi).idxOf i; omega⟩⟩
+    ⟨by rw [hcandidate_i]; exact ⟨by change (w.prefs i).idxOf mi ≤ (w.prefs i).idxOf mi'; omega,
+                          by change ¬ (w.prefs i).idxOf mi' ≤ (w.prefs i).idxOf mi; omega⟩,
+     by rw [hcandidate_m]; exact ⟨by change (m.prefs mi).idxOf i ≤ (m.prefs mi).idxOf j'; omega,
+                          by change ¬ (m.prefs mi).idxOf j' ≤ (m.prefs mi).idxOf i; omega⟩⟩
 
 /-- Woman `i`'s more-preferred man across `μ` and `ν`. -/
 noncomputable def meetMan (i : Fin n) : Fin n :=
@@ -544,14 +545,14 @@ noncomputable instance : Lattice (StableMatching w m) :=
     le_sup_left := fun μ ν j => joinWoman_le_left μ.1 ν.1 μ.2 ν.2 j
     le_sup_right := fun μ ν j => joinWoman_le_right μ.1 ν.1 μ.2 ν.2 j
     sup_le := fun μ ν bound h1 h2 j => by
-      show (m.prefs j).idxOf (bound.partner j) ≤ (m.prefs j).idxOf (joinWoman μ.1 ν.1 μ.2 ν.2 j)
+      change (m.prefs j).idxOf (bound.partner j) ≤ (m.prefs j).idxOf (joinWoman μ.1 ν.1 μ.2 ν.2 j)
       rcases joinWoman_eq_or μ.1 ν.1 μ.2 ν.2 j with he | he
       · rw [he]; exact h1 j
       · rw [he]; exact h2 j
     inf_le_left := fun μ ν j => stableMeet_ge_left μ.1 ν.1 μ.2 ν.2 j
     inf_le_right := fun μ ν j => stableMeet_ge_right μ.1 ν.1 μ.2 ν.2 j
     le_inf := fun bound μ ν h1 h2 j => by
-      show (m.prefs j).idxOf ((meetEquiv μ.1 ν.1 μ.2 ν.2).symm j)
+      change (m.prefs j).idxOf ((meetEquiv μ.1 ν.1 μ.2 ν.2).symm j)
         ≤ (m.prefs j).idxOf (bound.partner j)
       rcases meetEquiv_symm_eq_or μ.1 ν.1 μ.2 ν.2 j with he | he
       · rw [he]; exact h1 j

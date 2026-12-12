@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.BackwardInduction
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.GameTreeSPE
@@ -61,6 +60,8 @@ separate theorem.
 * Kuhn, H. W. (1953), "Extensive Games and the Problem of Information," in
   *Contributions to the Theory of Games, Vol. II*.
 -/
+
+@[expose] public section
 
 namespace GameTree
 
@@ -229,9 +230,11 @@ theorem optStrategy_isGlobalEndpointSubgamePerfect [DecidableLE U] :
         exact ih _ hmem
 
 /-- Existence theorem for global structural endpoint policies. -/
-theorem Kuhn_exists_globalEndpointSPE [DecidableLE U] :
+theorem Kuhn_exists_globalEndpointSPE :
     ∃ σ : Strategy N U,
-      IsGlobalEndpointSubgamePerfect σ :=
+      IsGlobalEndpointSubgamePerfect σ := by
+  classical
+  exact
   ⟨optStrategy, optStrategy_isGlobalEndpointSubgamePerfect⟩
 
 end GameTree

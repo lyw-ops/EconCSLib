@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.SocialChoice.FairDivision.Basic
-
-@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Indivisible.Basic
@@ -30,6 +29,8 @@ correctness. `[Fintype N]` and `[DecidableEq G]` are required only by `IsAllocat
 * Nisan et al., *Algorithmic Game Theory*, Chapter 11
 -/
 
+@[expose] public section
+
 open Finset
 
 namespace SocialChoice
@@ -42,7 +43,7 @@ namespace Indivisible
 
     This is a plain function type alias. The partition property is stated separately
     in `IsAllocation`, keeping structure and assumptions decoupled. -/
-def Allocation (N G : Type*) := N → Finset G
+abbrev Allocation (N G : Type*) := N → Finset G
 
 /-! ### Complete allocation (partition) -/
 

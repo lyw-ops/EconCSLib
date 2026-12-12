@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.FinitePayoff
-
-@[expose] public section
 
 /-!
 # Exact finite truncation from complete kernel-arena prefixes
@@ -49,6 +48,8 @@ needs all of the following downstream adapters:
 Those adapters are presentation- and payoff-specific.  They are deliberately
 not invented as data or assumptions in this measure-free algorithm module.
 -/
+
+@[expose] public section
 
 namespace KernelArena
 

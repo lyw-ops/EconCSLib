@@ -94,21 +94,21 @@
       "checks": "One step reaches the terminal. Additional fuel leaves its history unchanged.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/TerminalStoppedExecution.lean",
-        "sha256": "5c6743d95766c2638e224433234e93cfba67e3d62687f5389969408d5cbc3714"
+        "sha256": "93552750856582a3deaa4d6dcb2ffb14650e82dbfdeb3ced40049ec049b90c12"
       }
     },
     {
       "checks": "Exact finite laws distinguish two policies. The probability of unfinished play falls from one through one half to zero.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/RandomTermination.lean",
-        "sha256": "99e87d0dc6e97744cf2b716a637d4951bf3692e0674e2bf93efb04d15f830c21"
+        "sha256": "175c7b2d23240ca674f3c5472550b5a55452096a9b1825bc84a8a50c0abd7e6e"
       }
     },
     {
       "checks": "A terminal mover label creates no pure or behavioral strategy obligation.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/TerminalMoverIgnored.lean",
-        "sha256": "657875183403b29614949cd6323ef1f2411c66a26e7d55b8030d1cc5f9ccb379"
+        "sha256": "54c97cd135803f21dc2d0883786a1413362ed6175f8450bb2e04106f25af68c3"
       }
     }
   ]

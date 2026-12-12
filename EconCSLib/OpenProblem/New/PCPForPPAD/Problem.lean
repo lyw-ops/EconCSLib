@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -12,11 +13,11 @@ public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Basic.Real.Basic
 
-@[expose] public section
-
 /-!
 # 15. PCP for PPAD
 -/
+
+@[expose] public section
 
 
 
@@ -82,6 +83,7 @@ def GeneralizedGate.IsSatisfied {Node : Type*}
 /-- Exactly one producer per node. Inputs may refer to any node, including the current
 node; this is not an acyclic arithmetic circuit. -/
 structure GeneralizedCircuit (nodes : ℕ) where
+  /-- Gate constraint at each circuit node. -/
   gate : Fin nodes → GeneralizedGate (Fin nodes)
   parameters_valid : ∀ i, (gate i).ParametersValid
 
@@ -98,6 +100,7 @@ noncomputable def IsApproximateSolution {nodes : ℕ} (ε δ : ℝ)
   (∀ i, 0 ≤ x i ∧ x i ≤ 1) ∧
     ((violatedGates ε circuit x).card : ℝ) ≤ δ * (nodes : ℝ)
 
+/-- Generalized circuit packaged with its dimensions. -/
 abbrev GeneralizedCircuitInput := Σ nodes : ℕ, GeneralizedCircuit nodes
 
 end EconCSLib.OpenProblem.New.EconCSBench.PCPForPPAD

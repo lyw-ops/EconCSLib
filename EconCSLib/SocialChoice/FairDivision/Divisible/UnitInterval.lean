@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -14,8 +15,6 @@ public import Mathlib.Topology.Order.LeftRightLim
 public import Mathlib.Topology.Order.OrderClosed
 public import Mathlib.Tactic.Linarith
 
-@[expose] public section
-
 /-!
 # EconCSLib.SocialChoice.FairDivision.Divisible.UnitInterval
 
@@ -25,6 +24,8 @@ This file collects reusable facts that are needed by multiple cake-cutting proof
 the algorithm files focused on their allocation arguments rather than duplicating basic
 measure-continuity infrastructure.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped unitInterval

@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -24,11 +25,11 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 
-@[expose] public section
-
 /-!
 # 09. Informational substitutes and complements
 -/
+
+@[expose] public section
 
 
 
@@ -168,9 +169,11 @@ structure SignalDisclosure
     (Signal : SignalIndex → Type uSignal)
     [Fintype SignalIndex] [DecidableEq SignalIndex]
     [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] where
+  /-- Possible reports of the disclosure. -/
   Output : Type (max uSignalIndex uSignal)
   [outputFintype : Fintype Output]
   [outputDecidableEq : DecidableEq Output]
+  /-- Distribution of reports given the realized signal profile. -/
   kernel :
     SignalProfile SignalIndex Signal →
       Lottery ℝ Output
@@ -191,8 +194,10 @@ structure GeneralSignalDisclosure
     (Signal : SignalIndex → Type uSignal)
     [Fintype SignalIndex] [DecidableEq SignalIndex]
     [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] where
+  /-- Output space of the general disclosure. -/
   Output : Type (max uSignalIndex uSignal)
   [outputMeasurableSpace : MeasurableSpace Output]
+  /-- Conditional measure on outputs for each signal profile. -/
   kernel : SignalProfile SignalIndex Signal → Measure Output
   kernel_isProbability : ∀ input, IsProbabilityMeasure (kernel input)
 
@@ -281,7 +286,7 @@ def SignalDisclosure.IsDeterministicOn
 values outside `S`. -/
 noncomputable def maskedSignalProfile
     {SignalIndex : Type*} {Signal : SignalIndex → Type*}
-    [Fintype SignalIndex] [DecidableEq SignalIndex]
+    [DecidableEq SignalIndex]
     [∀ i, Nonempty (Signal i)]
     (S : Finset SignalIndex)
     (input : SignalProfile SignalIndex Signal) :
@@ -550,6 +555,7 @@ def IsWeakSubstitutes
     (source : FiniteBayesianInformation State SignalIndex Signal) : Prop :=
   IsLatticeSubmodular (weakSignalValue source)
 
+/-- The value of observing whole signals is supermodular on the subset lattice. -/
 def IsWeakComplements
     {State SignalIndex : Type*} {Signal : SignalIndex → Type*}
     [Fintype State] [Fintype SignalIndex] [DecidableEq SignalIndex]
@@ -574,6 +580,7 @@ def IsModerateSubstitutes
           disclosureWithWholeValue source B disclosure -
             disclosureValue source disclosure
 
+/-- Complementarity for deterministic intermediate disclosures in the Blackwell order. -/
 def IsModerateComplements
     {State SignalIndex : Type*} {Signal : SignalIndex → Type*}
     [Fintype State] [Fintype SignalIndex] [DecidableEq SignalIndex]
@@ -668,15 +675,22 @@ namespace EconCSLib.OpenProblem.New.EconCSBench.InformationalSubstitutesCompleme
 /-- Nonempty finite state and signal alphabets, allowing zero base signals. Dimensions are
 input data, not permission to choose a different program. -/
 structure InformationAlphabet where
+  /-- Number of states of nature. -/
   states : ℕ
   states_pos : 0 < states
+  /-- Number of signals. -/
   signals : ℕ
+  /-- Number of outcomes of each signal. -/
   signalCard : Fin signals → ℕ
   signalCard_pos : ∀ i, 0 < signalCard i
 
+/-- State space indexed by the alphabet. -/
 abbrev InformationAlphabet.State (a : InformationAlphabet) := Fin a.states
+/-- Indices of signals in the alphabet. -/
 abbrev InformationAlphabet.Index (a : InformationAlphabet) := Fin a.signals
+/-- Possible values of signal `i`. -/
 abbrev InformationAlphabet.Signal (a : InformationAlphabet) (i : a.Index) := Fin (a.signalCard i)
+/-- One realized value for every signal. -/
 abbrev InformationAlphabet.Profile (a : InformationAlphabet) := ∀ i : a.Index, a.Signal i
 
 instance (a : InformationAlphabet) : Nonempty a.State := ⟨⟨0, a.states_pos⟩⟩
@@ -733,6 +747,7 @@ inductive ScoreExpression (State : Type)
   | xlogx (state : State)
   deriving Repr
 
+/-- Interpret a score expression on the probability simplex. -/
 noncomputable def ScoreExpression.evaluate {State : Type} :
     ScoreExpression State → (State → ℝ) → ℝ
   | .constant q, _ => (q : ℝ)
@@ -750,9 +765,13 @@ def IsConvexScoreExpression {State : Type} [Fintype State]
       G.evaluate (fun e => t * p e + (1 - t) * q e) ≤
         t * G.evaluate p + (1 - t) * G.evaluate q
 
+/-- Finite information instance with a rationally encoded prior and score expression. -/
 structure RationalInformationInput where
+  /-- Cardinalities of the state and signal spaces. -/
   alphabet : InformationAlphabet
+  /-- Prior over states and signal realizations. -/
   prior : Lottery ℚ (alphabet.State × alphabet.Profile)
+  /-- Expression defining the scoring rule. -/
   score : ScoreExpression alphabet.State
   convex : IsConvexScoreExpression score
 
@@ -785,9 +804,11 @@ def finiteProfiles : (n : ℕ) → (card : Fin n → ℕ) →
 def InformationAlphabet.profiles (a : InformationAlphabet) : List a.Profile :=
   finiteProfiles a.signals a.signalCard
 
+/-- Serialize a signal realization in index order. -/
 def InformationAlphabet.profileAtoms (a : InformationAlphabet) (v : a.Profile) : List Atom :=
   List.ofFn fun i : a.Index => .integer (Int.ofNat (v i).val)
 
+/-- Numeric identifier of the property being tested. -/
 def propertyTag : InformationalProperty → ℕ
   | .weakSubstitutes => 0
   | .weakComplements => 1
@@ -806,18 +827,23 @@ def RationalInformationInput.atoms (I : RationalInformationInput)
   List.ofFn (fun i : a.Index => .integer (Int.ofNat (a.signalCard i))) ++
   (List.ofFn (fun e : a.State =>
     a.profiles.flatMap (fun v =>
-      [.integer (Int.ofNat e.val)] ++ a.profileAtoms v ++ [.rational (I.prior.val (e, v))]))).flatten ++
+      [.integer (Int.ofNat e.val)] ++ a.profileAtoms v ++ [.rational (I.prior.val (e,
+        v))]))).flatten ++
   I.score.atoms
 
+/-- Encode the information instance together with the requested property. -/
 def RationalInformationInput.code (I : RationalInformationInput)
     (property : InformationalProperty) : Code := tableCode (I.atoms property)
 
 /-- Finite rational kernel data. Normalization proofs are not machine output; the solution
 relation checks that the encoded table is valid. -/
 structure RationalGarbling (a : InformationAlphabet) where
+  /-- Number of possible garbled reports. -/
   reports : ℕ
+  /-- Rational lottery over reports for each signal realization. -/
   kernel : a.Profile → Lottery ℚ (Fin reports)
 
+/-- Interpret the rational garbling as a disclosure. -/
 noncomputable def RationalGarbling.disclosure {a : InformationAlphabet}
     (g : RationalGarbling a) : SignalDisclosure a.Index a.Signal where
   Output := Fin g.reports
@@ -833,6 +859,7 @@ inductive CertificationOutput (a : InformationAlphabet)
 private def subsetAtoms {a : InformationAlphabet} (S : Finset a.Index) : List Atom :=
   List.ofFn fun i : a.Index => .bit (decide (i ∈ S))
 
+/-- Data words representing a certification output. -/
 @[no_expose] def CertificationOutput.atoms {a : InformationAlphabet} :
     CertificationOutput a → List Atom
   | .accept => [.integer 0]
@@ -844,6 +871,7 @@ private def subsetAtoms {a : InformationAlphabet} (S : Finset a.Index) : List At
       a.profiles.flatMap (fun v => a.profileAtoms v ++
         List.ofFn (fun r : Fin g.reports => .rational ((g.kernel v).val r)))
 
+/-- Serialize the certification output. -/
 def CertificationOutput.code {a : InformationAlphabet}
     (o : CertificationOutput a) : Code := tableCode o.atoms
 
@@ -914,16 +942,24 @@ structure PosteriorGeometry
     (State SignalIndex : Type*) (Signal : SignalIndex → Type*)
     [Fintype State] [Fintype SignalIndex] [DecidableEq SignalIndex]
     [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] where
+  /-- Expected score as a function of the posterior. -/
   score : SimplexExpectedScore State
+  /-- Mass of observing the specified coordinates of a profile. -/
   wholeMass : Finset SignalIndex → SignalProfile SignalIndex Signal → ℝ
+  /-- Posterior given the observed whole signals. -/
   wholePosterior : Finset SignalIndex → SignalProfile SignalIndex Signal → State → ℝ
+  /-- Distribution of reports from a disclosure. -/
   disclosureLaw : (d : GeneralSignalDisclosure SignalIndex Signal) → Measure d.Output
+  /-- Posterior conditional on a disclosure report. -/
   disclosurePosterior : (d : GeneralSignalDisclosure SignalIndex Signal) → d.Output → State → ℝ
+  /-- Joint law of the disclosure and the specified whole signals. -/
   withWholeLaw : Finset SignalIndex → (d : GeneralSignalDisclosure SignalIndex Signal) →
     SignalProfile SignalIndex Signal → Measure d.Output
+  /-- Posterior conditional on both observations. -/
   withWholePosterior : Finset SignalIndex → (d : GeneralSignalDisclosure SignalIndex Signal) →
     SignalProfile SignalIndex Signal → d.Output → State → ℝ
 
+/-- Collect posterior laws and scores induced by the source. -/
 noncomputable def posteriorGeometry
     {State SignalIndex : Type*} {Signal : SignalIndex → Type*}
     [Fintype State] [Fintype SignalIndex] [DecidableEq SignalIndex]
@@ -975,6 +1011,7 @@ def StructuralCharacterizationQuestion (scope : SourceScope)
       (criterion State SignalIndex Signal source.jointPrior
           (fun p => source.score p.1) ↔ HasInformationalProperty source property)
 
+/-- Criterion phrased in terms of the geometry of posterior beliefs. -/
 abbrev PosteriorGeometricCriterion :=
   ∀ (State SignalIndex : Type) (Signal : SignalIndex → Type)
     [Fintype State] [Nonempty State]
@@ -1021,6 +1058,7 @@ certificate; a semantic accept tag alone is insufficient.
 namespace EconCSLib.OpenProblem.New.EconCSBench.InformationalSubstitutesComplements
 open WordRAM.FiniteData
 
+/-- Word RAM verifier for positive information certificates. -/
 abbrev PositiveInformationVerifier := WordRAM.Certificates.Verifier
 
 /-- The fixed executable checker may accept only mathematically positive inputs. -/
@@ -1043,11 +1081,13 @@ inductive CheckedCertificationOutput (alphabet : InformationAlphabet)
   | positive (certificate : Code)
   | negative (counterexample : CertificationOutput alphabet)
 
+/-- Encode a proposed decision and its certificate. -/
 def CheckedCertificationOutput.code {alphabet : InformationAlphabet} :
     CheckedCertificationOutput alphabet → Code
   | .positive certificate => true :: certificate
   | .negative counterexample => false :: counterexample.code
 
+/-- The encoded decision meets the verification requirements for this instance. -/
 def CheckedCertificationOutput.Valid (verifier : PositiveInformationVerifier)
     (property : InformationalProperty) (I : RationalInformationInput) :
     CheckedCertificationOutput I.alphabet → Prop

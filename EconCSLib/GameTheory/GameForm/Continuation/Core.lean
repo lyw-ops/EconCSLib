@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.GameForm.Basic
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.GameForm.Continuation.Core
@@ -20,6 +19,8 @@ The root predicate carries the caller's interpretation. A representation-aware
 client must identify lawful subgames before using these results as standard
 subgame-perfect equilibrium theorems.
 -/
+
+@[expose] public section
 
 universe uN uS uR uO uV
 

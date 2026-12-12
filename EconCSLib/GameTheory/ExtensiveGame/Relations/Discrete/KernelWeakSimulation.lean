@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.KernelTrajectory
 public import EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.Morphism
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.StochasticExecution
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.KernelWeakSimulation
@@ -46,6 +45,8 @@ unfolding.
 * `toSupportWeakSimulation_progressing` — every matched macro step uses at
   least one target transition.
 -/
+
+@[expose] public section
 
 namespace KernelArena
 

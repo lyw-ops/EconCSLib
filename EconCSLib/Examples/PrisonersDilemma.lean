@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.Checker
 public import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
 public import Mathlib.Data.Fintype.Pi
-
-@[expose] public section
 
 /-!
 # EconCSLib.Examples.PrisonersDilemma
@@ -47,6 +46,8 @@ making all types explicit so that `decide +kernel` can synthesize `Decidable` in
 `decide +kernel` to synthesize `Decidable` over profiles.
 -/
 
+@[expose] public section
+
 /-- The two moves in the Prisoner's Dilemma. -/
 inductive PDMove | Cooperate | Defect
   deriving DecidableEq, Repr
@@ -72,7 +73,7 @@ def PD : StrategicGame (Fin 2) ℕ where
 /-- T4a: Defect is weakly dominant for both players.
     Proof: expose concrete types via `show`, then decide by exhaustive computation. -/
 theorem pd_defect_weakly_dominant : ∀ i : Fin 2, IsWeaklyDominant PD i Defect := by
-  show ∀ (i : Fin 2) (s' : PDMove) (σ : Fin 2 → PDMove),
+  change ∀ (i : Fin 2) (s' : PDMove) (σ : Fin 2 → PDMove),
     PD.payoff (deviate σ i s') i ≤ PD.payoff (deviate σ i PDMove.Defect) i
   decide +kernel
 
@@ -83,7 +84,7 @@ theorem pd_defect_nash : IsNashEquilibrium PD (fun _ => Defect) :=
 /-- T4c: (Defect, Defect) is the *unique* pure Nash equilibrium. -/
 theorem pd_nash_unique : ∀ σ : PD.Profile,
     IsNashEquilibrium PD σ → σ = fun _ => Defect := by
-  show ∀ (σ : Fin 2 → PDMove),
+  change ∀ (σ : Fin 2 → PDMove),
     (∀ (i : Fin 2) (s' : PDMove), PD.payoff (deviate σ i s') i ≤ PD.payoff σ i) →
     σ = fun _ => PDMove.Defect
   decide +kernel

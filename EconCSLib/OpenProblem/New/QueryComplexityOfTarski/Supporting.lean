@@ -1,18 +1,19 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.OpenProblem.New.QueryComplexityOfTarski.Problem
-
-@[expose] public section
 
 /-!
 # QueryComplexityOfTarski: supporting material
 
 Auxiliary definitions and lemmas for the problem statement.
 -/
+
+@[expose] public section
 
 section
 
@@ -28,6 +29,7 @@ namespace EconCSLib.OpenProblem.New.EconCSBench.QueryComplexityOfTarski
 
 open scoped BigOperators
 
+/-- Partial table of oracle answers indexed by grid points. -/
 abbrev QueryMemo (N d : ℕ) := Grid N d → Option (Grid N d)
 
 /-- Every cached answer agrees with the fixed oracle. -/
@@ -277,10 +279,11 @@ theorem fiberLottery_expectedValue {Seed I : Type*}
   · intro i _
     exact (integrable_const (g i)).indicator (hkey i)
 
-theorem fiber_integrable {Seed I : Type*} [MeasurableSpace Seed] [Fintype I]
+theorem fiber_integrable {Seed I : Type*} [MeasurableSpace Seed] [Finite I]
     (μ : Measure Seed) [IsProbabilityMeasure μ] (key : Seed → I)
     (hkey : ∀ i, MeasurableSet {seed | key seed = i}) (g : I → ℝ) :
     Integrable (fun seed => g (key seed)) μ := by
+  let := Fintype.ofFinite I
   classical
   have hs : Integrable (fun seed =>
       ∑ i, {seed | key seed = i}.indicator (fun _ => g i) seed) μ :=
@@ -315,6 +318,7 @@ abbrev PromisePerformance (N d : ℕ) (P : (Grid N d → Grid N d) → Prop) :=
   {f : Grid N d → Grid N d // P f} →
     Grid N d × Fin (Fintype.card (Grid N d) + 1)
 
+/-- Performance of the query tree on the promised inputs. -/
 def TarskiQueryTree.promisePerformance {N d : ℕ}
     (P : (Grid N d → Grid N d) → Prop) (tree : TarskiQueryTree N d) :
     PromisePerformance N d P := fun f =>
@@ -367,6 +371,7 @@ theorem promiseCompressedProgram_dominates {N d : ℕ} {Seed : Type*} [Nonempty 
   TarskiQueryTree.normalize_dominates_of_promisePerformance_eq
     (fiberRepresentative_key (fun seed => (program seed).promisePerformance P) seed) f hf
 
+/-- Finite lottery representing the randomized strategy on the promise domain. -/
 def promiseCompressedLottery {N d : ℕ} {Seed : Type*} [MeasurableSpace Seed]
     (P : (Grid N d → Grid N d) → Prop) (μ : Measure Seed) [IsProbabilityMeasure μ]
     (program : Seed → TarskiQueryTree N d)
@@ -375,7 +380,6 @@ def promiseCompressedLottery {N d : ℕ} {Seed : Type*} [MeasurableSpace Seed]
   fiberLottery μ (fun seed => (program seed).promisePerformance P)
     (fun key => (measurable_promisePerformance P program h) (measurableSet_singleton key))
 
-set_option backward.isDefEq.respectTransparency false in
 theorem promiseCompressedLottery_output_expectation {N d : ℕ} {Seed : Type*}
     [MeasurableSpace Seed] [Nonempty Seed]
     (P : (Grid N d → Grid N d) → Prop) (μ : Measure Seed) [IsProbabilityMeasure μ]
@@ -386,12 +390,13 @@ theorem promiseCompressedLottery_output_expectation {N d : ℕ} {Seed : Type*}
       g ((promiseCompressedProgram P program key).run f).1 =
         ∫ seed, g ((program seed).run f).1 ∂μ := by
   unfold promiseCompressedLottery
-  rw [fiberLottery_expectedValue]
+  erw [fiberLottery_expectedValue μ (fun seed => (program seed).promisePerformance P)
+    (fun key => (measurable_promisePerformance P program h) (measurableSet_singleton key))
+    (fun key => g ((promiseCompressedProgram P program key).run f).1)]
   apply integral_congr_ae
   filter_upwards [] with seed
   rw [(promiseCompressedProgram_dominates P program seed f hf).1]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem promiseCompressedLottery_expected_cost_le {N d : ℕ} {Seed : Type*}
     [MeasurableSpace Seed] [Nonempty Seed]
     (P : (Grid N d → Grid N d) → Prop) (μ : Measure Seed) [IsProbabilityMeasure μ]
@@ -403,7 +408,9 @@ theorem promiseCompressedLottery_expected_cost_le {N d : ℕ} {Seed : Type*}
       (((promiseCompressedProgram P program key).run f).2 : ℝ) ≤
         ∫ seed, (((program seed).run f).2 : ℝ) ∂μ := by
   unfold promiseCompressedLottery
-  rw [fiberLottery_expectedValue]
+  erw [fiberLottery_expectedValue μ (fun seed => (program seed).promisePerformance P)
+    (fun key => (measurable_promisePerformance P program h) (measurableSet_singleton key))
+    (fun key => (((promiseCompressedProgram P program key).run f).2 : ℝ))]
   apply integral_mono (fiber_integrable μ (fun seed => (program seed).promisePerformance P)
       (fun key => (measurable_promisePerformance P program h) (measurableSet_singleton key))
       (fun key => (((promiseCompressedProgram P program key).run f).2 : ℝ))) hfinite
@@ -425,8 +432,8 @@ theorem exists_finite_lottery_of_promised_measurable_seed_family {N d : ℕ} {Se
         Integrable (fun seed => (((program seed).run f).2 : ℝ)) μ →
           A.expectedQueryCount f ≤ ∫ seed, (((program seed).run f).2 : ℝ) ∂μ) ∧
       ∀ seed f, ((A.program seed).run f).2 ≤ Fintype.card (Grid N d) := by
-  letI : Nonempty Seed := nonempty_of_isProbabilityMeasure μ
-  letI : Nonempty (PromisePerformance N d P) :=
+  let : Nonempty Seed := nonempty_of_isProbabilityMeasure μ
+  let : Nonempty (PromisePerformance N d P) :=
     ⟨(program (Classical.choice (inferInstance : Nonempty Seed))).promisePerformance P⟩
   let L := promiseCompressedLottery P μ program h
   have hcard : Fintype.card (PromisePerformance N d P) - 1 + 1 =

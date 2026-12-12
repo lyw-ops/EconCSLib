@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Math.Probability.RationalIntervalUnion
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
-
-@[expose] public section
 
 /-!
 # Volume semantics of finite rational interval unions
@@ -22,6 +21,8 @@ The non-atomic measure remains the denotation. This module supplies an exact
 evaluator only for the finite event-description language defined by the pure
 module; it does not decide membership in an arbitrary real set.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped unitInterval

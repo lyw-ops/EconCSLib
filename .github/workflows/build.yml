@@ -48,31 +48,31 @@ jobs:
       - name: Build opt-in finite probability measure bridge
         run: lake build EconCSLib.Math.Probability.FiniteLaw.Measure
 
-      - name: Check Mathlib warnings across all modules
+      - name: Check Lean source policy, warnings and style across all modules
         run: |
           python3 -m unittest tests/test_check_mathlib_warnings.py
           python3 scripts/check_mathlib_warnings.py
-          lake env lean tests/SimplexWeights.lean
+          lake env lean -DwarningAsError=true tests/SimplexWeights.lean
 
       - name: Validate finite probability
         run: |
-          lake env lean tests/FiniteLawSmoke.lean
-          lake env lean tests/FiniteLawAudit.lean
-          lake env lean tests/FiniteLawMeasureSmoke.lean
-          lake env lean tests/FiniteLawClients.lean
+          lake env lean -DwarningAsError=true tests/FiniteLawSmoke.lean
+          lake env lean -DwarningAsError=true tests/FiniteLawAudit.lean
+          lake env lean -DwarningAsError=true tests/FiniteLawMeasureSmoke.lean
+          lake env lean -DwarningAsError=true tests/FiniteLawClients.lean
 
       - name: Validate exact finite absorbing chains
         run: |
-          lake env lean tests/FiniteMarkovChainSmoke.lean
-          lake env lean tests/FiniteMarkovChainAudit.lean
-          lake env lean tests/FiniteMarkovChainClients.lean
+          lake env lean -DwarningAsError=true tests/FiniteMarkovChainSmoke.lean
+          lake env lean -DwarningAsError=true tests/FiniteMarkovChainAudit.lean
+          lake env lean -DwarningAsError=true tests/FiniteMarkovChainClients.lean
 
       - name: Validate game forms and effective probability
         run: |
           lake build EconCSLib.GameTheory.GameForm.LimitSPE EconCSLib.Math.Probability.Effective.Analytic
-          lake env lean tests/GameFormClients.lean
-          lake env lean tests/GameFormLimit.lean
-          lake env lean tests/GameFormAudit.lean
+          lake env lean -DwarningAsError=true tests/GameFormClients.lean
+          lake env lean -DwarningAsError=true tests/GameFormLimit.lean
+          lake env lean -DwarningAsError=true tests/GameFormAudit.lean
 
       - name: Validate extensive-game modules and execution boundaries
         run: |
@@ -80,7 +80,7 @@ jobs:
           python3 scripts/build_efg_modules.py
           python3 scripts/check_efg_governance.py
           python3 scripts/check_efg_api_growth.py
-          lake env lean tests/ExtensiveGameClients.lean
+          lake env lean -DwarningAsError=true tests/ExtensiveGameClients.lean
           python3 scripts/check_efg_computability.py --skip-build
           python3 scripts/check_efg_axioms.py --skip-build
 

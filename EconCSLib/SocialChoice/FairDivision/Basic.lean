@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -11,8 +12,6 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Basic
-
-@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Basic
@@ -29,6 +28,8 @@ This file introduces:
 - the lift `ShareInstance.toInstance`, showing how fair division fits into the
   generic social-choice layer
 -/
+
+@[expose] public section
 
 namespace SocialChoice
 namespace FairDivision

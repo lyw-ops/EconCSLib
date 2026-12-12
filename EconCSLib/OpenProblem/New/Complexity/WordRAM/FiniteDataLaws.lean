@@ -1,18 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.OpenProblem.New.Complexity.WordRAM.FiniteData
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Data.Nat.Bitwise
-
-@[expose] public section
-
-
-
-section
 
 /-!
 # Unambiguous structural table codes
@@ -21,6 +16,10 @@ These laws validate the existing codec without changing its format or machine co
 Prefix uniqueness rules out interpreting one emitted table as different mathematical
 data.
 -/
+
+@[expose] public section
+section
+
 namespace EconCSLib.OpenProblem.New.WordRAM.FiniteData
 
 /-- Count the leading true bits and consume the terminating false bit. -/

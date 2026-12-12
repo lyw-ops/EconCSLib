@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.GameForm.Continuation.Simulation
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.GameForm.Continuation.Iso
@@ -19,6 +18,8 @@ view and inverse, then the composition laws and two-way transfer of
 The equivalence transports the declared-root predicate; it does not certify
 that those roots form a lawful subgame system.
 -/
+
+@[expose] public section
 
 universe uN uS uR uO uV
 

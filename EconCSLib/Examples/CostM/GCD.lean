@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Foundation.CostM
 public import Mathlib.Data.Nat.Init
 public import Mathlib.Data.Nat.Log
-
-@[expose] public section
 
 /-!
 # EconCSLib.Examples.CostM.GCD
@@ -35,6 +34,8 @@ the usual additive monoid. Sequential composition `>>=` adds counts via `+`,
 and the proof is structural induction on the second argument with `omega`
 closing the arithmetic step.
 -/
+
+@[expose] public section
 
 namespace GCD
 

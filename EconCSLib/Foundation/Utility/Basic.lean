@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -11,8 +12,6 @@ public import EconCSLib.Math.Simplex
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
-
-@[expose] public section
 
 /-!
 # EconCSLib.Foundation.Utility.Basic
@@ -35,13 +34,13 @@ Risk attitudes and their characterizations.
 * [MSZ] Chapter 2, Definitions 2.24–2.27
 -/
 
+@[expose] public section
+
 /-! ### Risk attitudes -/
 
 section RiskAttitude
 
 variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-set_option linter.unusedSectionVars false
-
 /-- A utility function is affine (linear + constant): `u(x) = a·x + b`.
     An agent with an affine utility function is risk neutral. [MSZ 2.24] -/
 def IsAffineUtility (u : 𝕜 → 𝕜) : Prop :=
@@ -54,6 +53,7 @@ def IsRiskNeutral {I : Type*} [Fintype I] (u : 𝕜 → 𝕜) : Prop :=
   ∀ (p : simplexWeights 𝕜 I) (x : I → 𝕜),
     u (wsum p x) = wsum p (u ∘ x)
 
+omit [IsStrictOrderedRing 𝕜] in
 /-- An affine utility function is risk neutral. [MSZ 2.27, easy direction] -/
 theorem IsAffineUtility.isRiskNeutral {I : Type*} [Fintype I] {u : 𝕜 → 𝕜}
     (h : IsAffineUtility u) : IsRiskNeutral (I := I) u := by
@@ -80,11 +80,11 @@ theorem IsRiskNeutral.isAffine {I : Type*} [Fintype I] [Nontrivial I] {u : 𝕜 
     have hL : wsum p f = t * a + (1 - t) * b := by
       change Lottery.expectedValue p f = _
       rw [Lottery.expectedValue_mix]
-      simp [Lottery.expectedValue_pure, f, hne.symm]
+      simp [f, hne.symm]
     have hR : wsum p (u ∘ f) = t * u a + (1 - t) * u b := by
       change Lottery.expectedValue p (u ∘ f) = _
       rw [Lottery.expectedValue_mix]
-      simp [Lottery.expectedValue_pure, Function.comp, f, hne.symm]
+      simp [Function.comp, f, hne.symm]
     rw [← hL, h p f, hR]
   -- Step 2: u(x) = (u 1 - u 0) · x + u 0 for all x
   refine ⟨u 1 - u 0, u 0, fun x => ?_⟩

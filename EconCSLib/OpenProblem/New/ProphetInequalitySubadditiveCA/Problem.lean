@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -11,11 +12,11 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 public import Mathlib.Probability.Independence.Basic
 
-@[expose] public section
-
 /-!
 # 17. Prophet inequalities for subadditive combinatorial auctions
 -/
+
+@[expose] public section
 
 
 
@@ -62,6 +63,7 @@ def RespectsValuationConvention {items : ℕ} (mode : ValuationConvention)
 /-- The literal domain need not be normalized, unlike the shared subadditive valuation
 type. Correlations between bundles are unrestricted. -/
 structure BuyerValuation (mode : ValuationConvention) (items : ℕ) where
+  /-- Value assigned to a bundle of items. -/
   val : ItemBundle items → ℝ
   nonnegative : ∀ S, 0 ≤ val S
   subadditive : ∀ S T : ItemBundle items,
@@ -109,6 +111,7 @@ def completeOPT {mode : ValuationConvention} {buyers items : ℕ}
 assumption. -/
 structure BayesianSubadditiveInstance
     (mode : ValuationConvention) (buyers items : ℕ) where
+  /-- Prior law of the buyers' valuations. -/
   prior : Measure (ValuationProfile mode buyers items)
   probability : IsProbabilityMeasure prior
   independent : iIndepFun
@@ -136,6 +139,7 @@ def IsStaticSubadditiveOutcome {mode : ValuationConvention} {buyers items : ℕ}
 seller-chosen selections must satisfy `HasLocalResponse`. -/
 structure StaticDemandRule {mode : ValuationConvention} {buyers items : ℕ}
     (price : ItemPrices items) where
+  /-- Result of the online allocation rule for the given profile and order. -/
   outcome : ValuationProfile mode buyers items → Equiv.Perm (Fin buyers) →
     PricingAllocation buyers items
   measurable : ∀ order, Measurable (fun v => outcome v order)
@@ -149,7 +153,8 @@ abbrev LocalResponse (mode : ValuationConvention) (buyers items : ℕ) :=
 
 /-- The same local response works for all profiles and orders. -/
 def HasLocalResponse {mode : ValuationConvention} {buyers items : ℕ}
-    {price : ItemPrices items} (rule : StaticDemandRule (mode := mode) (buyers := buyers) price) : Prop :=
+    {price : ItemPrices items} (rule : StaticDemandRule (mode := mode) (buyers :=
+      buyers) price) : Prop :=
   ∃ response : LocalResponse mode buyers items, ∀ v order t,
     (rule.outcome v order).val (order t) =
       response t (order t) (v (order t))

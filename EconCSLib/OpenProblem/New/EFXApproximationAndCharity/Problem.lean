@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -8,11 +9,11 @@ public import EconCSLib.OpenProblem.New.SharedConcepts.All
 public import EconCSLib.OpenProblem.New.Complexity.All
 public import EconCSLib.OpenProblem.Util.Answer
 
-@[expose] public section
-
 /-!
 # 06. EFX approximation, charity, and chores
 -/
+
+@[expose] public section
 
 
 

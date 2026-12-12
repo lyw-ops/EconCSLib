@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -8,8 +9,6 @@ public import Mathlib.Topology.Basic
 public import Mathlib.Topology.PartitionOfUnity
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import EconCSLib.Math.FixedPoint.Brouwer
-
-@[expose] public section
 
 /-!
 # EconCSLib.Math.FixedPoint.KKM
@@ -67,6 +66,8 @@ Applying `kkm_closed_cover` yields `x` with `φ j x = 1/n > 0` for every `j`, he
 * Stromquist, "How to Cut a Cake Fairly", *Amer. Math. Monthly* 87 (1980), pp. 640–644.
 * Su, "Rental Harmony: Sperner's Lemma in Fair Division", *Amer. Math. Monthly* 106 (1999).
 -/
+
+@[expose] public section
 
 open Set Finset
 

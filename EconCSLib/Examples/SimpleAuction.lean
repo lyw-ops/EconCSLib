@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -8,8 +9,6 @@ public import EconCSLib.GameTheory.StrategicGame.Dominance
 public import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Tactic.FinCases
-
-@[expose] public section
 
 /-!
 # EconCSLib.Examples.SimpleAuction
@@ -33,6 +32,8 @@ and `Function.update` reduces at constant indices.
 
 Concrete instance (n=4, v=(2,3)) is also verified by `decide +kernel`.
 -/
+
+@[expose] public section
 
 variable (n : ℕ) [NeZero n]
 
@@ -122,14 +123,14 @@ private instance (j : Fin 2) : DecidableEq ((Vickrey 4 v4).strategy j) :=
 
 /-- Direct `decide +kernel` verification: truthful is weakly dominant for player 0. -/
 theorem vickrey4_p0_dominant : IsWeaklyDominant (Vickrey 4 v4) 0 (v4 0) := by
-  show ∀ (s' : Fin 4) (b : Fin 2 → Fin 4),
+  change ∀ (s' : Fin 4) (b : Fin 2 → Fin 4),
     (Vickrey 4 v4).payoff (StrategicGame.deviate b 0 s') 0 ≤
       (Vickrey 4 v4).payoff (StrategicGame.deviate b 0 (v4 0)) 0
   decide +kernel
 
 /-- Direct `decide +kernel` verification: truthful is weakly dominant for player 1. -/
 theorem vickrey4_p1_dominant : IsWeaklyDominant (Vickrey 4 v4) 1 (v4 1) := by
-  show ∀ (s' : Fin 4) (b : Fin 2 → Fin 4),
+  change ∀ (s' : Fin 4) (b : Fin 2 → Fin 4),
     (Vickrey 4 v4).payoff (StrategicGame.deviate b 1 s') 1 ≤
       (Vickrey 4 v4).payoff (StrategicGame.deviate b 1 (v4 1)) 1
   decide +kernel

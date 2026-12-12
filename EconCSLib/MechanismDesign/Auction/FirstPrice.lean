@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.MechanismDesign.Auction.AuctionBasic
 public import EconCSLib.Foundation.OrderedGroup
-
-@[expose] public section
 
 /-!
 # EconCSLib.MechanismDesign.Auction.FirstPrice
@@ -54,6 +53,8 @@ element `a : U` (to construct distinct bid levels for the counterexample).
 * [Roughgarden, *Twenty Lectures on Algorithmic Game Theory*, Lecture 3]
 * Ma Jiajun, Wang Haocheng — original formalization in math-xmum/gametheory
 -/
+
+@[expose] public section
 
 variable {I : Type*} [Fintype I] [Nontrivial I] [DecidableEq I]
 variable {U : Type*} [AddCommGroup U] [LinearOrder U] [IsOrderedAddMonoid U]
@@ -138,13 +139,13 @@ theorem no_dominant_strategy (v : I → U) (i : I) (bi : U)
     exact hlt_bi
   -- Compute both payoffs
   have h1 : (game v).payoff (Function.update b i (bi - a)) i = v i - (bi - a) := by
-    show utility v (Function.update b i (bi - a)) i = _
+    change utility v (Function.update b i (bi - a)) i = _
     rw [show Function.update b i (bi - a) = b from by
       simp [b, Function.update_idem]]
     rw [utility_winner hi_wins_b]
     simp [b, Function.update_self]
   have h2 : (game v).payoff (Function.update b i bi) i = v i - bi := by
-    show utility v (Function.update b i bi) i = _
+    change utility v (Function.update b i bi) i = _
     rw [utility_winner hi_wins_bi]
     simp [Function.update_self]
   rw [h1, h2] at hwd
@@ -189,7 +190,8 @@ lemma game_eq_toStrategicGame (v : I → U) :
   Requires a positive element `a : U` to construct the counterexample profile. -/
 theorem mechanism_not_isDSIC (ha : ∃ a : U, 0 < a) :
     ¬ mechanism.isDSIC
-        (fun (w : I) (pay : I → U) (vals : I → U) (i : I) => if i = w then vals i - pay i else 0) := by
+        (fun (w : I) (pay : I → U) (vals : I → U) (i : I) => if i = w then vals i - pay i else 0) :=
+          by
   intro hDSIC
   obtain ⟨i, _, _⟩ := exists_pair_ne I
   have key : ∀ (b : I → U) (j : I),

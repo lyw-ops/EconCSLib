@@ -72,12 +72,12 @@ instance IsZeroSum.decidable [Add U] [Zero U] [DecidableEq U]
 
 | name | Minimal assumptions | Meaning |
 |------|--------------------|---------|
-| `IsZeroSum.decidable` | `[Add U] [Zero U] [DecidableEq U] [∀ i, Fintype (G.strategy i)]` | `IsZeroSum G` is `decide`/`native_decide`-checkable (§6). |
+| `IsZeroSum.decidable` | `[Add U] [Zero U] [DecidableEq U] [∀ i, Fintype (G.strategy i)]` | `IsZeroSum G` is `decide +kernel`-checkable (§6). |
 
 Here the pattern is even lighter: instead of a hand-written `isZeroSum : Bool`,
 the predicate `IsZeroSum G = ∀ σ, payoff σ 0 + payoff σ 1 = 0` is exposed as a
 `Decidable` *instance* via `Fintype.decidableForallFintype`. Once Lean has the
-instance, `decide` and `native_decide` work directly on `IsZeroSum G` with no
+instance, `decide` and `decide +kernel` work directly on `IsZeroSum G` with no
 extra bridge lemma — the `Decidable` instance *is* the bridge. Note the
 assumptions: only `[Add U] [Zero U] [DecidableEq U]`, far weaker than the
 ordered-field assumptions the zero-sum *theorems* (§6) require.
@@ -97,7 +97,7 @@ general theory.
 
 `PrisonersDilemma.lean`, `RockPaperScissors.lean`, and `SimpleAuction.lean`
 use `decide +kernel` to check concrete claims. `TicTacToe.lean` uses
-`native_decide` for the final board. Rational coordinates in
+`decide +kernel` for the final board. Rational coordinates in
 `simplexWeights ℚ` support exact computation and decidable equality.
 
 ---
@@ -125,7 +125,7 @@ recurring "ordered field" hypothesis across the whole mixed/zero-sum stack. It i
 the Mathlib-current replacement for the deprecated `[LinearOrderedField U]`. One
 body of definitions then instantiates at:
 
-- `U = ℚ` — decidable arithmetic, so `native_decide` can evaluate a concrete
+- `U = ℚ` — decidable arithmetic, so `decide +kernel` can evaluate a concrete
   mixed equilibrium (the `Examples/` story, §3);
 - `U = ℝ` — order completeness, needed for the Brouwer existence theorem (§5) and
   the Loomis minimax theorem (§6).
@@ -138,7 +138,7 @@ over players (expected payoff, mixed Nash) — never to the carrier types.
 
 ```lean
 abbrev MixedStrategy (G) (i) [Fintype (G.strategy i)] := simplexWeights U (G.strategy i)
-def MixedProfile (G) [∀ i, Fintype (G.strategy i)] := ∀ i, MixedStrategy G i
+abbrev MixedProfile (G) [∀ i, Fintype (G.strategy i)] := ∀ i, MixedStrategy G i
 ```
 
 | name | Minimal assumptions | Meaning |
@@ -234,7 +234,7 @@ the mixed-deviation form.
 
 - The two-layer pattern: `Prop` at minimal assumptions (§2) + `Bool`/`Decidable`
   once finiteness is available + a one-line bridge that is trivial by
-  construction. Decidability is the gateway to `native_decide`.
+  construction. Decidability is the gateway to `decide +kernel`.
 - One ordered-field hypothesis serves both the executable `ℚ` track and the
   existence `ℝ` track. Both use `simplexWeights`.
 - `[Fintype N]` enters exactly at `expectedPayoff`. Pure-deviation Nash equals

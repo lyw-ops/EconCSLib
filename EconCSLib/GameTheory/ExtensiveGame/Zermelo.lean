@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.GameTreeNE
 public import Mathlib.Algebra.Order.Ring.Rat
 public import Mathlib.Tactic.Linarith
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.Zermelo
@@ -59,6 +58,8 @@ Here we frame it as the special case of Kuhn's theorem where:
   Schachspiels*, Proceedings of the Fifth International Congress of Mathematicians
 * [MSZ] Maschler, Solan, Zamir, *Game Theory*, §3.6
 -/
+
+@[expose] public section
 
 namespace GameTree
 

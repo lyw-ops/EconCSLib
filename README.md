@@ -43,8 +43,10 @@ Worked examples live under [`EconCSLib/Examples/`](EconCSLib/Examples).
 Experimental open-problem interfaces under
 [`EconCSLib/OpenProblem/`](EconCSLib/OpenProblem) are opt-in.
 
-Run `python3 scripts/check_mathlib_warnings.py` to build all modules, including
-examples and open problems, and check for deprecated APIs and legacy imports.
+Run `python3 scripts/check_mathlib_warnings.py` with Python 3.11 or later to build
+every module and check warnings, imports, source options and style. See the
+[Lean style rules and API migration table](docs/design/lean-style-migration.md)
+for changes to module and declaration names.
 
 ## Documentation
 

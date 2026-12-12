@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -9,8 +10,6 @@ public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
-
-@[expose] public section
 
 /-!
 # Executable rational enclosures
@@ -30,6 +29,8 @@ The oracle operations split an addition or subtraction tolerance equally
 between their two inputs.  Scaling a nonzero oracle queries its input at
 `tolerance / |factor|`; scaling by zero returns the exact zero oracle.
 -/
+
+@[expose] public section
 
 namespace EffectiveProbability
 

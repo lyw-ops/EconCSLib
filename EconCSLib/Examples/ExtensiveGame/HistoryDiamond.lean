@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Structural.History
-
-@[expose] public section
 
 /-!
 # Merged endpoints retain distinct histories
@@ -14,6 +13,8 @@ public import EconCSLib.GameTheory.ExtensiveGame.Structural.History
 This regression witnesses that the Arena state model does not identify two
 typed histories merely because they end at the same world state.
 -/
+
+@[expose] public section
 
 namespace Examples.HistoryDiamond
 

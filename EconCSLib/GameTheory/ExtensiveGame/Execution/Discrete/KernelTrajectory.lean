@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.KernelArena
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.KernelTrajectory
@@ -44,6 +43,8 @@ its exact marginals, and is supported on pointwise-related traces.
 * `KernelArena.Simulation.PolicyMatch.traceObservableLaw_equivalent` — exact
   semantic equivalence of any related trace-observable laws.
 -/
+
+@[expose] public section
 
 namespace KernelArena
 
@@ -169,20 +170,20 @@ def stateLawCoupling
       (B.stateLawFrom targetPolicy horizon target) := by
   induction horizon generalizing source target with
   | zero =>
-      simpa only [stateLawFrom] using FiniteLaw.relCoupling_pure hrelated
+      simpa only [stateLawFrom] using FiniteLaw.relCouplingPure hrelated
   | succ horizon ih =>
       by_cases hsource : IsEmpty (A.Action source)
       · have htarget :
             IsEmpty (B.Action target) :=
           (matchPolicy.terminal_iff hrelated).mp hsource
         simp only [stateLawFrom]
-        simp [hsource, htarget]
-        exact FiniteLaw.relCoupling_pure hrelated
+        simp only [hsource, ↓reduceDIte, htarget]
+        exact FiniteLaw.relCouplingPure hrelated
       · have htarget :
             ¬ IsEmpty (B.Action target) :=
           (not_congr (matchPolicy.terminal_iff hrelated)).mp hsource
         simp only [stateLawFrom]
-        simp [hsource, htarget]
+        simp only [hsource, ↓reduceDIte, htarget]
         exact
           (matchPolicy.stepCoupling hrelated hsource htarget).bind
             (fun _ _ hnext => ih hnext)
@@ -200,7 +201,7 @@ def traceLawCoupling
       (B.traceLawFrom targetPolicy horizon target) := by
   induction horizon generalizing source target with
   | zero =>
-      apply FiniteLaw.relCoupling_pure
+      apply FiniteLaw.relCouplingPure
       exact List.Forall₂.cons hrelated List.Forall₂.nil
   | succ horizon ih =>
       by_cases hsource : IsEmpty (A.Action source)
@@ -208,14 +209,14 @@ def traceLawCoupling
             IsEmpty (B.Action target) :=
           (matchPolicy.terminal_iff hrelated).mp hsource
         simp only [traceLawFrom]
-        simp [hsource, htarget]
-        apply FiniteLaw.relCoupling_pure
+        simp only [hsource, ↓reduceDIte, htarget]
+        apply FiniteLaw.relCouplingPure
         exact List.Forall₂.cons hrelated List.Forall₂.nil
       · have htarget :
             ¬ IsEmpty (B.Action target) :=
           (not_congr (matchPolicy.terminal_iff hrelated)).mp hsource
         simp only [traceLawFrom]
-        simp [hsource, htarget]
+        simp only [hsource, ↓reduceDIte, htarget]
         exact
           (matchPolicy.stepCoupling hrelated hsource htarget).bind
             (fun _ _ hnext =>

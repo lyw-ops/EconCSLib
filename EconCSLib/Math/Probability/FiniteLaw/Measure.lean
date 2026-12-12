@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Math.Probability.FiniteLaw.Core
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Tactic.NormNum
-
-@[expose] public section
 
 /-!
 # Measure semantics of exact finite laws
@@ -32,6 +31,8 @@ finite support even when the observable is unbounded off that support.
 * `FiniteLaw.measure_eq_of_equivalent` and `equivalent_iff_measure_eq`;
 * `FiniteLaw.integrable_measure` and `integral_measure_eq_expectRat`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

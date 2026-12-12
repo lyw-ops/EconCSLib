@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -47,7 +48,7 @@ public import EconCSLib.Math.LinearProgramming.StrongComplementarity
 -- Math/FixedPoint
 public import EconCSLib.Math.FixedPoint.Scarf
 public import EconCSLib.Math.FixedPoint.Brouwer
-public import EconCSLib.Math.FixedPoint.Brouwer_product
+public import EconCSLib.Math.FixedPoint.BrouwerProduct
 public import EconCSLib.Math.FixedPoint.KKM
 
 -- Math/Minimax

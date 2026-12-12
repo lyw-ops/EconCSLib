@@ -1,17 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.OpenProblem.New.Complexity.WordRAM.PolynomialTime
 public import Mathlib.Data.Rat.Cast.Order
-
-@[expose] public section
-
-
-
-section
 
 /-!
 # Fixed finite representations of data tables
@@ -28,6 +23,9 @@ semantics.
 Each code bit occupies one machine word. An `L`-bit code has input capacity `L *
 wordWidth`; neither a large integer nor a whole table is packed into one word.
 -/
+
+@[expose] public section
+section
 
 namespace EconCSLib.OpenProblem.New.WordRAM.FiniteData
 

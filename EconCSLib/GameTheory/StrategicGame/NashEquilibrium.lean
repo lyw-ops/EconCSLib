@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.Dominance
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.NashEquilibrium
@@ -21,6 +20,8 @@ A profile is a pure Nash equilibrium if every player is playing a best response.
 
 * T3: `IsNashEquilibrium.of_dominant` — a dominant profile is Nash
 -/
+
+@[expose] public section
 
 variable {N U : Type*} [DecidableEq N] [Preorder U]
 

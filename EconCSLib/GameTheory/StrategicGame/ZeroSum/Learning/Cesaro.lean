@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.ZeroSum.Learning.FictitiousPlay
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.Learning.Cesaro
@@ -15,14 +14,15 @@ The realised cumulative payoff along a matrix-game play sequence. The
 knowledge blueprint records the Cesàro convergence target and its proof route.
 -/
 
-open Finset BigOperators Filter
+@[expose] public section
 
-set_option linter.unusedSectionVars false
+open Finset BigOperators Filter
 
 namespace MatrixGame
 
 universe u
-variable {I J : Type u} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J] [DecidableEq I] [DecidableEq J]
+variable {I J : Type u} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J] [DecidableEq I]
+    [DecidableEq J]
 
 /-- **Realised cumulative payoff** along a play sequence on `A`. -/
 noncomputable def realisedCumPayoff (A : MatrixGame I J ℝ) (iSeq : ℕ → I)

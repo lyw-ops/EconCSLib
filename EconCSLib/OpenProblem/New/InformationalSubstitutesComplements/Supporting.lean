@@ -1,18 +1,19 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.OpenProblem.New.InformationalSubstitutesComplements.Problem
-
-@[expose] public section
 
 /-!
 # InformationalSubstitutesComplements: supporting material
 
 Auxiliary definitions and lemmas for the problem statement.
 -/
+
+@[expose] public section
 
 section
 
@@ -89,7 +90,9 @@ structure BayesianNetworkRepresentation
     [Fintype State] [Fintype SignalIndex] [DecidableEq SignalIndex]
     [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)]
     (source : FiniteBayesianInformation State SignalIndex Signal) where
+  /-- Parents of each node in the representation of the source. -/
   parents : Option SignalIndex → Finset (Option SignalIndex)
+  /-- Probability of a node value conditional on its parents. -/
   localProbability :
     Option SignalIndex → InformationOutcome State Signal → ℝ
   nonnegative :
@@ -148,12 +151,15 @@ def NecessaryConditionQuestion (scope : SourceScope)
 def binaryStateTwoSignals : SourceScope := fun State SignalIndex _ => fun _ =>
   Fintype.card State = 2 ∧ Fintype.card SignalIndex = 2
 
+/-- Restrict the source to two states and binary signals. -/
 def binaryStateBinarySignals : SourceScope := fun State _ Signal => fun _ =>
   Fintype.card State = 2 ∧ ∀ i, Fintype.card (Signal i) = 2
 
+/-- Restrict the scoring rule to the logarithmic score. -/
 def logarithmicScoreSources : SourceScope := fun _ _ _ => fun source =>
   ScoresAgreeOnSimplex source.score logExpectedScore
 
+/-- Restrict the scoring rule to the quadratic score. -/
 def quadraticScoreSources : SourceScope := fun _ _ _ => fun source =>
   ScoresAgreeOnSimplex source.score quadraticExpectedScore
 
@@ -403,7 +409,7 @@ theorem convexScore_continuousOn_supportFace {E : Type*} [Fintype E]
   classical
   change ContinuousOn G (supportFace s)
   by_cases nonempty : s.Nonempty
-  · letI : Nonempty s := nonempty.to_subtype
+  · let : Nonempty s := nonempty.to_subtype
     have face_convex : ConvexOn ℝ (simplexWeights ℝ s) (fun x => G (faceEmbed s x)) := by
       apply (convex.comp_linearMap (faceEmbed s)).subset
       · intro x hx
@@ -460,7 +466,7 @@ theorem convexScore_measurable_on_simplex {E : Type*} [Fintype E]
       (g := fun _ => (0 : ℝ)) continuous_const.continuousOn (supportFace_measurableSet s)
       using 1
     funext p
-    simp [Set.piecewise, supportFace]
+    simp only [piecewise, supportFace, mem_ofPred_eq]
     split_ifs with hp
     · exact ite_eq_left hp
     · exact ite_eq_right hp
@@ -589,7 +595,8 @@ theorem disclosureWithWholeValue_relabel [∀ i, Nonempty (Signal i)]
   rintro ⟨observed, output⟩
   obtain ⟨old, rfl⟩ := labels.surjective output
   change disclosureWithWholeProbability source B (d.relabel labels) (observed, labels old) *
-      source.score (disclosureWithWholePosterior source B (d.relabel labels) (observed, labels old)) =
+      source.score (disclosureWithWholePosterior source B (d.relabel labels) (observed,
+        labels old)) =
     disclosureWithWholeProbability source B d (observed, labels.symm (labels old)) *
       source.score (disclosureWithWholePosterior source B d (observed, labels.symm (labels old)))
   rw [labels.symm_apply_apply]
@@ -719,7 +726,7 @@ theorem wholeSignalDisclosure_toGeneral [∀ i, Nonempty (Signal i)]
     (wholeSignalDisclosure (Signal := Signal) S).toGeneral =
       generalWholeSignalDisclosure S := by
   classical
-  letI : MeasurableSpace (SignalProfile SignalIndex Signal) := ⊤
+  let : MeasurableSpace (SignalProfile SignalIndex Signal) := ⊤
   unfold wholeSignalDisclosure SignalDisclosure.toGeneral generalWholeSignalDisclosure
   congr 1
   funext input
@@ -732,8 +739,8 @@ theorem IsBlackwellBelowOn.toGeneral
     (h : IsBlackwellBelowOn source less more) :
     IsGeneralBlackwellBelowOn source less.toGeneral more.toGeneral := by
   classical
-  letI : MeasurableSpace less.Output := ⊤
-  letI : MeasurableSpace more.Output := ⊤
+  let : MeasurableSpace less.Output := ⊤
+  let : MeasurableSpace more.Output := ⊤
   obtain ⟨garbling, hgarbling⟩ := h
   let K : Kernel more.Output less.Output :=
     Kernel.ofFunOfCountable (fun middle => lotteryMeasure (garbling middle))
@@ -753,14 +760,15 @@ theorem IsBlackwellBelowOn.toGeneral
   intro middle _
   change ENNReal.ofReal ((more.kernel input).val middle * (garbling middle).val output) =
     lotteryMeasure (garbling middle) {output} * ENNReal.ofReal ((more.kernel input).val middle)
-  rw [lotteryMeasure_singleton, ENNReal.ofReal_mul ((more.kernel input).property.1 middle), mul_comm]
+  rw [lotteryMeasure_singleton, ENNReal.ofReal_mul ((more.kernel input).property.1 middle),
+    mul_comm]
 
 /-- Each state-output law is finite, even for a continuous report alphabet. -/
 instance generalDisclosureStateMeasure_isFinite
     (source : FiniteBayesianInformation State SignalIndex Signal)
     (d : GeneralSignalDisclosure SignalIndex Signal) (e : State) :
     IsFiniteMeasure (generalDisclosureStateMeasure source d e) := by
-  letI : ∀ input, IsProbabilityMeasure (d.kernel input) := d.kernel_isProbability
+  let : ∀ input, IsProbabilityMeasure (d.kernel input) := d.kernel_isProbability
   constructor
   simp [generalDisclosureStateMeasure, _root_.sum_apply, _root_.smul_apply,
     ENNReal.sum_lt_top]
@@ -777,9 +785,10 @@ instance generalDisclosureMeasure_isFinite
 instance generalDisclosureWithWholeStateMeasure_isFinite [∀ i, Nonempty (Signal i)]
     (source : FiniteBayesianInformation State SignalIndex Signal) (B : Finset SignalIndex)
     (d : GeneralSignalDisclosure SignalIndex Signal) (observed : SignalProfile SignalIndex Signal)
-    (e : State) : IsFiniteMeasure (generalDisclosureWithWholeStateMeasure source B d observed e) := by
+    (e : State) : IsFiniteMeasure (generalDisclosureWithWholeStateMeasure source B d observed e) :=
+      by
   classical
-  letI : ∀ input, IsProbabilityMeasure (d.kernel input) := d.kernel_isProbability
+  let : ∀ input, IsProbabilityMeasure (d.kernel input) := d.kernel_isProbability
   constructor
   simp only [generalDisclosureWithWholeStateMeasure, _root_.sum_apply]
   apply ENNReal.sum_lt_top.mpr
@@ -801,7 +810,7 @@ theorem generalDisclosureStateMeasure_toGeneral_singleton
     generalDisclosureStateMeasure source d.toGeneral e {output} =
       ENNReal.ofReal (disclosureJointMass source d e output) := by
   classical
-  letI : MeasurableSpace d.Output := ⊤
+  let : MeasurableSpace d.Output := ⊤
   simp only [generalDisclosureStateMeasure, SignalDisclosure.toGeneral,
     _root_.sum_apply, _root_.smul_apply, smul_eq_mul, lotteryMeasure_singleton]
   rw [disclosureJointMass, ENNReal.ofReal_sum_of_nonneg
@@ -841,8 +850,8 @@ theorem generalDisclosureValue_toGeneral
     (d : SignalDisclosure SignalIndex Signal) :
     generalDisclosureValue source d.toGeneral = disclosureValue source d := by
   classical
-  letI : MeasurableSpace d.Output := ⊤
-  letI : ∀ e, IsFiniteMeasure (generalDisclosureStateMeasure source d.toGeneral e) :=
+  let : MeasurableSpace d.Output := ⊤
+  let : ∀ e, IsFiniteMeasure (generalDisclosureStateMeasure source d.toGeneral e) :=
     fun e => generalDisclosureStateMeasure_isFinite source d.toGeneral e
   unfold generalDisclosureValue generalDisclosurePosterior generalDisclosureMeasure
   rw [finite_posterior_integral]
@@ -879,11 +888,11 @@ theorem generalDisclosureWithWholeStateMeasure_toGeneral_singleton [∀ i, Nonem
     generalDisclosureWithWholeStateMeasure source B d.toGeneral observed e {output} =
       ENNReal.ofReal (disclosureWithWholeJointMass source B d e (observed, output)) := by
   classical
-  letI : MeasurableSpace d.Output := ⊤
+  let : MeasurableSpace d.Output := ⊤
   simp only [generalDisclosureWithWholeStateMeasure, _root_.sum_apply]
   rw [disclosureWithWholeJointMass, ENNReal.ofReal_sum_of_nonneg (fun input _ =>
     mul_nonneg (source.jointPrior.property.1 (e, input))
-      (by split_ifs; exact (d.kernel input).property.1 output; exact le_rfl))]
+      (by split_ifs <;> first | exact (d.kernel input).property.1 output | exact le_rfl))]
   apply Finset.sum_congr rfl
   intro input _
   by_cases h : maskedSignalProfile B input = observed
@@ -915,12 +924,12 @@ theorem generalDisclosureWithWholeValue_toGeneral [∀ i, Nonempty (Signal i)]
     generalDisclosureWithWholeValue source B d.toGeneral =
       disclosureWithWholeValue source B d := by
   classical
-  letI : MeasurableSpace d.Output := ⊤
+  let : MeasurableSpace d.Output := ⊤
   unfold generalDisclosureWithWholeValue disclosureWithWholeValue
   rw [Fintype.sum_prod_type]
   apply Finset.sum_congr rfl
   intro observed _
-  letI : ∀ e, IsFiniteMeasure
+  let : ∀ e, IsFiniteMeasure
       (generalDisclosureWithWholeStateMeasure source B d.toGeneral observed e) :=
     fun e => generalDisclosureWithWholeStateMeasure_isFinite source B d.toGeneral observed e
   unfold generalDisclosureWithWholePosterior generalDisclosureWithWholeMeasure
@@ -999,8 +1008,11 @@ certificate size must be established separately.
 namespace EconCSLib.OpenProblem.New.EconCSBench.InformationalSubstitutesComplements
 open WordRAM.FiniteData
 
+/-- Information problem with real-valued probabilities. -/
 structure RealInformationInput where
+  /-- Dimensions of the finite source. -/
   alphabet : InformationAlphabet
+  /-- Bayesian information and scoring rule on the given alphabet. -/
   source : FiniteBayesianInformation alphabet.State alphabet.Index alphabet.Signal
 
 /-- A mathematical certificate. General disclosures are not bitstreams that a machine may
@@ -1013,6 +1025,7 @@ inductive RealCertificationOutput (a : InformationAlphabet) : Type 1
   | strongViolation (A B : Finset a.Index)
       (disclosure : GeneralSignalDisclosure a.Index a.Signal)
 
+/-- The proposed real certificate is correct for the supplied source and property. -/
 noncomputable def RealCertificationOutput.Valid (I : RealInformationInput)
     (property : InformationalProperty) : RealCertificationOutput I.alphabet → Prop
   | .accept => HasInformationalProperty I.source property
@@ -1291,7 +1304,7 @@ variable {State Index : Type*} {Signal : Index → Type*}
 theorem generalDisclosureMeasure_isProbability (d : GeneralSignalDisclosure Index Signal) :
     IsProbabilityMeasure (generalDisclosureMeasure source d) := by
   classical
-  letI : ∀ input, IsProbabilityMeasure (d.kernel input) := d.kernel_isProbability
+  let : ∀ input, IsProbabilityMeasure (d.kernel input) := d.kernel_isProbability
   constructor
   simp only [generalDisclosureMeasure, generalDisclosureStateMeasure,
     _root_.sum_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
@@ -1314,7 +1327,8 @@ theorem jointPrior_le_signalProfileProbability (e : State)
 
 /-- Every state has zero joint mass at an unsupported full signal profile. -/
 theorem jointPrior_eq_zero_of_not_supported (e : State)
-    (input : SignalProfile Index Signal) (unsupported : ¬ 0 < signalProfileProbability source input) :
+    (input : SignalProfile Index Signal) (unsupported : ¬ 0 < signalProfileProbability source input)
+      :
     source.jointPrior.val (e, input) = 0 :=
   le_antisymm ((jointPrior_le_signalProfileProbability source e input).trans
     (le_of_not_gt unsupported)) (source.jointPrior.property.1 (e, input))
@@ -1488,7 +1502,8 @@ theorem weakSignalValue_score_congr (S : Finset Index)
 theorem disclosureValue_score_congr (d : SignalDisclosure Index Signal)
     (score : (State → ℝ) → ℝ) (agree : ScoresAgreeOnSimplex source.score score) :
     disclosureValue source d =
-      ∑ output, disclosureProbability source d output * score (disclosurePosterior source d output) := by
+      ∑ output, disclosureProbability source d output * score (disclosurePosterior source d
+        output) := by
   apply Finset.sum_congr rfl
   intro output _
   by_cases positive : 0 < disclosureProbability source d output
@@ -1592,7 +1607,7 @@ theorem FiniteBayesianInformation.nonemptyState : Nonempty State := by
   cases isEmpty_or_nonempty State with
   | inr nonempty => exact nonempty
   | inl empty =>
-      letI := empty
+      let := empty
       have impossible := source.jointPrior.property.2
       simp at impossible
 
@@ -1607,7 +1622,7 @@ theorem generalDisclosurePosterior_measurable (d : GeneralSignalDisclosure Index
 theorem generalDisclosureScore_integrable (d : GeneralSignalDisclosure Index Signal) :
     Integrable (fun output => source.score (generalDisclosurePosterior source d output))
       (generalDisclosureMeasure source d) := by
-  letI : Nonempty State := source.nonemptyState
+  let : Nonempty State := source.nonemptyState
   exact convexScore_integrable _ source.score source.convexOn_score _
     (generalDisclosurePosterior_measurable source d)
     (generalDisclosurePosterior_isProbabilityVector_ae source d)
@@ -1628,7 +1643,7 @@ theorem generalDisclosureWithWholeScore_integrable [∀ i, Nonempty (Signal i)]
     Integrable
       (fun output => source.score (generalDisclosureWithWholePosterior source B d observed output))
       (generalDisclosureWithWholeMeasure source B d observed) := by
-  letI : Nonempty State := source.nonemptyState
+  let : Nonempty State := source.nonemptyState
   exact convexScore_integrable _ source.score source.convexOn_score _
     (generalDisclosureWithWholePosterior_measurable source B d observed)
     (generalDisclosureWithWholePosterior_isProbabilityVector_ae source B d observed)
@@ -1763,7 +1778,8 @@ private theorem weightedFiber_factorization
     (a : SignalProfile Index Signal → ℝ) (nonnegative : ∀ input, 0 ≤ a input)
     (supported : ∀ input, ¬ 0 < signalProfileProbability source input → a input = 0)
     (x : SignalProfile Index Signal) :
-    (∑ input, if maskedSignalProfile S input = x then ENNReal.ofReal (a input) • d.kernel input else 0) =
+    (∑ input, if maskedSignalProfile S input = x then ENNReal.ofReal (a input) • d.kernel input else
+      0) =
       ENNReal.ofReal (∑ input, if maskedSignalProfile S input = x then a input else 0) •
         wholeFactorKernel source S d upper x := by
   classical
@@ -1801,10 +1817,11 @@ def groupReportMeasure (S : Finset Index) (d : GeneralSignalDisclosure Index Sig
     (x : SignalProfile Index Signal) : Measure d.Output :=
   ENNReal.ofReal (groupPriorMass source S x) • wholeFactorKernel source S d upper x
 
-set_option backward.isDefEq.respectTransparency false in
 instance groupReportMeasure_isFinite (S : Finset Index) (d : GeneralSignalDisclosure Index Signal)
     (upper : IsGeneralBlackwellBelowOn source d (generalWholeSignalDisclosure S))
     (x : SignalProfile Index Signal) : IsFiniteMeasure (groupReportMeasure source S d upper x) := by
+  let : IsProbabilityMeasure (wholeFactorKernel source S d upper x) :=
+    (wholeFactorKernel_isMarkov source S d upper).isProbabilityMeasure x
   constructor
   simp [groupReportMeasure, _root_.smul_apply]
 
@@ -1814,7 +1831,8 @@ theorem sum_groupReportMeasure (S : Finset Index) (d : GeneralSignalDisclosure I
     (∑ x, groupReportMeasure source S d upper x) = generalDisclosureMeasure source d := by
   have h := weightedSource_factorization source S d upper (signalProfileProbability source)
     (signalProfileProbability_nonnegative source)
-    (fun input hp => le_antisymm (le_of_not_gt hp) (signalProfileProbability_nonnegative source input))
+    (fun input hp => le_antisymm (le_of_not_gt hp) (signalProfileProbability_nonnegative source
+      input))
   change (∑ input, ENNReal.ofReal (signalProfileProbability source input) • d.kernel input) =
     ∑ x, groupReportMeasure source S d upper x at h
   rw [← h]
@@ -1828,9 +1846,11 @@ theorem wholeStateMeasure_grouped (S B : Finset Index) (d : GeneralSignalDisclos
     (upper : IsGeneralBlackwellBelowOn source d (generalWholeSignalDisclosure S))
     (e : State) (y : SignalProfile Index Signal) :
     generalDisclosureWithWholeStateMeasure source B d y e =
-      ∑ x, ENNReal.ofReal (groupJointMass source S B x e y) • wholeFactorKernel source S d upper x := by
+      ∑ x, ENNReal.ofReal (groupJointMass source S B x e y) • wholeFactorKernel source S d upper
+        x := by
   classical
-  let a := fun input => if maskedSignalProfile B input = y then source.jointPrior.val (e, input) else 0
+  let a := fun input => if maskedSignalProfile B input = y then source.jointPrior.val (e,
+      input) else 0
   have hnonnegative : ∀ input, 0 ≤ a input := by
     intro input
     dsimp [a]
@@ -1860,7 +1880,8 @@ theorem groupJointMass_le_prior (S B : Finset Index) (x : SignalProfile Index Si
 /-- The conditional table reproduces its joint masses, even at null S-labels. -/
 theorem groupConditional_mul_prior (S B : Finset Index) (x : SignalProfile Index Signal)
     (e : State) (y : SignalProfile Index Signal) :
-    groupConditional source S B x e y * groupPriorMass source S x = groupJointMass source S B x e y := by
+    groupConditional source S B x e y * groupPriorMass source S x = groupJointMass source S B x e
+      y := by
   by_cases hz : groupPriorMass source S x = 0
   · have hj : groupJointMass source S B x e y = 0 := by
       apply le_antisymm
@@ -1906,7 +1927,7 @@ private theorem rnDeriv_real_weightedSum {X Z : Type*} [Fintype X] [MeasurableSp
     (ν : Measure Z) [IsFiniteMeasure ν] (a : X → ℝ) (nonnegative : ∀ x, 0 ≤ a x) :
     (fun z => ((∑ x, ENNReal.ofReal (a x) • μ x).rnDeriv ν z).toReal) =ᵐ[ν]
       (fun z => ∑ x, a x * ((μ x).rnDeriv ν z).toReal) := by
-  letI : ∀ x, IsFiniteMeasure (ENNReal.ofReal (a x) • μ x) := fun x =>
+  let : ∀ x, IsFiniteMeasure (ENNReal.ofReal (a x) • μ x) := fun x =>
     ⟨by simp [_root_.smul_apply, ENNReal.mul_lt_top]⟩
   have scalars : ∀ x, (ENNReal.ofReal (a x) • μ x).rnDeriv ν =ᵐ[ν]
       ENNReal.ofReal (a x) • (μ x).rnDeriv ν :=
@@ -1924,9 +1945,9 @@ labels. -/
 def groupPosterior (S : Finset Index) (d : GeneralSignalDisclosure Index Signal)
     (upper : IsGeneralBlackwellBelowOn source d (generalWholeSignalDisclosure S))
     (output : d.Output) (x : SignalProfile Index Signal) : ℝ :=
-  ((groupReportMeasure source S d upper x).rnDeriv (generalDisclosureMeasure source d) output).toReal
+  ((groupReportMeasure source S d upper x).rnDeriv (generalDisclosureMeasure source d)
+    output).toReal
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Grouped posterior vectors are normalized almost everywhere. -/
 theorem groupPosterior_isProbabilityVector_ae (S : Finset Index)
     (d : GeneralSignalDisclosure Index Signal)
@@ -1953,7 +1974,6 @@ theorem groupPosterior_supported_ae (S : Finset Index)
     simp only [h, Pi.zero_apply, ENNReal.toReal_zero]
   · exact Filter.Eventually.of_forall (fun _ h => (hx h).elim)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Bayes plausibility for the grouped S-observation. -/
 theorem integral_groupPosterior (S : Finset Index) (d : GeneralSignalDisclosure Index Signal)
     (upper : IsGeneralBlackwellBelowOn source d (generalWholeSignalDisclosure S))
@@ -1964,6 +1984,8 @@ theorem integral_groupPosterior (S : Finset Index) (d : GeneralSignalDisclosure 
     rw [← sum_groupReportMeasure source S d upper]
     apply Measure.absolutelyContinuous_of_le
     exact Finset.single_le_sum (fun _ _ => Measure.zero_le _) (Finset.mem_univ x)
+  let : IsProbabilityMeasure (wholeFactorKernel source S d upper x) :=
+    (wholeFactorKernel_isMarkov source S d upper).isProbabilityMeasure x
   unfold groupPosterior
   rw [Measure.integral_toReal_rnDeriv hac]
   simp [Measure.real, groupReportMeasure, _root_.smul_apply,
@@ -1977,10 +1999,13 @@ theorem wholeStateDensity_groupConditional (S B : Finset Index)
     (e : State) (y : SignalProfile Index Signal) :
     (fun output => ((generalDisclosureWithWholeStateMeasure source B d y e).rnDeriv
       (generalDisclosureMeasure source d) output).toReal) =ᵐ[generalDisclosureMeasure source d]
-      (fun output => ∑ x, groupConditional source S B x e y * groupPosterior source S d upper output x) := by
+      (fun output => ∑ x, groupConditional source S B x e y * groupPosterior source S d upper output
+        x) := by
   rw [wholeStateMeasure_groupConditional source S B d upper e y]
-  exact rnDeriv_real_weightedSum (groupReportMeasure source S d upper) (generalDisclosureMeasure source d)
-    (fun x => groupConditional source S B x e y) (fun x => groupConditional_nonnegative source S B x e y)
+  exact rnDeriv_real_weightedSum (groupReportMeasure source S d upper) (generalDisclosureMeasure
+    source d)
+    (fun x => groupConditional source S B x e y) (fun x => groupConditional_nonnegative source S B x
+      e y)
 
 /-- Whole-observation/report density is the state marginal of the conditional table
 mixture. -/
@@ -2020,7 +2045,8 @@ theorem stateDensity_groupConditional (S B : Finset Index)
       (generalDisclosureMeasure source d) output).toReal) =ᵐ[generalDisclosureMeasure source d]
       (fun output => ∑ y, ∑ x,
         groupConditional source S B x e y * groupPosterior source S d upper output x) := by
-  have hsum := rnDeriv_real_finsetSum (fun y => generalDisclosureWithWholeStateMeasure source B d y e)
+  have hsum := rnDeriv_real_finsetSum (fun y => generalDisclosureWithWholeStateMeasure source B d y
+      e)
     (generalDisclosureMeasure source d) Finset.univ
   have hjoint := ae_all_iff.mpr (fun y => wholeStateDensity_groupConditional source S B d upper e y)
   filter_upwards [hsum, hjoint] with output hsum hjoint
@@ -2208,11 +2234,14 @@ theorem groupedMarginalFunctional_ae (S B : Finset Index)
     (d : GeneralSignalDisclosure Index Signal)
     (upper : IsGeneralBlackwellBelowOn source d (generalWholeSignalDisclosure S)) :
     (fun output => (∑ y, wholeScoreDensity source B d y output) -
-      source.score (generalDisclosurePosterior source d output)) =ᵐ[generalDisclosureMeasure source d]
-      (fun output => groupedMarginalFunctional source S B (groupPosterior source S d upper output)) := by
+      source.score (generalDisclosurePosterior source d output)) =ᵐ[generalDisclosureMeasure source
+        d]
+      (fun output => groupedMarginalFunctional source S B (groupPosterior source S d upper
+        output)) := by
   have hjoint := ae_all_iff.mpr (fun e => ae_all_iff.mpr
     (fun y => wholeStateDensity_groupConditional source S B d upper e y))
-  have hwhole := ae_all_iff.mpr (fun y => wholeProbabilityDensity_groupConditional source S B d upper y)
+  have hwhole := ae_all_iff.mpr (fun y => wholeProbabilityDensity_groupConditional source S B d
+      upper y)
   have hstate := ae_all_iff.mpr (fun e => stateDensity_groupConditional source S B d upper e)
   filter_upwards [hjoint, hwhole, hstate] with output hjoint hwhole hstate
   have hpost : generalDisclosurePosterior source d output =
@@ -2239,7 +2268,8 @@ theorem groupedMarginalFunctional_integrable (S B : Finset Index)
     Integrable (fun output => groupedMarginalFunctional source S B
       (groupPosterior source S d upper output)) (generalDisclosureMeasure source d) :=
   ((integrable_finsetSum _ (fun y _ => wholeScoreDensity_integrable source B d y)).sub
-    (generalDisclosureScore_integrable source d)).congr (groupedMarginalFunctional_ae source S B d upper)
+    (generalDisclosureScore_integrable source d)).congr (groupedMarginalFunctional_ae source S B d
+      upper)
 
 /-- Exact source-level H(q_S) representation of the general-disclosure marginal value. -/
 theorem generalDisclosureMarginal_grouped (S B : Finset Index)
@@ -2264,7 +2294,7 @@ section
 -/
 namespace EconCSLib.OpenProblem.New.EconCSBench.InformationalSubstitutesComplements.FiniteWitness
 open EconCSLib.OpenProblem.New.EconCSBench.InformationalSubstitutesComplements
-open MeasureTheory Classical
+open MeasureTheory
 open scoped BigOperators
 noncomputable section
 
@@ -2273,7 +2303,7 @@ variable {State Index : Type*} {Signal : Index → Type*}
   [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] [∀ i, Nonempty (Signal i)]
   (source : FiniteBayesianInformation State Index Signal)
 
-omit [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] in
+omit [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] [Fintype Index] in
 /-- Canonical masking has exactly the original SameOn equivalence classes. -/
 theorem masked_eq_iff_sameOn (S : Finset Index) (a b : SignalProfile Index Signal) :
     maskedSignalProfile S b = maskedSignalProfile S a ↔ SameOn S a b := by
@@ -2288,7 +2318,8 @@ theorem masked_eq_iff_sameOn (S : Finset Index) (a b : SignalProfile Index Signa
     · simp [maskedSignalProfile, hi]
 
 theorem observationProbability_groupPrior (S : Finset Index) (input : SignalProfile Index Signal) :
-    observationProbability source S input = groupPriorMass source S (maskedSignalProfile S input) := by
+    observationProbability source S input = groupPriorMass source S (maskedSignalProfile S input) :=
+      by
   classical
   unfold observationProbability groupPriorMass signalProfileProbability
   rw [Finset.sum_comm]
@@ -2330,7 +2361,8 @@ theorem sum_groupPrior_mul (S : Finset Index) (f : SignalProfile Index Signal �
 /-- Exact grouped-prior expression for the original whole-S value. -/
 theorem weakSignalValue_groupConditional (S B : Finset Index) :
     weakSignalValue source S =
-      ∑ x, groupPriorMass source S x * source.score (fun e => ∑ y, groupConditional source S B x e y) := by
+      ∑ x, groupPriorMass source S x * source.score (fun e => ∑ y, groupConditional source S B x e
+        y) := by
   rw [sum_groupPrior_mul]
   unfold weakSignalValue
   apply Finset.sum_congr rfl
@@ -2383,13 +2415,15 @@ theorem sameOn_union (S B : Finset Index) (a b : SignalProfile Index Signal) :
     SameOn (S ∪ B) a b ↔ SameOn S a b ∧ SameOn B a b := by
   constructor
   · intro h
-    exact ⟨fun i hi => h i (Finset.mem_union_left _ hi), fun i hi => h i (Finset.mem_union_right _ hi)⟩
+    exact ⟨fun i hi => h i (Finset.mem_union_left _ hi), fun i hi =>
+      h i (Finset.mem_union_right _ hi)⟩
   · rintro ⟨hs, hb⟩ i hi
     exact (Finset.mem_union.mp hi).elim (hs i) (hb i)
 
 theorem groupJointMass_at_observations (S B : Finset Index) (input : SignalProfile Index Signal)
     (e : State) :
     groupJointMass source S B (maskedSignalProfile S input) e (maskedSignalProfile B input) =
+      open scoped Classical in
       ∑ other, if SameOn (S ∪ B) input other then source.jointPrior.val (e, other) else 0 := by
   classical
   simp only [groupJointMass, masked_eq_iff_sameOn, sameOn_union, ite_and]
@@ -2566,7 +2600,7 @@ theorem exists_supported_input_of_group_positive (S : Finset Index)
   · exact ⟨input, by simpa only [hx, ite_true] using hinput, hx⟩
   · simp only [hx, ite_false, lt_self_iff_false] at hinput
 
-omit [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] in
+omit [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] [Fintype Index] in
 /-- Masking by a subset after S is the same as masking the original source. -/
 theorem maskedSignalProfile_subset_comp (C S : Finset Index) (subset : C ⊆ S)
     (input : SignalProfile Index Signal) :
@@ -2576,7 +2610,6 @@ theorem maskedSignalProfile_subset_comp (C S : Finset Index) (subset : C ⊆ S)
   · simp [maskedSignalProfile, hi, subset hi]
   · simp [maskedSignalProfile, hi]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The grouped posterior is supported in one recovered C-fiber almost everywhere. -/
 theorem groupPosterior_recovers_whole (C S : Finset Index) (subset : C ⊆ S)
     (d : GeneralSignalDisclosure Index Signal)
@@ -2586,10 +2619,10 @@ theorem groupPosterior_recovers_whole (C S : Finset Index) (subset : C ⊆ S)
       ∃ observed : SignalProfile Index Signal, ∀ x,
         0 < groupPosterior source S d upper output x → maskedSignalProfile C x = observed := by
   classical
-  letI : MeasurableSpace (SignalProfile Index Signal) := ⊤
+  let : MeasurableSpace (SignalProfile Index Signal) := ⊤
   rcases lower with ⟨κ, hκ, h⟩
-  letI := hκ
-  letI : MeasurableSingletonClass (generalWholeSignalDisclosure (Signal := Signal) C).Output := by
+  let := hκ
+  let : MeasurableSingletonClass (generalWholeSignalDisclosure (Signal := Signal) C).Output := by
     change @MeasurableSingletonClass (SignalProfile Index Signal) ⊤
     infer_instance
   have recovered : ∀ x,
@@ -2605,9 +2638,11 @@ theorem groupPosterior_recovers_whole (C S : Finset Index) (subset : C ⊆ S)
         (h input hi).symm
       rw [groupReportMeasure, Measure.comp_smul, hrow, hc]
       rw [← hix, maskedSignalProfile_subset_comp C S subset input]
+      rfl
     · have hz : ENNReal.ofReal (groupPriorMass source S x) = 0 :=
         ENNReal.ofReal_eq_zero.mpr (le_of_not_gt hx)
       simp [groupReportMeasure, hz]
+      rfl
   have hfiber := posterior_single_fiber_of_comp_eq_dirac (groupReportMeasure source S d upper)
     κ (maskedSignalProfile C) (fun x => ENNReal.ofReal (groupPriorMass source S x)) recovered
   rw [sum_groupReportMeasure] at hfiber
@@ -2672,7 +2707,8 @@ theorem exists_strict_grouped_posterior (S B : Finset Index)
     (upper : IsGeneralBlackwellBelowOn source d (generalWholeSignalDisclosure S))
     (lower : IsGeneralBlackwellBelowOn source (generalWholeSignalDisclosure (S ∩ B)) d)
     (sign : ℝ)
-    (strict : sign * ((generalDisclosureWithWholeValue source B d - generalDisclosureValue source d) -
+    (strict : sign * ((generalDisclosureWithWholeValue source B d - generalDisclosureValue source d)
+      -
       (weakSignalValue source (S ∪ B) - weakSignalValue source S)) < 0) :
     ∃ q : Lottery ℝ (SignalProfile Index Signal),
       (∀ x, groupPriorMass source S x = 0 → q.val x = 0) ∧
@@ -2756,6 +2792,7 @@ theorem exists_positive_split_scale (π q : Lottery ℝ X)
 
 /-- Chosen scale and domination needed by the actual stochastic rows. -/
 structure SplitData (π q : Lottery ℝ X) where
+  /-- Probability mass assigned to this observation. -/
   mass : ℝ
   positive : 0 < mass
   dominated : ∀ x, mass * q.val x ≤ π.val x
@@ -2960,16 +2997,19 @@ open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal
 noncomputable section
 
-variable {State Index : Type*} {Signal : Index → Type*}
-  [Fintype State] [Fintype Index] [DecidableEq Index]
-  [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] [∀ i, Nonempty (Signal i)]
-  (source : FiniteBayesianInformation State Index Signal)
+variable {Index : Type*} {Signal : Index → Type*}
 
+/-- Use the discrete measurable space for optional signal profiles. -/
 local instance : MeasurableSpace (Option (SignalProfile Index Signal)) := ⊤
 
 local instance : MeasurableSingletonClass (Option (SignalProfile Index Signal)) := by
   change @MeasurableSingletonClass (Option (SignalProfile Index Signal)) ⊤
   infer_instance
+
+variable {State : Type*}
+  [Fintype State] [Fintype Index] [DecidableEq Index]
+  [∀ i, Fintype (Signal i)] [∀ i, DecidableEq (Signal i)] [∀ i, Nonempty (Signal i)]
+  (source : FiniteBayesianInformation State Index Signal)
 
 /-- Feed only the permitted S-observation into the finite splitting channel. -/
 def splitDisclosure (S : Finset Index) {q : Lottery ℝ (SignalProfile Index Signal)}
@@ -2983,7 +3023,8 @@ theorem splitDisclosure_below_whole (S : Finset Index) {q : Lottery ℝ (SignalP
     IsBlackwellBelowOn source (splitDisclosure source S s) (wholeSignalDisclosure S) := by
   refine ⟨s.kernel, fun input _ output => ?_⟩
   change (s.kernel (maskedSignalProfile S input)).val output =
-    ∑ middle, (Lottery.pure (𝕜 := ℝ) (maskedSignalProfile S input)).val middle * (s.kernel middle).val output
+    ∑ middle, (Lottery.pure (𝕜 := ℝ) (maskedSignalProfile S input)).val middle *
+      (s.kernel middle).val output
   simp [stdSimplex.pure]
 
 /-- Recover the coarse observation without learning source signals outside S. -/
@@ -2992,7 +3033,8 @@ theorem whole_below_splitDisclosure (C S : Finset Index) (subset : C ⊆ S)
     (c : SignalProfile Index Signal)
     (fiber : ∀ x, 0 < q.val x → maskedSignalProfile C x = c) :
     IsBlackwellBelowOn source (wholeSignalDisclosure C) (splitDisclosure source S s) := by
-  refine ⟨fun output => Lottery.pure (recover (maskedSignalProfile C) c output), fun input _ observed => ?_⟩
+  refine ⟨fun output => Lottery.pure (recover (maskedSignalProfile C) c output),
+    fun input _ observed => ?_⟩
   have h := s.recovers (maskedSignalProfile C) c fiber (maskedSignalProfile S input) observed
   rw [maskedSignalProfile_subset_comp C S subset] at h
   exact h.symm
@@ -3000,7 +3042,8 @@ theorem whole_below_splitDisclosure (C S : Finset Index) (subset : C ⊆ S)
 /-- The embedded disclosure has the required original general-model upper witness. -/
 theorem splitDisclosure_general_below_whole (S : Finset Index)
     {q : Lottery ℝ (SignalProfile Index Signal)} (s : SplitData (groupPrior source S) q) :
-    IsGeneralBlackwellBelowOn source (splitDisclosure source S s).toGeneral (generalWholeSignalDisclosure S) := by
+    IsGeneralBlackwellBelowOn source (splitDisclosure source S s).toGeneral
+      (generalWholeSignalDisclosure S) := by
   have h := (splitDisclosure_below_whole source S s).toGeneral
   simpa only [wholeSignalDisclosure_toGeneral] using h
 
@@ -3017,7 +3060,8 @@ theorem splitDisclosure_groupReportMeasure (S : Finset Index)
     have hrow : wholeFactorKernel source S (splitDisclosure source S s).toGeneral upper x =
         lotteryMeasure (s.kernel x) := by
       rw [← hix]
-      exact (kernel_eq_wholeFactorKernel source S (splitDisclosure source S s).toGeneral upper input hi).symm
+      exact (kernel_eq_wholeFactorKernel source S (splitDisclosure source S s).toGeneral upper input
+        hi).symm
     rw [groupReportMeasure, hrow]
     rfl
   · have hz : ENNReal.ofReal (groupPriorMass source S x) = 0 :=
@@ -3035,12 +3079,12 @@ theorem splitDisclosure_marginal_value (S B : Finset Index)
   let d := (splitDisclosure source S s).toGeneral
   have upper := splitDisclosure_general_below_whole source S s
   let μ := groupReportMeasure source S d upper
-  letI : ∀ x, IsFiniteMeasure (groupReportMeasure source S d upper x) :=
+  let : ∀ x, IsFiniteMeasure (groupReportMeasure source S d upper x) :=
     fun x => groupReportMeasure_isFinite source S d upper x
-  letI : ∀ x, IsFiniteMeasure (μ x) :=
+  let : ∀ x, IsFiniteMeasure (μ x) :=
     fun x => groupReportMeasure_isFinite source S d upper x
-  letI : Fintype d.Output := show Fintype (Option (SignalProfile Index Signal)) from inferInstance
-  letI : MeasurableSingletonClass d.Output := by
+  let : Fintype d.Output := show Fintype (Option (SignalProfile Index Signal)) from inferInstance
+  let : MeasurableSingletonClass d.Output := by
     change @MeasurableSingletonClass (Option (SignalProfile Index Signal)) ⊤
     infer_instance
   have atom (x : SignalProfile Index Signal) (output : d.Output) :
@@ -3048,7 +3092,8 @@ theorem splitDisclosure_marginal_value (S B : Finset Index)
     dsimp [μ, d]
     rw [splitDisclosure_groupReportMeasure]
     change (ENNReal.ofReal (groupPriorMass source S x) *
-      (lotteryMeasure (s.kernel x) {show Option (SignalProfile Index Signal) from output})).toReal = _
+      (lotteryMeasure (s.kernel x) {show Option (SignalProfile Index Signal) from output})).toReal
+        = _
     rw [lotteryMeasure_singleton (s.kernel x) output]
     simp only [ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (groupPriorMass_nonnegative source S x),
@@ -3092,7 +3137,8 @@ theorem exists_small_finite_violation (S B : Finset Index)
     (upper : IsGeneralBlackwellBelowOn source d (generalWholeSignalDisclosure S))
     (lower : IsGeneralBlackwellBelowOn source (generalWholeSignalDisclosure (S ∩ B)) d)
     (sign : ℝ)
-    (strict : sign * ((generalDisclosureWithWholeValue source B d - generalDisclosureValue source d) -
+    (strict : sign * ((generalDisclosureWithWholeValue source B d - generalDisclosureValue source d)
+      -
       (weakSignalValue source (S ∪ B) - weakSignalValue source S)) < 0) :
     ∃ finite : SignalDisclosure Index Signal,
       IsBlackwellBelowOn source (wholeSignalDisclosure (S ∩ B)) finite ∧
@@ -3110,7 +3156,8 @@ theorem exists_small_finite_violation (S B : Finset Index)
     splitDisclosure_below_whole source S s, ?_, ?_⟩
   · rw [splitDisclosure_marginal_value, weakSignalMarginal_grouped_baseline]
     change sign * (s.value (groupedMarginalFunctional source S B) -
-      ∑ x, (groupPrior source S).val x * groupedMarginalFunctional source S B (Lottery.pure x).val) < 0
+      ∑ x, (groupPrior source S).val x * groupedMarginalFunctional source S B (Lottery.pure x).val)
+        < 0
     rw [s.value_deficit]
     change sign * (s.mass * groupedDeficit source S B q.val) < 0
     rw [mul_left_comm sign s.mass]
@@ -3293,7 +3340,7 @@ def GeneralSignalDisclosure.relabel (d : GeneralSignalDisclosure Index Signal)
   Output := Y
   kernel := fun input => (d.kernel input).map labels
   kernel_isProbability := fun input => by
-    letI := d.kernel_isProbability input
+    let := d.kernel_isProbability input
     exact (Measure.isProbabilityMeasure_map_iff labels.measurable.aemeasurable).2 inferInstance
 
 private theorem relabeled_kernel_comp {A B C D : Type*}
@@ -3311,7 +3358,6 @@ private theorem relabeled_kernel_comp {A B C D : Type*}
 variable {State : Type w} [Fintype State]
   (source : FiniteBayesianInformation State Index Signal)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Conjugating the garbling proves that the support-relative order ignores report labels. -/
 theorem isGeneralBlackwellBelowOn_relabel_iff
     (less more : GeneralSignalDisclosure Index Signal)
@@ -3324,7 +3370,7 @@ theorem isGeneralBlackwellBelowOn_relabel_iff
       ∀ input, 0 < signalProfileProbability source input →
         (less.kernel input).map lessLabels = garbling ∘ₘ (more.kernel input).map moreLabels) → _
     rintro ⟨κ, hκ, h⟩
-    letI := hκ
+    let := hκ
     refine ⟨(κ.comap moreLabels moreLabels.measurable).map lessLabels.symm,
       Kernel.IsMarkovKernel.map _ lessLabels.symm.measurable, ?_⟩
     intro input hinput
@@ -3339,7 +3385,7 @@ theorem isGeneralBlackwellBelowOn_relabel_iff
           (relabeled_kernel_comp ((more.kernel input).map moreLabels) κ
             moreLabels.symm lessLabels.symm).symm
   · rintro ⟨κ, hκ, h⟩
-    letI := hκ
+    let := hκ
     change ∃ garbling : Kernel Z Y, IsMarkovKernel garbling ∧
       ∀ input, 0 < signalProfileProbability source input →
         (less.kernel input).map lessLabels = garbling ∘ₘ (more.kernel input).map moreLabels
@@ -3462,7 +3508,8 @@ theorem generalDisclosureWithWholeValue_relabel (B : Finset Index)
       ∂(generalDisclosureWithWholeMeasure source B d observed).map labels) = _
   rw [integral_map_equiv labels]
   exact integral_congr_ae
-    ((generalDisclosureWithWholePosterior_relabel_ae source B d labels observed).fun_comp source.score)
+    ((generalDisclosureWithWholePosterior_relabel_ae source B d labels observed).fun_comp
+      source.score)
 
 end
 end EconCSLib.OpenProblem.New.EconCSBench.InformationalSubstitutesComplements

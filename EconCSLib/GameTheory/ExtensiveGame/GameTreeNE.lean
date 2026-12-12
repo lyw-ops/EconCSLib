@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.GameTreeSPE
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.GameTreeNE
@@ -16,7 +15,8 @@ Nash equilibrium for the historical structural endpoint-policy layer.
 An NE only requires optimality at the root (the entire game), allowing
 "incredible threats" off the equilibrium path.
 `IsGlobalEndpointSubgamePerfectOn` checks all subtree *values* of a fixed
-root, but equal values at distinct occurrences remain merged. Occurrence-specific choices need a separate history index.
+root, but equal values at distinct occurrences remain merged. Occurrence-specific choices need a
+    separate history index.
 
 ## Main definitions
 
@@ -40,6 +40,8 @@ root, but equal values at distinct occurrences remain merged. Occurrence-specifi
   proper subtree values, every root Nash equilibrium is structurally
   endpoint-optimal on that tree.
 -/
+
+@[expose] public section
 
 namespace GameTree
 
@@ -89,7 +91,8 @@ theorem isGlobalEndpointSubgamePerfectOn_iff_forall_subtree_isNashAt
 
 /-- Global structural endpoint optimality implies Nash equilibrium at any
 fixed root game. -/
-theorem IsGlobalEndpointSubgamePerfect.toNE {σ : Strategy N U} (hspe : IsGlobalEndpointSubgamePerfect σ)
+theorem IsGlobalEndpointSubgamePerfect.toNE {σ : Strategy N U}
+    (hspe : IsGlobalEndpointSubgamePerfect σ)
     (g : GameTree N U) : IsNashEquilibrium σ g :=
   fun i σ' hiv => hspe g i σ' hiv
 
@@ -118,15 +121,17 @@ theorem IsNashAt.toGlobalEndpointSubgamePerfectOn_of_hasOnlyRootSubgames
 
 /-- **Kuhn's theorem, NE form**: every finite perfect-information game
     without chance has a pure-strategy Nash equilibrium. -/
-theorem Kuhn_exists_NE [DecidableLE U] (g : GameTree N U) :
+theorem Kuhn_exists_NE (g : GameTree N U) :
     ∃ σ : Strategy N U, IsNashEquilibrium σ g := by
+  classical
   obtain ⟨σ, hspe⟩ := Kuhn_exists_globalEndpointSPE (N := N) (U := U)
   exact ⟨σ, hspe.toNE g⟩
 
 /-- Every finite tree has a pure strategy that is globally endpoint-optimal on
 all subtree values of the selected root. -/
-theorem Kuhn_exists_globalEndpointSPE_on [DecidableLE U] (g : GameTree N U) :
+theorem Kuhn_exists_globalEndpointSPE_on (g : GameTree N U) :
     ∃ σ : Strategy N U, IsGlobalEndpointSubgamePerfectOn σ g := by
+  classical
   obtain ⟨σ, hspe⟩ := Kuhn_exists_globalEndpointSPE (N := N) (U := U)
   exact ⟨σ, hspe.toGlobalEndpointSubgamePerfectOn g⟩
 

@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -15,8 +16,6 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Topology.Algebra.Monoid
 public import Mathlib.Topology.Instances.Real.Lemmas
-
-@[expose] public section
 
 /-!
 # EconCSLib.Math.Simplex
@@ -50,12 +49,12 @@ Adapted from `GameTheory/Simplex.lean` and helper lemmas in
 [math-xmum/gametheory](https://github.com/math-xmum/gametheory).
 -/
 
+@[expose] public section
+
 open Finset BigOperators Matrix
 
 variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
 variable {I : Type*} [Fintype I]
-
-set_option linter.unusedSectionVars false
 
 namespace stdSimplex
 
@@ -90,6 +89,7 @@ end stdSimplex
 abbrev wsum (x : simplexWeights 𝕜 I) (f : I → 𝕜) : 𝕜 :=
   x ⬝ᵥ f
 
+omit [IsStrictOrderedRing 𝕜] in
 /-- Weighted sum of a constant equals the constant. -/
 theorem wsum_const (x : simplexWeights 𝕜 I) (c : 𝕜) :
     wsum x (fun _ => c) = c := by
@@ -137,11 +137,13 @@ theorem wsum_ge_wsum (x : simplexWeights 𝕜 I) {f g : I → 𝕜}
     (h : ∀ i, f i ≥ g i) : wsum x f ≥ wsum x g :=
   wsum_le_wsum x h
 
+omit [IsStrictOrderedRing 𝕜] in
 /-- Weighted sum is linear over addition. -/
 theorem wsum_add (x : simplexWeights 𝕜 I) (f g : I → 𝕜) :
     wsum x (f + g) = wsum x f + wsum x g := by
   simp [wsum, dotProduct, mul_add, Finset.sum_add_distrib]
 
+omit [IsStrictOrderedRing 𝕜] in
 /-- Weighted sum commutes with scalar multiplication. -/
 theorem wsum_smul (x : simplexWeights 𝕜 I) (c : 𝕜) (f : I → 𝕜) :
     wsum x (c • f) = c * wsum x f := by
@@ -294,6 +296,7 @@ theorem mix_lt_of_lt_nbh (x y c : 𝕜) (H : x < c) :
   rw [hneg] at hgt
   linarith
 
+omit [IsStrictOrderedRing 𝕜] in
 /-- Exchange order of double weighted sums. -/
 theorem wsum_wsum_comm {J : Type*} [Fintype J]
     (x : simplexWeights 𝕜 I) (y : simplexWeights 𝕜 J)
@@ -396,6 +399,7 @@ def expectedPayoffMatrix (A : I → J → 𝕜) [Fintype J]
     (x : simplexWeights 𝕜 I) (y : simplexWeights 𝕜 J) : 𝕜 :=
   x ⬝ᵥ fun i => y ⬝ᵥ A i
 
+omit [IsStrictOrderedRing 𝕜] in
 /-- Expected payoff is commutative in the summation order. -/
 theorem expectedPayoffMatrix_comm {J : Type*} [Fintype J]
     (A : I → J → 𝕜) (x : simplexWeights 𝕜 I) (y : simplexWeights 𝕜 J) :

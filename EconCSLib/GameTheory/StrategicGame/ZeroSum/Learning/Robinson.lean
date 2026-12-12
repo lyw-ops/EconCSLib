@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.ZeroSum.Learning.FictitiousPlay
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.Learning.Robinson
@@ -26,9 +25,9 @@ recorded in the knowledge blueprint until formal proofs are added.
 * `MatrixGame.normMax` — `‖A‖ = max_{i,j} |A i j|`.
 -/
 
-open Finset BigOperators
+@[expose] public section
 
-set_option linter.unusedSectionVars false
+open Finset BigOperators
 
 namespace MatrixGame
 
@@ -62,9 +61,13 @@ This is the cumulative-payoff encoding of a fictitious-play realisation; see
 the blueprint node for the correspondence
 `α(t)/t = x(t) A`, `β(t)/t = A y(t)` (plus the negligible boundary). -/
 structure AdmissibleSequence (A : MatrixGame I J ℝ) where
+  /-- Cumulative payoffs indexed by the column player's pure actions. -/
   α : ℕ → J → ℝ
+  /-- Cumulative payoffs indexed by the row player's pure actions. -/
   β : ℕ → I → ℝ
+  /-- Row selected at each step. -/
   iSeq : ℕ → I
+  /-- Column selected at each step. -/
   jSeq : ℕ → J
   init_bracket :
     Finset.univ.inf' Finset.univ_nonempty (α 0)

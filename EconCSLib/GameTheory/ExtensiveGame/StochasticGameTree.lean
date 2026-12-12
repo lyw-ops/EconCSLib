@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -8,8 +9,6 @@ public import EconCSLib.GameTheory.ExtensiveGame.GameTree
 public import EconCSLib.Math.Probability.FiniteLaw
 public import Mathlib.Basic.Real.Basic
 public import Lean.Elab.Tactic.Omega
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.StochasticGameTree
@@ -38,6 +37,9 @@ different choices.
 The path records the child index at every player or chance transition.
 -/
 
+@[expose] public section
+
+/-- Finite trees with terminal payoffs, player decisions and chance nodes. -/
 inductive StochasticGameTree (N : Type*) : Type _
   | Leaf (payoff : N → ℝ) : StochasticGameTree N
   | Player (mover : N) (arity : ℕ)

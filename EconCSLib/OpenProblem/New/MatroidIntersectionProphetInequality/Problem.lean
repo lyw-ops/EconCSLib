@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -12,11 +13,11 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.Independence.Basic
 
-@[expose] public section
-
 /-!
 # 10. Matroid-intersection prophet inequalities
 -/
+
+@[expose] public section
 
 
 
@@ -50,8 +51,10 @@ abbrev ArrivalOrder (n : ℕ) := Equiv.Perm (Fin n)
 /-- Known matroids and independent weight distributions, chosen before weights are
 realized. -/
 structure ProphetInstance (n p : ℕ) where
+  /-- Matroids whose independent sets constrain the selection. -/
   constraint : Fin p → Matroid (Fin n)
   constraint_ground : ∀ j, (constraint j).E = Set.univ
+  /-- Prior distribution over weights. -/
   prior : Measure (WeightVector n)
   probability : IsProbabilityMeasure prior
   independent : iIndepFun (fun e (w : WeightVector n) => w e) prior
@@ -79,10 +82,14 @@ def SameHistoryThrough {n : ℕ} (w w' : WeightVector n)
 /-- An online strategy with an arbitrary independent random seed. Final feasibility also
 ensures prefix feasibility. -/
 structure ProphetAlgorithm {n p : ℕ} (problem : ProphetInstance n p) where
+  /-- Source of random seeds for the policy. -/
   Seed : Type
+  /-- Measurable structure on the seed space. -/
   seedSpace : MeasurableSpace Seed
+  /-- Distribution used to draw a seed. -/
   seedLaw : @Measure Seed seedSpace
   seed_probability : letI := seedSpace; IsProbabilityMeasure seedLaw
+  /-- Selected elements for the given weights, seed and arrival order. -/
   outcome : WeightVector n → Seed → ArrivalOrder n → Finset (Fin n)
   feasible : ∀ w seed order, problem.Feasible (outcome w seed order)
   online : ∀ w w' seed order order' t,

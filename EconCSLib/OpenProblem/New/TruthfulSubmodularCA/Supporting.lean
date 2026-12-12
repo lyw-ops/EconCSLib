@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.OpenProblem.New.TruthfulSubmodularCA.Problem
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
-
-@[expose] public section
 
 /-!
 # TruthfulSubmodularCA: supporting material
@@ -15,6 +14,8 @@ public import Mathlib.MeasureTheory.Integral.IntegrableOn
 Auxiliary definitions and lemmas for the problem statement, plus a separate answer
 theorem for the original complete-output, demand-only target.
 -/
+
+@[expose] public section
 
 section
 
@@ -40,7 +41,9 @@ noncomputable section
 /-- Allocation and payments are emitted together. DSIC does not silently include IR or
 no-positive-transfers. -/
 structure Outcome (n m : ℕ) where
+  /-- Assignment of every item to a bidder. -/
   assignment : Assignment n m
+  /-- Transfers charged to bidders. -/
   payment : Fin n → ℝ
 
 /-- A well-founded adaptive query tree. Real branching and local computation are
@@ -80,8 +83,10 @@ def QueryTree.IsDSIC {mode : OracleConvention} {n m : ℕ}
 dyadic restriction. -/
 structure Mechanism (mode : OracleConvention) (n m : ℕ)
     (Seed : Type*) [MeasurableSpace Seed] where
+  /-- Probability law of the random seed. -/
   seedLaw : Measure Seed
   probability : IsProbabilityMeasure seedLaw
+  /-- Full-allocation query tree determined by each seed. -/
   program : Seed → QueryTree mode n m
 
 /-- Truthfulness holds for every seed. -/
@@ -157,7 +162,7 @@ theorem Mechanism.welfare_integrable {mode : OracleConvention} {n m : ℕ}
     Integrable (fun seed =>
       welfare reports ((M.program seed).run oracle reports).1.assignment) M.seedLaw := by
   classical
-  letI : IsProbabilityMeasure M.seedLaw := M.probability
+  let : IsProbabilityMeasure M.seedLaw := M.probability
   let allocation : Seed → Assignment n m := fun seed =>
     ((M.program seed).run oracle reports).1.assignment
   have hfiber (A : Assignment n m) : MeasurableSet {seed | allocation seed = A} :=
@@ -200,6 +205,7 @@ open MeasureTheory
 open scoped BigOperators
 noncomputable section
 
+/-- View a full assignment as a partial one with every item assigned. -/
 def Assignment.toPartial {n m : ℕ} (A : Assignment n m) : PartialAssignment n m :=
   fun g => some (A g)
 
@@ -214,6 +220,7 @@ theorem Assignment.toPartial_injective {n m : ℕ} :
   funext g
   exact Option.some.inj (congrFun h g)
 
+/-- Preserve payments while embedding the assignment in a partial outcome. -/
 def Outcome.toPartial {n m : ℕ} (result : Outcome n m) : PartialOutcome n m :=
   ⟨result.assignment.toPartial, result.payment⟩
 
@@ -225,6 +232,7 @@ theorem partialWelfare_nonnegative {n m : ℕ} (v : Profile n m)
     (v : Profile n m) (A : Assignment n m) : partialWelfare v A.toPartial = welfare v A := by
   simp [partialWelfare, welfare]
 
+/-- Convert every output leaf of a full-allocation tree to a partial outcome. -/
 def QueryTree.toPartial {mode : OracleConvention} {n m : ℕ} :
     QueryTree mode n m → PartialQueryTree mode n m
   | .output result => .output result.toPartial
@@ -247,6 +255,7 @@ theorem QueryTree.toPartial_isDSIC_iff {mode : OracleConvention} {n m : ℕ}
   simp only [PartialQueryTree.IsDSIC, IsDSIC, toPartial_run,
     Outcome.toPartial, partialAssignedBundle_toPartial]
 
+/-- Embed a full-allocation mechanism while preserving its random seeds. -/
 def Mechanism.toPartial {mode : OracleConvention} {n m : ℕ}
     {Seed : Type*} [MeasurableSpace Seed] (M : Mechanism mode n m Seed) :
     PartialMechanism mode n m Seed :=
@@ -306,7 +315,7 @@ theorem PartialMechanism.welfare_integrable {mode : OracleConvention} {n m : ℕ
     Integrable (fun seed =>
       partialWelfare reports ((M.program seed).run oracle reports).1.assignment) M.seedLaw := by
   classical
-  letI : IsProbabilityMeasure M.seedLaw := M.probability
+  let : IsProbabilityMeasure M.seedLaw := M.probability
   let allocation : Seed → PartialAssignment n m := fun seed =>
     ((M.program seed).run oracle reports).1.assignment
   have hfiber (A : PartialAssignment n m) : MeasurableSet {seed | allocation seed = A} :=
@@ -421,7 +430,7 @@ theorem partialQueryConventionLogLogStatement_of_complete {mode : OracleConventi
   refine ⟨C, hC, cutoff, hcutoff, coefficient, exponent, ?_⟩
   intro n m hn
   obtain ⟨Seed, mSeed, M, hTruth, hMeas, hQueries, hApprox⟩ := h n m hn
-  letI : MeasurableSpace Seed := mSeed
+  let : MeasurableSpace Seed := mSeed
   refine ⟨Seed, mSeed, M.toPartial, ?_, ?_, ?_, ?_⟩
   · exact M.toPartial_isUniversallyTruthful_iff.mpr hTruth
   · exact M.toPartial_hasMeasurableOutcomes hMeas

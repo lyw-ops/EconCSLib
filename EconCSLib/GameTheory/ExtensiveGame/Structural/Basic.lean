@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Basic.IsEmpty.Basic
-
-@[expose] public section
 
 /-!
 # Payoff-free structural carriers for extensive games
@@ -30,6 +29,8 @@ when desired, belongs to a separate stochastic semantics layer.
 This state-space representation permits merging paths, cycles, and infinite
 state or action types. History unfolding is provided separately.
 -/
+
+@[expose] public section
 
 /-- A game arena: the pure dynamics of an extensive-form game.
 

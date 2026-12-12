@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.SocialChoice.FairDivision.Fairness
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-
-@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Welfare
@@ -15,6 +14,8 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 Shared social-welfare objectives for the standard no-externality cardinal
 fair-division layer.
 -/
+
+@[expose] public section
 
 namespace SocialChoice
 namespace FairDivision

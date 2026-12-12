@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.CertifiedPathApproximation
 public import Mathlib.GroupTheory.ArchimedeanDensely
-
-@[expose] public section
 
 /-!
 # Effective discounted path utilities
@@ -50,6 +49,8 @@ comparisons.
 * direct conversion to the A15 prefix-approximation schemes;
 * state-to-event projection and policy-execution correctness.
 -/
+
+@[expose] public section
 
 namespace KernelArena
 

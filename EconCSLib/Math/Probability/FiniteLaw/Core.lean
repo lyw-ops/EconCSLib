@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Data.NNRat.BigOperators
 public import Mathlib.Data.NNRat.Lemmas
-
-@[expose] public section
 
 /-!
 # Finite exact probability laws
@@ -39,6 +38,8 @@ The executable operations use finite lists and exact rational arithmetic.
 Some proofs use classical reasoning, including the forward implication of
 `FiniteLaw.mass_ne_zero_iff_hasPositiveAtom`.
 -/
+
+@[expose] public section
 
 open BigOperators
 

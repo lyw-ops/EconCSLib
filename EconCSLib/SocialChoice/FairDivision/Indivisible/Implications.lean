@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -8,8 +9,6 @@ public import EconCSLib.SocialChoice.FairDivision.Indivisible.Fairness
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Finset.Max
-
-@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Indivisible.Implications
@@ -45,6 +44,8 @@ The arrows are one-way in general:
 * Bouveret, Chevaleyre, Maudet — "Fair Allocation of Indivisible Goods" (COMSOC Handbook, Ch. 12)
 * Budish — "The Combinatorial Assignment Problem" (JPE 2011)
 -/
+
+@[expose] public section
 
 namespace SocialChoice
 namespace FairDivision

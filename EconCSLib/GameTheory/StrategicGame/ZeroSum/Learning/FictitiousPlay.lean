@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGame
 public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
 public import Mathlib.Algebra.BigOperators.Field
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.Learning.FictitiousPlay
@@ -42,13 +41,14 @@ variant in `StrategicGame/FictitiousPlay/Continuous.lean`.
 * `docs/knowledge/staged/zero_sum/fictitious_play.md`
 -/
 
-open Finset BigOperators
+@[expose] public section
 
-set_option linter.unusedSectionVars false
+open Finset BigOperators
 
 namespace MatrixGame
 
-variable {I J : Type*} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J] [DecidableEq I] [DecidableEq J]
+variable {I J : Type*} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J] [DecidableEq I]
+    [DecidableEq J]
 
 /-- **Empirical frequency** of the first `n` pure actions of a sequence
 `a : ℕ → I`. For `n = 0` we fall back to the uniform distribution so the

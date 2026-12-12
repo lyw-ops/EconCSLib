@@ -103,7 +103,7 @@ end IndependentTables
 
 section Couplings
 
-private def diagonal := FiniteLaw.relCoupling_refl fairCoin
+private def diagonal := FiniteLaw.relCouplingRefl fairCoin
 
 #guard diagonal.joint.eventMass (fun pair => pair.1.1 && pair.1.2) = 1 / 2
 
@@ -116,7 +116,7 @@ private def coinAfterTrue (outcome : Bool) : FiniteLaw Bool :=
 private def composed :=
   diagonal.bind (leftNext := coinAfterTrue) (rightNext := coinAfterTrue) fun left right h => by
     cases h
-    exact FiniteLaw.relCoupling_refl (coinAfterTrue left)
+    exact FiniteLaw.relCouplingRefl (coinAfterTrue left)
 
 #guard composed.joint.eventMass (fun pair => pair.1.1 && pair.1.2) = 1 / 4
 #guard composed.joint.eventMass (fun pair => pair.1.1 != pair.1.2) = 0

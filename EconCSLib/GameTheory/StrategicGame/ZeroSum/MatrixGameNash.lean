@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -8,8 +9,6 @@ public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGame
 public import EconCSLib.GameTheory.StrategicGame.MixedStrategy
 public import EconCSLib.GameTheory.StrategicGame.ZeroSum.Basic
 public import EconCSLib.Math.Minimax.Minimax
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
@@ -40,9 +39,9 @@ the dependently-typed `Fin 2`-indexed strategic game.
   Theorem 2.3.1.
 -/
 
-open Finset BigOperators
+@[expose] public section
 
-set_option linter.unusedSectionVars false
+open Finset BigOperators
 
 namespace MatrixGame
 
@@ -64,7 +63,7 @@ variable (A : MatrixGame I J ℝ)
 
     Field-generic: the saddle-point inequalities only need a linearly ordered
     field, not order-completeness. -/
-def IsMixedNashEq {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+def IsMixedNashEq {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) : Prop :=
   (∀ x' : simplexWeights 𝕜 I, A.E x' yy ≤ A.E xx yy) ∧
   (∀ y' : simplexWeights 𝕜 J, A.E xx yy ≤ A.E xx y')
@@ -74,15 +73,16 @@ maximised by the row strategy against the column strategy and minimised by
 the column strategy against the row strategy. For a matrix game this is
 synonymous with the mixed Nash equilibrium predicate
 [`MatrixGame.IsMixedNashEq`]. -/
-abbrev IsSaddlePoint {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+abbrev IsSaddlePoint {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) : Prop :=
   A.IsMixedNashEq xx yy
 
+omit [Nonempty I] [Nonempty J] in
 /-- **Nash equilibrium ↔ saddle point** for matrix games. Both sides unfold to
 the same saddle-point inequality system; the equivalence is therefore
 definitional. -/
 theorem isMixedNashEq_iff_isSaddlePoint
-    {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) :
     A.IsMixedNashEq xx yy ↔ A.IsSaddlePoint xx yy := Iff.rfl
 
@@ -93,11 +93,10 @@ Equal to both maximin and minimax by the minimax theorem
 ℝ-bound piece (Loomis). Field-generic existence of a value (without
 `sSup`) is the `IsValue` predicate in `Minimax.lean`. -/
 noncomputable def value {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
-    [IsStrictOrderedRing 𝕜]
     (A : MatrixGame I J 𝕜) : 𝕜 := A.maximin
 
+omit [Nonempty I] in
 theorem value_eq_maximin {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
-    [IsStrictOrderedRing 𝕜]
     (A : MatrixGame I J 𝕜) : A.value = A.maximin := rfl
 
 theorem value_eq_minimax : A.value = A.minimax := A.minimax_theorem
@@ -107,51 +106,47 @@ realised loss-cap minus the row player's realised guarantee.
 Always nonnegative, zero exactly at optimal pairs.
 
 Field-generic: just the difference of two L2 guarantees, no sup/inf. -/
-noncomputable def dualityGap {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+noncomputable def dualityGap {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) : 𝕜 :=
-  A.guarantee_II yy - A.guarantee_I xx
+  A.guaranteeII yy - A.guaranteeI xx
 
 /-- The set of **optimal row strategies**: mixed strategies that achieve the
 maximin value. -/
 def optimalRowStrategies {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
-    [IsStrictOrderedRing 𝕜]
     (A : MatrixGame I J 𝕜) : Set (simplexWeights 𝕜 I) :=
-  { xx | A.guarantee_I xx = A.value }
+  { xx | A.guaranteeI xx = A.value }
 
 /-- The set of **optimal column strategies**: mixed strategies that achieve
 the minimax value. -/
 def optimalColumnStrategies {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
-    [IsStrictOrderedRing 𝕜]
     (A : MatrixGame I J 𝕜) : Set (simplexWeights 𝕜 J) :=
-  { yy | A.guarantee_II yy = A.value }
+  { yy | A.guaranteeII yy = A.value }
 
 /-- An **ε-optimal row strategy** guarantees at least `value - ε`. -/
 def IsEpsilonOptimalRow {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
-    [IsStrictOrderedRing 𝕜]
     (A : MatrixGame I J 𝕜) (ε : 𝕜) (xx : simplexWeights 𝕜 I) : Prop :=
-  A.value - ε ≤ A.guarantee_I xx
+  A.value - ε ≤ A.guaranteeI xx
 
 /-- An **ε-optimal column strategy** caps player I's payoff at `value + ε`. -/
 def IsEpsilonOptimalColumn {𝕜 : Type} [Field 𝕜] [ConditionallyCompleteLinearOrder 𝕜]
-    [IsStrictOrderedRing 𝕜]
     (A : MatrixGame I J 𝕜) (ε : 𝕜) (yy : simplexWeights 𝕜 J) : Prop :=
-  A.guarantee_II yy ≤ A.value + ε
+  A.guaranteeII yy ≤ A.value + ε
 
 /-- `w` is a **guarantee for player I** when some mixed row strategy achieves
 expected payoff `≥ w` against every pure column. Equivalent to `w ≤ A.maximin`. -/
-def IsPlayerIGuarantee {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+def IsPlayerIGuarantee {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (w : 𝕜) : Prop :=
   ∃ xx : simplexWeights 𝕜 I, ∀ j, w ≤ A.Ej xx j
 
 /-- `w` is a **guarantee for player II** when some mixed column strategy caps
 expected payoff `≤ w` against every pure row. Equivalent to `A.minimax ≤ w`. -/
-def IsPlayerIIGuarantee {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+def IsPlayerIIGuarantee {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (w : 𝕜) : Prop :=
   ∃ yy : simplexWeights 𝕜 J, ∀ i, A.Ei i yy ≤ w
 
 /-- **Support** of a mixed strategy: the indices with positive probability. -/
-noncomputable def support {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    [DecidableEq I] (xx : simplexWeights 𝕜 I) : Finset I :=
+noncomputable def support {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
+    (xx : simplexWeights 𝕜 I) : Finset I :=
   Finset.univ.filter (fun i => 0 < xx.val i)
 
 /-! ### Optimal pairs ↔ saddle points -/
@@ -167,11 +162,11 @@ theorem mem_optimalRowStrategies_iff_E_ge (xx : simplexWeights ℝ I) :
   · intro hxx y'
     have hj : ∀ j, A.value ≤ A.Ej xx j := by
       intro j
-      have : A.guarantee_I xx ≤ A.Ej xx j :=
+      have : A.guaranteeI xx ≤ A.Ej xx j :=
         Finset.inf'_le (fun j => A.Ej xx j) (Finset.mem_univ j)
       linarith [hxx]
     have heq : A.E xx y' = wsum y' (fun j => A.Ej xx j) := by
-      show wsum xx (fun i => wsum y' (A.g i)) = wsum y' (fun j => wsum xx (fun i => A.g i j))
+      change wsum xx (fun i => wsum y' (A.g i)) = wsum y' (fun j => wsum xx (fun i => A.g i j))
       exact wsum_wsum_comm xx y' A.g
     rw [heq]
     exact (ge_iff_simplex_ge.mp hj) y'
@@ -180,17 +175,17 @@ theorem mem_optimalRowStrategies_iff_E_ge (xx : simplexWeights ℝ I) :
       intro j
       have := h (stdSimplex.pure j)
       have heq : A.E xx (stdSimplex.pure j) = A.Ej xx j := by
-        show wsum xx (fun i => wsum (stdSimplex.pure j) (A.g i)) = wsum xx (fun i => A.g i j)
+        change wsum xx (fun i => wsum (stdSimplex.pure j) (A.g i)) = wsum xx (fun i => A.g i j)
         apply Finset.sum_congr rfl
         intro i _
-        show xx.val i * wsum (stdSimplex.pure j) (A.g i) = xx.val i * A.g i j
+        change xx.val i * wsum (stdSimplex.pure j) (A.g i) = xx.val i * A.g i j
         rw [wsum_pure_apply]
       rwa [heq] at this
-    have hge : A.value ≤ A.guarantee_I xx := by
-      show A.value ≤ Finset.inf' Finset.univ Finset.univ_nonempty (fun j => A.Ej xx j)
+    have hge : A.value ≤ A.guaranteeI xx := by
+      change A.value ≤ Finset.inf' Finset.univ Finset.univ_nonempty (fun j => A.Ej xx j)
       rw [Finset.le_inf'_iff]; intro j _; exact hj j
-    have hle : A.guarantee_I xx ≤ A.value := by
-      have hmax : A.guarantee_I xx ≤ A.maximin :=
+    have hle : A.guaranteeI xx ≤ A.value := by
+      have hmax : A.guaranteeI xx ≤ A.maximin :=
         le_ciSup (bddAbove_def.2 (by
           obtain ⟨C, hC⟩ := MinimaxLoomis.lam.aux.bddAbove A.g
           exact ⟨C, by rintro r ⟨z, rfl⟩; exact hC z⟩)) xx
@@ -209,7 +204,7 @@ theorem mem_optimalColumnStrategies_iff_E_le (yy : simplexWeights ℝ J) :
   · intro hyy x'
     have hi : ∀ i, A.Ei i yy ≤ A.value := by
       intro i
-      have : A.Ei i yy ≤ A.guarantee_II yy :=
+      have : A.Ei i yy ≤ A.guaranteeII yy :=
         Finset.le_sup' (fun i => A.Ei i yy) (Finset.mem_univ i)
       linarith [hyy]
     have heq : A.E x' yy = wsum x' (fun i => A.Ei i yy) := rfl
@@ -220,15 +215,15 @@ theorem mem_optimalColumnStrategies_iff_E_le (yy : simplexWeights ℝ J) :
       intro i
       have := h (stdSimplex.pure i)
       have heq : A.E (stdSimplex.pure i) yy = A.Ei i yy := by
-        show wsum (stdSimplex.pure i) (fun i' => wsum yy (A.g i')) = wsum yy (A.g i)
+        change wsum (stdSimplex.pure i) (fun i' => wsum yy (A.g i')) = wsum yy (A.g i)
         rw [wsum_pure_apply]
       rwa [heq] at this
-    have hle : A.guarantee_II yy ≤ A.value := by
-      show Finset.sup' Finset.univ Finset.univ_nonempty (fun i => A.Ei i yy) ≤ A.value
+    have hle : A.guaranteeII yy ≤ A.value := by
+      change Finset.sup' Finset.univ Finset.univ_nonempty (fun i => A.Ei i yy) ≤ A.value
       rw [Finset.sup'_le_iff]; intro i _; exact hi i
-    have hge : A.value ≤ A.guarantee_II yy := by
+    have hge : A.value ≤ A.guaranteeII yy := by
       have hv := A.value_eq_minimax
-      have : A.minimax ≤ A.guarantee_II yy :=
+      have : A.minimax ≤ A.guaranteeII yy :=
         ciInf_le (bddBelow_def.2 (by
           obtain ⟨C, hC⟩ := MinimaxLoomis.mu.aux.bddBelow A.g
           exact ⟨C, by rintro r ⟨z, rfl⟩; exact hC z⟩)) yy
@@ -238,11 +233,12 @@ theorem mem_optimalColumnStrategies_iff_E_le (yy : simplexWeights ℝ J) :
 /-- **Support complementarity (row).** For an optimal pair `(xx, yy)`, every
 row `i` with positive probability under `xx` is a best response to `yy`,
 i.e., `A.Ei i yy = A.value`. -/
-theorem support_complementarity_row [DecidableEq I]
+theorem support_complementarity_row
     (xx : simplexWeights ℝ I) (yy : simplexWeights ℝ J)
     (hxx : xx ∈ A.optimalRowStrategies) (hyy : yy ∈ A.optimalColumnStrategies)
     {i : I} (hi : 0 < xx.val i) :
     A.Ei i yy = A.value := by
+  classical
   have hE_eq : A.E xx yy = A.value := by
     have h1 := (A.mem_optimalRowStrategies_iff_E_ge xx).mp hxx yy
     have h2 := (A.mem_optimalColumnStrategies_iff_E_le yy).mp hyy xx
@@ -251,7 +247,7 @@ theorem support_complementarity_row [DecidableEq I]
     intro i'
     have h := (A.mem_optimalColumnStrategies_iff_E_le yy).mp hyy (stdSimplex.pure i')
     have heq : A.E (stdSimplex.pure i') yy = A.Ei i' yy := by
-      show wsum (stdSimplex.pure i') (fun i'' => wsum yy (A.g i'')) = wsum yy (A.g i')
+      change wsum (stdSimplex.pure i') (fun i'' => wsum yy (A.g i'')) = wsum yy (A.g i')
       rw [wsum_pure_apply]
     linarith [heq]
   have hsum_one : (∑ i', xx.val i') = 1 := xx.property.2
@@ -261,7 +257,7 @@ theorem support_complementarity_row [DecidableEq I]
       rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
       apply Finset.sum_congr rfl; intro i' _; ring
     rw [hexpand, hsum_one, one_mul]
-    show A.value - A.E xx yy = 0
+    change A.value - A.E xx yy = 0
     linarith
   have hnonneg : ∀ i' ∈ Finset.univ, 0 ≤ xx.val i' * (A.value - A.Ei i' yy) := by
     intro i' _
@@ -275,11 +271,12 @@ theorem support_complementarity_row [DecidableEq I]
 /-- **Support complementarity (column).** For an optimal pair `(xx, yy)`, every
 column `j` with positive probability under `yy` is a best response to `xx`,
 i.e., `A.Ej xx j = A.value`. -/
-theorem support_complementarity_column [DecidableEq J]
+theorem support_complementarity_column
     (xx : simplexWeights ℝ I) (yy : simplexWeights ℝ J)
     (hxx : xx ∈ A.optimalRowStrategies) (hyy : yy ∈ A.optimalColumnStrategies)
     {j : J} (hj : 0 < yy.val j) :
     A.Ej xx j = A.value := by
+  classical
   have hE_eq : A.E xx yy = A.value := by
     have h1 := (A.mem_optimalRowStrategies_iff_E_ge xx).mp hxx yy
     have h2 := (A.mem_optimalColumnStrategies_iff_E_le yy).mp hyy xx
@@ -288,15 +285,15 @@ theorem support_complementarity_column [DecidableEq J]
     intro j'
     have h := (A.mem_optimalRowStrategies_iff_E_ge xx).mp hxx (stdSimplex.pure j')
     have heq : A.E xx (stdSimplex.pure j') = A.Ej xx j' := by
-      show wsum xx (fun i => wsum (stdSimplex.pure j') (A.g i)) = wsum xx (fun i => A.g i j')
+      change wsum xx (fun i => wsum (stdSimplex.pure j') (A.g i)) = wsum xx (fun i => A.g i j')
       apply Finset.sum_congr rfl
       intro i _
-      show xx.val i * wsum (stdSimplex.pure j') (A.g i) = xx.val i * A.g i j'
+      change xx.val i * wsum (stdSimplex.pure j') (A.g i) = xx.val i * A.g i j'
       rw [wsum_pure_apply]
     linarith [heq]
   -- Express E xx yy as a column-side weighted sum: ∑ j, yy.val j * Ej xx j.
   have hE_col : A.E xx yy = ∑ j', yy.val j' * A.Ej xx j' := by
-    show wsum xx (fun i => wsum yy (A.g i)) = ∑ j', yy.val j' * (wsum xx (fun i => A.g i j'))
+    change wsum xx (fun i => wsum yy (A.g i)) = ∑ j', yy.val j' * (wsum xx (fun i => A.g i j'))
     rw [wsum_wsum_comm xx yy A.g]
     rfl
   have hsum_one : (∑ j', yy.val j') = 1 := yy.property.2
@@ -323,17 +320,17 @@ theorem common_guarantee_eq_value (w : ℝ)
     w = A.value := by
   obtain ⟨xx, hxx⟩ := h1
   obtain ⟨yy, hyy⟩ := h2
-  have hw_le_GI : w ≤ A.guarantee_I xx := by
-    show w ≤ Finset.inf' Finset.univ Finset.univ_nonempty (fun j => A.Ej xx j)
+  have hw_le_GI : w ≤ A.guaranteeI xx := by
+    change w ≤ Finset.inf' Finset.univ Finset.univ_nonempty (fun j => A.Ej xx j)
     rw [Finset.le_inf'_iff]; intro j _; exact hxx j
-  have hGII_le_w : A.guarantee_II yy ≤ w := by
-    show Finset.sup' Finset.univ Finset.univ_nonempty (fun i => A.Ei i yy) ≤ w
+  have hGII_le_w : A.guaranteeII yy ≤ w := by
+    change Finset.sup' Finset.univ Finset.univ_nonempty (fun i => A.Ei i yy) ≤ w
     rw [Finset.sup'_le_iff]; intro i _; exact hyy i
-  have h_GI_max : A.guarantee_I xx ≤ A.maximin :=
+  have h_GI_max : A.guaranteeI xx ≤ A.maximin :=
     le_ciSup (bddAbove_def.2 (by
       obtain ⟨C, hC⟩ := MinimaxLoomis.lam.aux.bddAbove A.g
       exact ⟨C, by rintro r ⟨z, rfl⟩; exact hC z⟩)) xx
-  have h_min_GII : A.minimax ≤ A.guarantee_II yy :=
+  have h_min_GII : A.minimax ≤ A.guaranteeII yy :=
     ciInf_le (bddBelow_def.2 (by
       obtain ⟨C, hC⟩ := MinimaxLoomis.mu.aux.bddBelow A.g
       exact ⟨C, by rintro r ⟨z, rfl⟩; exact hC z⟩)) yy
@@ -362,32 +359,32 @@ theorem optimal_pairs_iff_saddle_point
       intro j
       have := hsad_col (stdSimplex.pure j)
       have heq : A.E xx (stdSimplex.pure j) = A.Ej xx j := by
-        show wsum xx (fun i => wsum (stdSimplex.pure j) (A.g i)) = wsum xx (fun i => A.g i j)
+        change wsum xx (fun i => wsum (stdSimplex.pure j) (A.g i)) = wsum xx (fun i => A.g i j)
         apply Finset.sum_congr rfl
         intro i _
-        show xx.val i * wsum (stdSimplex.pure j) (A.g i) = xx.val i * A.g i j
+        change xx.val i * wsum (stdSimplex.pure j) (A.g i) = xx.val i * A.g i j
         rw [wsum_pure_apply]
       linarith [heq]
     have hiE : ∀ i, A.Ei i yy ≤ A.E xx yy := by
       intro i
       have := hsad_row (stdSimplex.pure i)
       have heq : A.E (stdSimplex.pure i) yy = A.Ei i yy := by
-        show wsum (stdSimplex.pure i) (fun i' => wsum yy (A.g i')) = wsum yy (A.g i)
+        change wsum (stdSimplex.pure i) (fun i' => wsum yy (A.g i')) = wsum yy (A.g i)
         rw [wsum_pure_apply]
       linarith [heq]
-    have hGI : A.E xx yy ≤ A.guarantee_I xx := by
-      show A.E xx yy ≤ Finset.inf' Finset.univ Finset.univ_nonempty (fun j => A.Ej xx j)
+    have hGI : A.E xx yy ≤ A.guaranteeI xx := by
+      change A.E xx yy ≤ Finset.inf' Finset.univ Finset.univ_nonempty (fun j => A.Ej xx j)
       rw [Finset.le_inf'_iff]; intro j _; exact hjE j
-    have hGII : A.guarantee_II yy ≤ A.E xx yy := by
-      show Finset.sup' Finset.univ Finset.univ_nonempty (fun i => A.Ei i yy) ≤ A.E xx yy
+    have hGII : A.guaranteeII yy ≤ A.E xx yy := by
+      change Finset.sup' Finset.univ Finset.univ_nonempty (fun i => A.Ei i yy) ≤ A.E xx yy
       rw [Finset.sup'_le_iff]; intro i _; exact hiE i
-    have hI_le : A.guarantee_I xx ≤ A.value :=
+    have hI_le : A.guaranteeI xx ≤ A.value :=
       le_ciSup (bddAbove_def.2 (by
         obtain ⟨C, hC⟩ := MinimaxLoomis.lam.aux.bddAbove A.g
         exact ⟨C, by rintro r ⟨z, rfl⟩; exact hC z⟩)) xx
-    have hII_ge : A.value ≤ A.guarantee_II yy := by
+    have hII_ge : A.value ≤ A.guaranteeII yy := by
       have hv := A.value_eq_minimax
-      have : A.minimax ≤ A.guarantee_II yy :=
+      have : A.minimax ≤ A.guaranteeII yy :=
         ciInf_le (bddBelow_def.2 (by
           obtain ⟨C, hC⟩ := MinimaxLoomis.mu.aux.bddBelow A.g
           exact ⟨C, by rintro r ⟨z, rfl⟩; exact hC z⟩)) yy
@@ -402,20 +399,23 @@ theorem optimal_pairs_iff_saddle_point
 
 /-! ### Existence -/
 
+omit [Nonempty I] [Nonempty J] in
 /-- Helper: writing `A.E` as an iterated `wsum` exposes the structure that
     the saddle-point bounds rely on. -/
 private theorem E_eq_wsum_wsum
-    {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (x : simplexWeights 𝕜 I) (y : simplexWeights 𝕜 J) :
     A.E x y = wsum x (fun i => wsum y (A.g i)) := rfl
 
+omit [Nonempty I] [Nonempty J] in
 /-- Helper: swap order of the iterated `wsum` in `A.E`. -/
 private theorem E_eq_wsum_wsum_swap
-    {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (x : simplexWeights 𝕜 I) (y : simplexWeights 𝕜 J) :
     A.E x y = wsum y (fun j => wsum x (fun i => A.g i j)) := by
   rw [E_eq_wsum_wsum, wsum_wsum_comm]
 
+omit [Nonempty I] [Nonempty J] in
 /-- **Pure-strategy guarantees give a mixed Nash equilibrium.** If `xx`
 guarantees value `v` against every pure column and `yy` caps the row player's
 payoff at `v` against every pure row, then `(xx, yy)` is a saddle-point mixed
@@ -467,7 +467,7 @@ theorem exists_mixed_nash_equilibrium {𝕜 : Type} [Field 𝕜] [LinearOrder �
   apply isMixedNashEq_of_pure A (v := v)
   · intro j; exact hxA j
   · intro i
-    show (∑ j, y j * A.g i j) ≤ v
+    change (∑ j, y j * A.g i j) ≤ v
     calc (∑ j, y j * A.g i j) = ∑ j, A.g i j * y j :=
           Finset.sum_congr rfl (fun j _ => mul_comm _ _)
       _ ≤ v := hAy i
@@ -488,7 +488,7 @@ satisfies the abstract `StrategicGame.IsZeroSum` predicate, so results stated
 against `IsZeroSum` (e.g. `IsZeroSum.nash_payoff_eq`) can be invoked on
 `A.toStrategicGame` without re-unfolding the definition. -/
 noncomputable def toStrategicGame {𝕜 : Type}
-    [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [Field 𝕜]
     (A : MatrixGame I J 𝕜) : StrategicGame (Fin 2) 𝕜 where
   strategy
   | 0 => I
@@ -497,33 +497,34 @@ noncomputable def toStrategicGame {𝕜 : Type}
   | 0 => A.g (σ 0) (σ 1)
   | 1 => -(A.g (σ 0) (σ 1))
 
+omit [Fintype I] [Fintype J] [Nonempty I] [Nonempty J] in
 /-- `A.toStrategicGame` satisfies the abstract zero-sum predicate: by
 construction player 1's payoff is the negation of player 0's. -/
 theorem toStrategicGame_isZeroSum {𝕜 : Type}
-    [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [Field 𝕜]
     (A : MatrixGame I J 𝕜) :
     StrategicGame.IsZeroSum A.toStrategicGame := by
   intro σ
-  show A.g (σ 0) (σ 1) + -(A.g (σ 0) (σ 1)) = 0
+  change A.g (σ 0) (σ 1) + -(A.g (σ 0) (σ 1)) = 0
   ring
 
 /-! ### `toStrategicGame` instance synthesis -/
 
-instance {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+instance {𝕜 : Type} [Field 𝕜]
     (A : MatrixGame I J 𝕜) [DecidableEq I] [DecidableEq J] (i : Fin 2) :
     DecidableEq (A.toStrategicGame.strategy i) := by
   match i with
   | 0 => exact ‹DecidableEq I›
   | 1 => exact ‹DecidableEq J›
 
-instance {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+instance {𝕜 : Type} [Field 𝕜]
     (A : MatrixGame I J 𝕜) (i : Fin 2) :
     Fintype (A.toStrategicGame.strategy i) := by
   match i with
   | 0 => exact ‹Fintype I›
   | 1 => exact ‹Fintype J›
 
-instance {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+instance {𝕜 : Type} [Field 𝕜]
     (A : MatrixGame I J 𝕜) (i : Fin 2) :
     Nonempty (A.toStrategicGame.strategy i) := by
   match i with
@@ -534,19 +535,21 @@ variable [DecidableEq I] [DecidableEq J]
 
 /-- Build a `MixedProfile` of `toStrategicGame` from a saddle-point pair. -/
 noncomputable def toMixedProfile {𝕜 : Type}
-    [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) :
     StrategicGame.MixedProfile A.toStrategicGame
   | 0 => xx
   | 1 => yy
 
+omit [Nonempty I] [Nonempty J] [DecidableEq I] [DecidableEq J] in
 @[simp] theorem toMixedProfile_zero {𝕜 : Type}
-    [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) :
     A.toMixedProfile xx yy 0 = xx := rfl
 
+omit [Nonempty I] [Nonempty J] [DecidableEq I] [DecidableEq J] in
 @[simp] theorem toMixedProfile_one {𝕜 : Type}
-    [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (xx : simplexWeights 𝕜 I) (yy : simplexWeights 𝕜 J) :
     A.toMixedProfile xx yy 1 = yy := rfl
 
@@ -556,11 +559,12 @@ Player-0's strategic-game expected payoff on `toStrategicGame` reduces to
 `A.E`, and player-1's to `-A.E`. This is the technical core of the bridge
 from saddle-point Nash to `StrategicGame.IsMixedNashEq`. -/
 
+omit [Nonempty I] [Nonempty J] [DecidableEq I] [DecidableEq J] in
 /-- Bridge lemma: `expectedPayoff A.toStrategicGame p 0 = A.E (p 0) (p 1)`.
     Reduces both sides to the canonical double sum
     `∑ i, ∑ j, (p 0)ᵢ · (p 1)ⱼ · A i j`. -/
 theorem expectedPayoff_toStrategicGame_zero {𝕜 : Type}
-    [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (p : StrategicGame.MixedProfile A.toStrategicGame) :
     StrategicGame.expectedPayoff A.toStrategicGame p 0
       = A.E (p 0) (p 1) := by
@@ -584,9 +588,10 @@ theorem expectedPayoff_toStrategicGame_zero {𝕜 : Type}
     ring
   rw [hLHS, hRHS]
 
+omit [Nonempty I] [Nonempty J] [DecidableEq I] [DecidableEq J] in
 /-- Mirror: `expectedPayoff A.toStrategicGame p 1 = -(A.E (p 0) (p 1))`. -/
 theorem expectedPayoff_toStrategicGame_one {𝕜 : Type}
-    [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [Field 𝕜] [LinearOrder 𝕜]
     (A : MatrixGame I J 𝕜) (p : StrategicGame.MixedProfile A.toStrategicGame) :
     StrategicGame.expectedPayoff A.toStrategicGame p 1
       = -(A.E (p 0) (p 1)) := by
@@ -603,7 +608,7 @@ theorem expectedPayoff_toStrategicGame_one {𝕜 : Type}
       intro σ
       rw [Fin.prod_univ_two]
       -- Unfold `payoff σ 1 = -(A.g (σ 0) (σ 1))` and use ring.
-      show ((p 0).val (σ 0) * (p 1).val (σ 1)) * (-(A.g (σ 0) (σ 1)))
+      change ((p 0).val (σ 0) * (p 1).val (σ 1)) * (-(A.g (σ 0) (σ 1)))
          = -((p 0).val (σ 0) * (p 1).val (σ 1) * A.g (σ 0) (σ 1))
       ring
   have hRHS : A.E (p 0) (p 1) = double := by

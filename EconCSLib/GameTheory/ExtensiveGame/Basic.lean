@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Structural.Basic
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.Basic
@@ -28,6 +27,8 @@ compatibility carrier.
 
 * [MSZ] Maschler, Solan, Zamir, *Game Theory*, Chapter 3
 -/
+
+@[expose] public section
 
 /-! ### Extensive-form game -/
 

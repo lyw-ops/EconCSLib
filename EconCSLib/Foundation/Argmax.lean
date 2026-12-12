@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Foundation.Preference
 public import Mathlib.Data.List.Basic
-
-@[expose] public section
 
 /-!
 # EconCSLib.Foundation.Argmax
@@ -32,6 +31,8 @@ fold that keeps the running maximizer, needing only a decidable comparison
 * `List.argMaxOn_mem` — the chosen element is in the list
 * `List.argMaxOn_ge` — every element's `f`-image is `≤` the chosen one's
 -/
+
+@[expose] public section
 
 namespace List
 

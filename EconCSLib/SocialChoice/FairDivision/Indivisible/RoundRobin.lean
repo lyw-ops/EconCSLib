@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.SocialChoice.FairDivision.Indivisible.Instance
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-
-@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Indivisible.RoundRobin
@@ -75,11 +74,9 @@ The EF1 correctness proofs use two-part invariants maintained across rounds:
 * Nisan et al., *Algorithmic Game Theory*, Chapter 11
 -/
 
-open Finset BigOperators
--- Proofs here use that `Allocation N G` unfolds to `N → Finset G` when matching implicit
--- arguments (for example in `Function.update`), which Lean v4.36 no longer does by default.
-set_option backward.isDefEq.respectTransparency false
+@[expose] public section
 
+open Finset BigOperators
 namespace SocialChoice
 namespace FairDivision
 namespace Indivisible
@@ -264,7 +261,8 @@ private lemma roundRobinAux_biUnion [DecidableEq G]
         · exact hrem _ hgmem p hx
         · exact Finset.disjoint_left.mp (hdisj p turn (hq ▸ hpq)) hx hxins
       · rw [ite_eq_right hp, ite_eq_right hq]; exact hdisj p q hpq
-    have hrem' : ∀ g' ∈ s.erase g, ∀ i : Fin n, g' ∉ Function.update A turn (insert g (A turn)) i := by
+    have hrem' : ∀ g' ∈ s.erase g, ∀ i : Fin n, g' ∉ Function.update A turn (insert g (A turn)) i :=
+        by
       intro g' hg' i; simp only [Function.update_apply]
       by_cases hi : i = turn
       · rw [ite_eq_left hi]; simp only [Finset.mem_insert]; rintro (rfl | hins)
@@ -281,7 +279,9 @@ private lemma roundRobinAux_biUnion [DecidableEq G]
       · rintro ⟨i, hi⟩
         by_cases h : i = turn
         · simp only [h, ite_true] at hi; simp only [Finset.mem_insert] at hi
-          rcases hi with rfl | hmem; exact Or.inl rfl; exact Or.inr ⟨turn, h ▸ hmem⟩
+          rcases hi with rfl | hmem
+          · exact Or.inl rfl
+          · exact Or.inr ⟨turn, h ▸ hmem⟩
         · simp only [h, ite_false] at hi; exact Or.inr ⟨i, hi⟩
       · rintro (rfl | ⟨i, hi⟩)
         · exact ⟨turn, by simp [Finset.mem_insert]⟩
@@ -306,7 +306,8 @@ private theorem rawRoundRobinAlloc_isAllocation [DecidableEq G]
   · have hb := roundRobinAux_biUnion w ⟨0, NeZero.pos n⟩ allGoods (fun _ => ∅)
       (fun i j _ => Finset.disjoint_empty_left _)
       (fun g _hg i hi => absurd hi (Finset.notMem_empty g))
-    change allGoods = Finset.univ.biUnion (rawRoundRobinAux w ⟨0, NeZero.pos n⟩ allGoods (fun _ => ∅))
+    change allGoods = Finset.univ.biUnion (rawRoundRobinAux w ⟨0, NeZero.pos n⟩ allGoods (fun _ =>
+      ∅))
     rw [hb]
     simp
 
@@ -698,14 +699,14 @@ private theorem rawRoundRobinAlloc_isEF1
 /-! ### Bundled additive-instance API -/
 
 /-- `bestGood I i s hs` is a good in `s` maximizing agent `i`'s item weight. -/
-@[no_expose] noncomputable def bestGood [DecidableEq G]
+@[no_expose] noncomputable def bestGood
     (I : AdditiveInstance (Fin n) G) (i : Fin n)
     (s : Finset G) (hs : s.Nonempty) : G :=
   rawBestGood I.toAdditiveValuation i s hs
 
 omit [NeZero n] in
 /-- `bestGood` lies in the candidate set. -/
-lemma bestGood_mem [DecidableEq G]
+lemma bestGood_mem
     (I : AdditiveInstance (Fin n) G) (i : Fin n)
     (s : Finset G) (hs : s.Nonempty) :
     bestGood I i s hs ∈ s :=
@@ -713,7 +714,7 @@ lemma bestGood_mem [DecidableEq G]
 
 omit [NeZero n] in
 /-- Every candidate good has no larger weight than `bestGood`. -/
-lemma bestGood_le [DecidableEq G]
+lemma bestGood_le
     (I : AdditiveInstance (Fin n) G) (i : Fin n)
     (s : Finset G) (hs : s.Nonempty) {g : G} (hg : g ∈ s) :
     I.weight i g ≤ I.weight i (bestGood I i s hs) :=

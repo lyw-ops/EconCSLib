@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Math.Simplex
 public import Mathlib.Topology.Order.Lattice
 public import Mathlib.Topology.Order.Compact
-
-@[expose] public section
 
 /-!
 # EconCSLib.Math.Minimax.MinimaxLoomis
@@ -42,9 +41,9 @@ Ported from `GameTheory/Zerosum.lean` in
 [math-xmum/gametheory](https://github.com/math-xmum/gametheory).
 -/
 
-open Finset BigOperators
+@[expose] public section
 
-set_option linter.unusedSectionVars false
+open Finset BigOperators
 
 namespace MinimaxLoomis
 
@@ -67,11 +66,13 @@ noncomputable def lam.aux (A : I → J → ℝ) (x : simplexWeights ℝ I) : ℝ
 /-- Player I's maxmin value (the row player's best guarantee). -/
 noncomputable def lam0 (A : I → J → ℝ) : ℝ := iSup (lam.aux A)
 
+omit [Nonempty I] in
 /-- `lam.aux A x > c` iff every pure-column expected payoff exceeds `c`. -/
 theorem lam.aux_gt_iff_gt (A : I → J → ℝ) (c : ℝ) (x : simplexWeights ℝ I) :
     c < lam.aux A x ↔ ∀ j, c < wsum x (fun i => A i j) := by
   simp [lam.aux, Finset.lt_inf'_iff]
 
+omit [Nonempty I] in
 /-- `lam.aux A` is continuous as a function of the simplex point. -/
 theorem lam.aux.continuous (A : I → J → ℝ) :
     Continuous (lam.aux A) := by
@@ -136,11 +137,13 @@ noncomputable def mu.aux (A : I → J → ℝ) (y : simplexWeights ℝ J) : ℝ 
 /-- Player II's minmax value (the column player's best cap). -/
 noncomputable def mu0 (A : I → J → ℝ) : ℝ := iInf (mu.aux A)
 
+omit [Nonempty J] in
 /-- `mu.aux A y < c` iff every pure-row expected payoff is below `c`. -/
 theorem mu.aux_lt_iff_lt (A : I → J → ℝ) (c : ℝ) (y : simplexWeights ℝ J) :
     mu.aux A y < c ↔ ∀ i, wsum y (fun j => A i j) < c := by
   simp [mu.aux, Finset.sup'_lt_iff]
 
+omit [Nonempty J] in
 /-- `mu.aux A` is continuous as a function of the simplex point. -/
 theorem mu.aux.continuous (A : I → J → ℝ) :
     Continuous (mu.aux A) := by
@@ -212,9 +215,10 @@ general Loomis induction in `Loomis`. -/
 
 /-- When the row index type has cardinality 1, every simplex point is the
 unique pure strategy and `Finset.univ` is a singleton. -/
-theorem singleton_of_card_one {K : Type*} [Fintype K] [DecidableEq K]
+theorem singleton_of_card_one {K : Type*} [Fintype K]
     (H : Fintype.card K = 1) :
     ∃ a : K, (Finset.univ : Finset K) = {a} := by
+  classical
   obtain ⟨a, ha⟩ := Fintype.card_eq_one_iff.1 H
   exact ⟨a, by ext; simp [ha]⟩
 
@@ -229,6 +233,7 @@ noncomputable def dropEquiv [DecidableEq J] (j₀ : J) : J ≃ Option {j : J // 
     | none => simp
     | some j => simp [j.property]
 
+omit [Nonempty J] in
 /-- Sum-splitting lemma: any function on `J` decomposes as the value at `j₀`
 plus the sum over `{j // j ≠ j₀}`. -/
 theorem sum_split_at [DecidableEq J] (j₀ : J) (f : J → ℝ) :
@@ -249,7 +254,7 @@ noncomputable def extendDropColumn [DecidableEq J] (j₀ : J)
   · intro j
     by_cases h : j = j₀
     · simp [h]
-    · simp [h]; exact y'.property.1 ⟨j, h⟩
+    · simp only [h, ↓reduceDIte, ne_eq]; exact y'.property.1 ⟨j, h⟩
   · rw [sum_split_at j₀]
     have h0 : (if h : (j₀ : J) = j₀ then (0 : ℝ) else y'.val ⟨j₀, h⟩) = 0 := by simp
     rw [h0, zero_add]
@@ -265,6 +270,7 @@ noncomputable def extendDropRow [DecidableEq I] (i₀ : I)
     simplexWeights ℝ I :=
   extendDropColumn (J := I) i₀ x'
 
+omit [Nonempty J] in
 /-- `wsum (extendDropColumn j₀ y') f` equals the `wsum` of `y'` restricted
 to the corresponding sub-function on `{j // j ≠ j₀}`. -/
 theorem wsum_extendDropColumn [DecidableEq J] (j₀ : J)
@@ -283,6 +289,7 @@ theorem wsum_extendDropColumn [DecidableEq J] (j₀ : J)
   congr 1
   simp [j'.property]
 
+omit [Nonempty I] in
 /-- Companion for row extension. -/
 theorem wsum_extendDropRow [DecidableEq I] (i₀ : I)
     (x' : simplexWeights ℝ {i : I // i ≠ i₀}) (f : I → ℝ) :

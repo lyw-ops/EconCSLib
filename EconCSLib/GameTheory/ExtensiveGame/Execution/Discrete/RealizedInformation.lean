@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.HistoryKernel
-
-@[expose] public section
 
 /-!
 # Executable realization of finite abstract action laws
@@ -45,6 +44,8 @@ This module evaluates finite rational laws directly on event prefixes.
 * `RealizedActionPolicy.toEventHistoryPolicy` — compilation to the ordinary
   action-recording finite executor.
 -/
+
+@[expose] public section
 
 namespace KernelArena
 

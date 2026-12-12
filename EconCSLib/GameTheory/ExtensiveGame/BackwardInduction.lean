@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Foundation.Argmax
 public import EconCSLib.GameTheory.ExtensiveGame.GameTree
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.BackwardInduction
@@ -34,6 +33,8 @@ totality; **no antisymmetry**) plus `[DecidableLE U]` so the argmax — and henc
 * `value_Node_ge` — the mover's coordinate dominates every child's
 * `value_Node_eq_some_child_value` — a node's value is the value of some child
 -/
+
+@[expose] public section
 
 namespace GameTree
 

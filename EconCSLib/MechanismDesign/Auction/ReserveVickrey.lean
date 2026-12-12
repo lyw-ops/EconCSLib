@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.MechanismDesign.Auction.Vickrey
-
-@[expose] public section
 
 /-!
 # EconCSLib.MechanismDesign.Auction.ReserveVickrey
@@ -68,6 +67,8 @@ The winner, when the reserve is met, is the highest bidder selected by
 * [Nisan et al., *Algorithmic Game Theory*, Ch. 9]
 * [Roughgarden, *Twenty Lectures on Algorithmic Game Theory*, Lecture 3]
 -/
+
+@[expose] public section
 
 variable {I : Type*} [Fintype I] [Nontrivial I] [DecidableEq I]
 variable {U : Type*} [AddCommGroup U] [LinearOrder U] [IsOrderedAddMonoid U]
@@ -347,15 +348,19 @@ lemma game_eq_toStrategicGame (reserve : U) (v : I → U) :
   simp [utility]
   split_ifs <;> rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The reserve second-price auction satisfies dominant-strategy incentive compatibility. -/
 theorem mechanism_isDSIC (reserve : U) :
     (mechanism reserve).isDSIC
       (fun (w : Option I) (pay : I → U) (vals : I → U) (i : I) =>
         if w = some i then vals i - pay i else 0) := by
   intro v i
-  convert truthful_weakly_dominant reserve v i using 1
-  exact (game_eq_toStrategicGame reserve v).symm
+  have h := truthful_weakly_dominant reserve v i
+  unfold IsWeaklyDominant at h ⊢
+  intro s b
+  specialize h s b
+  simp only [game, mechanism, MechanismWithTransfers.toStrategicGame, utility,
+    StrategicGame.deviate] at h ⊢
+  split_ifs at * <;> assumption
 
 end ReserveSecondPrice
 

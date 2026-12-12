@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.StochasticExecution
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.HistoryKernel
 public import EconCSLib.Math.Probability.FiniteLaw.Conditioning
-
-@[expose] public section
 
 /-!
 # Exact finite conditional continuation
@@ -25,6 +24,8 @@ absolute event clock. The joint law records both the observation-time value
 and the final value, and its Bayes theorem is stated using semantic
 `FiniteLaw.Equivalent` rather than equality of sparse atom lists.
 -/
+
+@[expose] public section
 
 namespace FiniteConditionalContinuation
 

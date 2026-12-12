@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Strategy
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.Reachability
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.Subgame
@@ -32,12 +31,14 @@ The underlying reachability relation lives in the canonical
 * [MSZ] Definition 3.11, Definition 7.2
 -/
 
+@[expose] public section
+
 namespace ExtensiveGame
 
-variable {N : Type*} {U : Type*}
+variable {N iota : Type*} {U : Type*}
 
 /-- The subgame starting at state `s`: same arena, different starting point. -/
-def subgameAt (G : ExtensiveGame N U) (s : G.State) : ExtensiveGame N U :=
+abbrev subgameAt (G : ExtensiveGame N U) (s : G.State) : ExtensiveGame N U :=
   { G with init := s }
 
 /-- The arena of a subgame is the same arena. -/

@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -13,11 +14,11 @@ public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Tactic.Linarith
 
-@[expose] public section
-
 /-!
 # 04. Disproving the strong matroid secretary conjecture
 -/
+
+@[expose] public section
 
 
 

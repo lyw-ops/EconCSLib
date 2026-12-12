@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -11,11 +12,11 @@ public import Lean.Elab.Tactic.NormCast
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Basic.Real.Basic
 
-@[expose] public section
-
 /-!
 # 01. Bayesian security games
 -/
+
+@[expose] public section
 
 
 
@@ -182,10 +183,13 @@ namespace EconCSLib.OpenProblem.New.EconCSBench.BayesianSecurityGames
 
 /-- A valid real game with explicit dimensions and no embedded solution. -/
 structure RealSecurityGame where
+  /-- Number of potential attack targets. -/
   targetCount : ℕ
+  /-- Number of attacker types. -/
   attackerTypeCount : ℕ
   targetCount_pos : 0 < targetCount
   attackerTypeCount_pos : 0 < attackerTypeCount
+  /-- Security game indexed by the two specified finite sets. -/
   game : BayesianSimpleSecurityGame (Fin targetCount) (Fin attackerTypeCount)
 
 /-- Number of explicitly listed scalar entries, including dimensions and resources. -/

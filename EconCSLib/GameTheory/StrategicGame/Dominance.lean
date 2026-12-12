@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.BestResponse
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.Dominance
@@ -23,6 +22,8 @@ Dominance relations between strategies.
 
 * T2: `IsWeaklyDominant.isBestResponse` — a weakly dominant strategy is always a best response
 -/
+
+@[expose] public section
 
 variable {N U : Type*} [DecidableEq N] [Preorder U]
 
@@ -51,8 +52,8 @@ theorem StrictlyDominates.weakly {G : StrategicGame N U} {i : N} {s s' : G.strat
 
 /-- A strictly dominant strategy is weakly dominant. -/
 theorem IsStrictlyDominant.isWeaklyDominant {G : StrategicGame N U} {i : N} {s : G.strategy i}
-    [DecidableEq (G.strategy i)]
     (h : IsStrictlyDominant G i s) : IsWeaklyDominant G i s := by
+  classical
   intro s'
   by_cases heq : s = s'
   · subst heq; intro σ; exact le_refl _

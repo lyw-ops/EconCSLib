@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
 public import EconCSLib.GameTheory.StrategicGame.ZeroSum.StochasticMatrix
-
-@[expose] public section
 
 /-!
 # EconCSLib.Examples.StrategicGame.MatchingPennies
@@ -25,6 +24,8 @@ attained by both players' uniform strategy `(1/2, 1/2)`.
 
 [MFoGT Chapter 2, Section 2.2]
 -/
+
+@[expose] public section
 
 open EconCSLib.StrategicGame
 
@@ -46,7 +47,7 @@ noncomputable abbrev matchingPenniesUniform : simplexWeights ℝ (Fin 2) :=
 every pure column. -/
 theorem matchingPennies_uniform_row_guarantee (j : Fin 2) :
     0 ≤ matchingPennies.Ej matchingPenniesUniform j := by
-  show (0 : ℝ) ≤ ∑ i, matchingPenniesUniform.val i * matchingPennies.g i j
+  change (0 : ℝ) ≤ ∑ i, matchingPenniesUniform.val i * matchingPennies.g i j
   simp only [matchingPennies_g, Fin.sum_univ_two, uniformDist_val,
              Fintype.card_fin]
   fin_cases j <;> norm_num
@@ -55,7 +56,7 @@ theorem matchingPennies_uniform_row_guarantee (j : Fin 2) :
 pure row. -/
 theorem matchingPennies_uniform_column_guarantee (i : Fin 2) :
     matchingPennies.Ei i matchingPenniesUniform ≤ 0 := by
-  show ∑ j, matchingPenniesUniform.val j * matchingPennies.g i j ≤ (0 : ℝ)
+  change ∑ j, matchingPenniesUniform.val j * matchingPennies.g i j ≤ (0 : ℝ)
   simp only [matchingPennies_g, Fin.sum_univ_two, uniformDist_val,
              Fintype.card_fin]
   fin_cases i <;> norm_num
@@ -76,7 +77,7 @@ theorem matchingPennies_uniform_row_optimal :
   rw [matchingPennies_value]
   have heq : matchingPennies.E matchingPenniesUniform y' =
       wsum y' (fun j => matchingPennies.Ej matchingPenniesUniform j) := by
-    show wsum matchingPenniesUniform (fun i => wsum y' (matchingPennies.g i))
+    change wsum matchingPenniesUniform (fun i => wsum y' (matchingPennies.g i))
         = wsum y' (fun j => wsum matchingPenniesUniform (fun i => matchingPennies.g i j))
     exact wsum_wsum_comm matchingPenniesUniform y' matchingPennies.g
   rw [heq]

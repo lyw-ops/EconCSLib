@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGameNash
 public import Mathlib.LinearAlgebra.Matrix.Notation
-
-@[expose] public section
 
 /-!
 # EconCSLib.Examples.StrategicGame.TwoByTwo
@@ -41,6 +40,8 @@ guarantees that `p := ((d-c)/denom, (a-b)/denom)` is row-feasible and
 then realise value `(a*d - b*c)/(a + d - b - c)`.
 -/
 
+@[expose] public section
+
 namespace EconCSLib.StrategicGame.Examples
 
 /-- 2×2 matrix game payoff. -/
@@ -68,7 +69,7 @@ noncomputable def twoByTwoRowMixed
       · exact div_nonneg (by linarith) hdenom.le,
     by
       rw [Fin.sum_univ_two]
-      show (d - c) / (a + d - b - c) + (a - b) / (a + d - b - c) = 1
+      change (d - c) / (a + d - b - c) + (a - b) / (a + d - b - c) = 1
       rw [← add_div]
       rw [show (d - c) + (a - b) = a + d - b - c from by ring]
       exact div_self hdenom.ne'⟩
@@ -85,7 +86,7 @@ noncomputable def twoByTwoColumnMixed
       · exact div_nonneg (by linarith) hdenom.le,
     by
       rw [Fin.sum_univ_two]
-      show (d - b) / (a + d - b - c) + (a - c) / (a + d - b - c) = 1
+      change (d - b) / (a + d - b - c) + (a - c) / (a + d - b - c) = 1
       rw [← add_div]
       rw [show (d - b) + (a - c) = a + d - b - c from by ring]
       exact div_self hdenom.ne'⟩
@@ -101,23 +102,23 @@ theorem twoByTwo_row_guarantee
     ∀ j, twoByTwoMixedValue a b c d
         ≤ (twoByTwo a b c d).Ej (twoByTwoRowMixed a b c d hdenom hab hdc) j := by
   intro j
-  show twoByTwoMixedValue a b c d ≤ ∑ i,
+  change twoByTwoMixedValue a b c d ≤ ∑ i,
     (twoByTwoRowMixed a b c d hdenom hab hdc).val i * (twoByTwo a b c d).g i j
   rw [Fin.sum_univ_two]
   fin_cases j
-  · show (a * d - b * c) / (a + d - b - c) ≤
+  · change (a * d - b * c) / (a + d - b - c) ≤
       (twoByTwoRowMixed a b c d hdenom hab hdc).val 0 * (twoByTwo a b c d).g 0 0
       + (twoByTwoRowMixed a b c d hdenom hab hdc).val 1 * (twoByTwo a b c d).g 1 0
-    show (a * d - b * c) / (a + d - b - c) ≤
+    change (a * d - b * c) / (a + d - b - c) ≤
       ((d - c) / (a + d - b - c)) * a + ((a - b) / (a + d - b - c)) * c
     rw [show ((d - c) / (a + d - b - c)) * a + ((a - b) / (a + d - b - c)) * c
         = ((d - c) * a + (a - b) * c) / (a + d - b - c) from by
       rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div]]
     apply le_of_eq; congr 1; ring
-  · show (a * d - b * c) / (a + d - b - c) ≤
+  · change (a * d - b * c) / (a + d - b - c) ≤
       (twoByTwoRowMixed a b c d hdenom hab hdc).val 0 * (twoByTwo a b c d).g 0 1
       + (twoByTwoRowMixed a b c d hdenom hab hdc).val 1 * (twoByTwo a b c d).g 1 1
-    show (a * d - b * c) / (a + d - b - c) ≤
+    change (a * d - b * c) / (a + d - b - c) ≤
       ((d - c) / (a + d - b - c)) * b + ((a - b) / (a + d - b - c)) * d
     rw [show ((d - c) / (a + d - b - c)) * b + ((a - b) / (a + d - b - c)) * d
         = ((d - c) * b + (a - b) * d) / (a + d - b - c) from by
@@ -131,23 +132,23 @@ theorem twoByTwo_column_guarantee
     ∀ i, (twoByTwo a b c d).Ei i (twoByTwoColumnMixed a b c d hdenom hac hdb)
         ≤ twoByTwoMixedValue a b c d := by
   intro i
-  show ∑ j, (twoByTwoColumnMixed a b c d hdenom hac hdb).val j * (twoByTwo a b c d).g i j
+  change ∑ j, (twoByTwoColumnMixed a b c d hdenom hac hdb).val j * (twoByTwo a b c d).g i j
     ≤ twoByTwoMixedValue a b c d
   rw [Fin.sum_univ_two]
   fin_cases i
-  · show (twoByTwoColumnMixed a b c d hdenom hac hdb).val 0 * (twoByTwo a b c d).g 0 0
+  · change (twoByTwoColumnMixed a b c d hdenom hac hdb).val 0 * (twoByTwo a b c d).g 0 0
       + (twoByTwoColumnMixed a b c d hdenom hac hdb).val 1 * (twoByTwo a b c d).g 0 1
       ≤ twoByTwoMixedValue a b c d
-    show ((d - b) / (a + d - b - c)) * a + ((a - c) / (a + d - b - c)) * b
+    change ((d - b) / (a + d - b - c)) * a + ((a - c) / (a + d - b - c)) * b
       ≤ (a * d - b * c) / (a + d - b - c)
     rw [show ((d - b) / (a + d - b - c)) * a + ((a - c) / (a + d - b - c)) * b
         = ((d - b) * a + (a - c) * b) / (a + d - b - c) from by
       rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div]]
     apply le_of_eq; congr 1; ring
-  · show (twoByTwoColumnMixed a b c d hdenom hac hdb).val 0 * (twoByTwo a b c d).g 1 0
+  · change (twoByTwoColumnMixed a b c d hdenom hac hdb).val 0 * (twoByTwo a b c d).g 1 0
       + (twoByTwoColumnMixed a b c d hdenom hac hdb).val 1 * (twoByTwo a b c d).g 1 1
       ≤ twoByTwoMixedValue a b c d
-    show ((d - b) / (a + d - b - c)) * c + ((a - c) / (a + d - b - c)) * d
+    change ((d - b) / (a + d - b - c)) * c + ((a - c) / (a + d - b - c)) * d
       ≤ (a * d - b * c) / (a + d - b - c)
     rw [show ((d - b) / (a + d - b - c)) * c + ((a - c) / (a + d - b - c)) * d
         = ((d - b) * c + (a - c) * d) / (a + d - b - c) from by

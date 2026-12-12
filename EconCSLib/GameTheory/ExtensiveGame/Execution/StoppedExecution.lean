@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Basic
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.CompletePlay
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.Execution.StoppedExecution
@@ -40,6 +39,8 @@ action to the accumulated history.
 * `stoppedHistoryFrom_add_of_terminal` — once stopped, additional fuel has no
   effect.
 -/
+
+@[expose] public section
 
 namespace Arena
 

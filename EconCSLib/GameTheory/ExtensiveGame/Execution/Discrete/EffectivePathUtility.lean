@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.Discrete.EffectivePathLaw
 public import EconCSLib.GameTheory.ExtensiveGame.Execution.FinitePayoff
-
-@[expose] public section
 
 /-!
 # Exact utilities of effective finite-prefix path laws
@@ -37,6 +36,8 @@ with the horizon and branching degree.
 * event `expectedStatePrefixValue` for explicit action-forgetting projection;
 * `expectedStatePrefixValue_extend` and the state-policy projection theorem.
 -/
+
+@[expose] public section
 
 namespace KernelArena
 

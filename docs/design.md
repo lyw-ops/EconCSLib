@@ -52,8 +52,10 @@ Foundation/   Math/
   `public import` statements for dependencies that clients need and `import`
   for implementation dependencies. Use `@[expose] public section` for
   definitions that clients need to unfold.
-- Run `python3 scripts/check_mathlib_warnings.py` to check the entire source
-  tree for deprecated APIs and legacy imports, including opt-in modules.
+- Run `python3 scripts/check_mathlib_warnings.py` to check all modules,
+  including opt-in modules, for warnings, deprecated APIs, legacy imports,
+  and style issues. Keep all linters active and avoid local option changes.
+  See the [style rules and migration table](design/lean-style-migration.md).
 - Add intended stable modules to `EconCSLib.lean`.
 
 ### Keep the stable Lean tree placeholder-free

@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Math.Probability.FiniteLaw.Product
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-
-@[expose] public section
 
 /-!
 # Conditioning finite executable laws
@@ -25,6 +24,8 @@ classical choice.
 * `FiniteLaw.bind_conditionOnFiber` for disintegration and continuation.
 * `FiniteLaw.fintypePi_conditionOnFiber` for observations of a single coordinate.
 -/
+
+@[expose] public section
 
 namespace FiniteLaw
 
@@ -459,7 +460,6 @@ theorem fintypePi_conditionOnFiber_apply
     {I : Type*} [Fintype I] [LinearOrder I]
     {X : I → Type uα}
     [∀ i, DecidableEq (X i)]
-    [DecidableEq ((i : I) → X i)]
     (laws : (i : I) → FiniteLaw (X i))
     (selected : I) (value : X selected) :
     Option.Rel Equivalent
@@ -469,6 +469,7 @@ theorem fintypePi_conditionOnFiber_apply
         (fun selectedLaw =>
           fintypePi
             (Function.update laws selected selectedLaw))) := by
+  classical
   exact fintypePi_conditionOnFiber laws selected id value
 
 end FiniteLaw

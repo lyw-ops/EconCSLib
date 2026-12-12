@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import Mathlib.Data.Rat.Lemmas
-
-@[expose] public section
 
 /-!
 # Exact probabilities of finite rational interval unions
@@ -22,6 +21,8 @@ in `RationalIntervalUnion.Volume`, so this module has no measure dependency.
 The recursive algorithm has exponential worst-case cost in the number of
 input intervals and is intended as an exact specification-level evaluator.
 -/
+
+@[expose] public section
 
 namespace RationalIntervalUnion
 

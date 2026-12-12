@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Linarith
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.PotentialGame
@@ -31,6 +30,8 @@ all unilateral incentives.
 * [AGT] Chapter 18
 * Monderer, D. and Shapley, L.S. (1996). "Potential Games".
 -/
+
+@[expose] public section
 
 namespace StrategicGame
 
@@ -61,8 +62,6 @@ section Theorems
 variable [Field U] [LinearOrder U] [IsStrictOrderedRing U]
 variable {G : StrategicGame N U}
 
-set_option linter.unusedSectionVars false
-
 /-- A profile maximizing an exact potential is a Nash equilibrium. -/
 theorem IsExactPotential.maximizer_is_nash {Φ : G.Profile → U}
     (hΦ : IsExactPotential G Φ) {σ : G.Profile}
@@ -78,6 +77,7 @@ theorem IsExactPotential.maximizer_is_nash {Φ : G.Profile → U}
   -- So payoff(dev) - payoff(σ) ≤ 0, i.e., payoff(dev) ≤ payoff(σ)
   linarith
 
+omit [Field U] [IsStrictOrderedRing U] in
 /-- Nash ↔ local maximizer of ordinal potential. -/
 theorem IsOrdinalPotential.isNash_iff_localMax {Φ : G.Profile → U}
     (hΦ : IsOrdinalPotential G Φ) {σ : G.Profile} :

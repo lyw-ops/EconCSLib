@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -8,8 +9,6 @@ public import EconCSLib.Math.Probability.FiniteLaw.Core
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.List.NodupEquivFin
-
-@[expose] public section
 
 /-!
 # Finite products of executable laws
@@ -26,6 +25,8 @@ requires finite coordinate types.
 * `FiniteLaw.finPi` and `FiniteLaw.fintypePi`;
 * `FiniteLaw.fintypePi_mass` and `FiniteLaw.expectRat_fintypePi`.
 -/
+
+@[expose] public section
 
 namespace FiniteLaw
 

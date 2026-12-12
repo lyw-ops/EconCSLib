@@ -1,14 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.Math.Simplex
 public import EconCSLib.GameTheory.StrategicGame.ZeroSum.Basic
 public import EconCSLib.Math.Minimax.Loomis
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.StrategicGame.ZeroSum.MatrixGame
@@ -44,6 +43,8 @@ by Ma Jia-Jun, HXZ, yuxuan, and Lazyfill.
 * [MSZ] Theorem 5.11 (von Neumann's Minimax Theorem)
 * [LRS] Laraki, Renault, Sorin, Theorem 2.3.1
 -/
+
+@[expose] public section
 
 open Finset BigOperators Matrix
 
@@ -107,12 +108,12 @@ noncomputable def Ei (i : I) (y : simplexWeights 𝕜 J) : 𝕜 :=
 
     A finite `Finset.inf'` over `J`, so only `[LinearOrder 𝕜]` is needed —
     no order completeness. -/
-noncomputable def guarantee_I (x : simplexWeights 𝕜 I) : 𝕜 :=
+noncomputable def guaranteeI (x : simplexWeights 𝕜 I) : 𝕜 :=
   Finset.inf' univ Finset.univ_nonempty (fun j => A.Ej x j)
 
 /-- Player II's guaranteed loss using mixed strategy `y`:
     the maximum expected payoff (for Player I) over all of Player I's pure responses. -/
-noncomputable def guarantee_II (y : simplexWeights 𝕜 J) : 𝕜 :=
+noncomputable def guaranteeII (y : simplexWeights 𝕜 J) : 𝕜 :=
   Finset.sup' univ Finset.univ_nonempty (fun i => A.Ei i y)
 
 /-! ### Value predicates (field-generic)
@@ -169,12 +170,12 @@ variable (A : MatrixGame I J 𝕜)
 /-- The maximin value: the best guarantee Player I can achieve.
     `maximin = sup_x inf_j E(x, j)` -/
 noncomputable def maximin : 𝕜 :=
-  iSup (fun x => A.guarantee_I x)
+  iSup (fun x => A.guaranteeI x)
 
 /-- The minimax value: the best guarantee Player II can achieve.
     `minimax = inf_y sup_i E(i, y)` -/
 noncomputable def minimax : 𝕜 :=
-  iInf (fun y => A.guarantee_II y)
+  iInf (fun y => A.guaranteeII y)
 
 end LayerThreeSup
 

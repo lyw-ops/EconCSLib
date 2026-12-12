@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -8,8 +9,6 @@ public import EconCSLib.GameTheory.ExtensiveGame.Subgame
 public import EconCSLib.Math.Simplex.Weights
 public import Mathlib.Logic.Function.Basic
 public import Mathlib.Tactic.Linarith
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.BehaviorStrategy
@@ -47,6 +46,8 @@ framework, which supports both finite and infinite games.
 * [MSZ] Maschler, Solan, Zamir, *Game Theory*, Definition 7.6 and Theorem 7.5.
 -/
 
+@[expose] public section
+
 namespace ExtensiveGame
 
 variable {iota U : Type*}
@@ -70,24 +71,24 @@ theorem subgameAt_next (G : ExtensiveGame iota U) (s t : G.State)
     (a : G.Action t) :
     (G.subgameAt s).next t a = G.next t a := rfl
 
-instance subgameAt_action_fintype (G : ExtensiveGame iota U) (root : G.State)
+instance subgameAtActionFintype (G : ExtensiveGame iota U) (root : G.State)
     [inst : (s : G.State) -> Fintype (G.Action s)] :
     (s : (G.subgameAt root).State) -> Fintype ((G.subgameAt root).Action s) :=
   inst
 
-instance subgameAt_isEmpty_decidable (G : ExtensiveGame iota U) (root : G.State)
+instance subgameAtIsEmptyDecidable (G : ExtensiveGame iota U) (root : G.State)
     [inst : (s : G.State) -> Decidable (IsEmpty (G.Action s))] :
     (s : (G.subgameAt root).State) ->
       Decidable (IsEmpty ((G.subgameAt root).Action s)) :=
   inst
 
-instance reachableSubgameAt_action_fintype (G : ExtensiveGame iota U)
+instance reachableSubgameAtActionFintype (G : ExtensiveGame iota U)
     (root : G.State) [inst : (s : G.State) -> Fintype (G.Action s)] :
     (s : (G.reachableSubgameAt root).State) ->
       Fintype ((G.reachableSubgameAt root).Action s) :=
   fun s => inst s.1
 
-instance reachableSubgameAt_isEmpty_decidable (G : ExtensiveGame iota U)
+instance reachableSubgameAtIsEmptyDecidable (G : ExtensiveGame iota U)
     (root : G.State)
     [inst : (s : G.State) -> Decidable (IsEmpty (G.Action s))] :
     (s : (G.reachableSubgameAt root).State) ->
@@ -105,13 +106,13 @@ distributions across states in the same information set.
 
 The nonterminal premise prevents a semantically ignored terminal mover label
 from creating an impossible simplex coordinate over an empty action type. -/
-def BehaviorStrategy (G : ExtensiveGame iota U) (i : iota)
+abbrev BehaviorStrategy (G : ExtensiveGame iota U) (i : iota)
     [(s : G.State) -> Fintype (G.Action s)] : Type _ :=
   (s : G.State) -> G.mover s = some i ->
     ¬ G.isTerminal s -> simplexWeights Real (G.Action s)
 
 /-- A behavior-strategy profile: one behavior strategy for every player. -/
-def BehaviorProfile (G : ExtensiveGame iota U)
+abbrev BehaviorProfile (G : ExtensiveGame iota U)
     [(s : G.State) -> Fintype (G.Action s)] : Type _ :=
   (i : iota) -> G.BehaviorStrategy i
 
@@ -211,7 +212,6 @@ def deviate {G : ExtensiveGame iota U} [(s : G.State) -> Fintype (G.Action s)]
     (beta' : G.BehaviorStrategy who) : G.BehaviorProfile :=
   Function.update beta who beta'
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem deviate_same {G : ExtensiveGame iota U}
     [(s : G.State) -> Fintype (G.Action s)] [DecidableEq iota]
@@ -219,7 +219,6 @@ theorem deviate_same {G : ExtensiveGame iota U}
     beta.deviate who beta' who = beta' := by
   simp [deviate]
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem deviate_of_ne {G : ExtensiveGame iota U}
     [(s : G.State) -> Fintype (G.Action s)] [DecidableEq iota]
@@ -375,7 +374,6 @@ theorem restrictReachableSubgame_liftReachableSubgame
   funext i s h hnonterminal
   simp [restrictReachableSubgame, liftReachableSubgame]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A reachable-subgame deviation can be lifted to an original-game deviation
 that changes the deviating player only below `root`. -/
 theorem restrictReachableSubgame_deviate_liftReachableSubgame
@@ -401,7 +399,6 @@ theorem actionProb_restrictSubgame {G : ExtensiveGame iota U}
   change beta.actionProb s a = beta.actionProb s a
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Restricting a deviated behavior profile to a subgame is the same as
 restricting first and then applying the corresponding deviation inside the
 subgame. -/
@@ -518,7 +515,6 @@ def expectedPayoff (G : ExtensiveGame iota Real)
     (beta : G.BehaviorProfile) (fuel : Nat) (who : iota) : Real :=
   expectedPayoffFrom beta G.init fuel who
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem expectedPayoffFrom_restrictSubgame {G : ExtensiveGame iota Real}
     [(s : G.State) -> Fintype (G.Action s)]
@@ -533,12 +529,13 @@ theorem expectedPayoffFrom_restrictSubgame {G : ExtensiveGame iota Real}
       unfold expectedPayoffFrom
       by_cases hterm : IsEmpty (G.Action start)
       · have htermSub : IsEmpty ((G.subgameAt root).Action start) := hterm
-        simp [hterm, htermSub]
+        simp [hterm]
       · have htermSub : ¬ IsEmpty ((G.subgameAt root).Action start) := hterm
         cases hm : G.mover start with
-        | none => simp [hterm, htermSub, hm]
+        | none => simp [hterm]
         | some mover =>
-            simp [hterm, htermSub, hm, BehaviorProfile.actionProb_restrictSubgame]
+            simp only [ofControlledGame_toControlledGame, ControlledGame.ofArena_toArena, hterm,
+              ↓reduceIte, BehaviorProfile.actionProb_restrictSubgame]
             apply Finset.sum_congr rfl
             intro a _ha
             have hih := ih (G.next start a)
@@ -593,7 +590,6 @@ def ReachedSubgamePayoffTransfer (G : ExtensiveGame iota Real)
             outside + scale *
               expectedPayoff (G.subgameAt root) (beta.restrictSubgame root) fuel who
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The payoff-transfer interface holds trivially for the root subgame. -/
 theorem ReachedSubgamePayoffTransfer.init
     (G : ExtensiveGame iota Real)
@@ -608,10 +604,8 @@ theorem ReachedSubgamePayoffTransfer.init
   · simp only [zero_add, one_mul, expectedPayoff]
     rw [← BehaviorProfile.restrictSubgame_deviate_liftSubgame beta who beta']
     rw [expectedPayoffFrom_restrictSubgame]
-    simp
   · simp only [zero_add, one_mul, expectedPayoff]
     rw [expectedPayoffFrom_restrictSubgame]
-    simp
 
 /-! ### Behavioral Nash equilibrium -/
 
@@ -709,7 +703,6 @@ theorem IsBehaviorNashEq.toSubgamePerfect_of_isCompletelyMixed
   hNash.toSubgamePerfect_of_reachProb_pos
     (fun root => hbeta.reach_pos root) hpay
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Root-subgame special case of the restriction theorem.
 
 When the subgame root is the original initial state, no reach-probability

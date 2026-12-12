@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
@@ -9,8 +10,6 @@ public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Finset.Max
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.Tactic
-
-@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Divisible.DubinsSpanier
@@ -56,6 +55,8 @@ proportionality using `ennreal_prop_step`.
 * Dubins–Spanier, "How to Cut a Cake Fairly", *Amer. Math. Monthly* (1961)
 * Nisan et al., *Algorithmic Game Theory*, Chapter 13
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped unitInterval
@@ -129,10 +130,10 @@ lemma cut_exists (μ : Measure I) [IsFiniteMeasure μ] [NullSingletonClass μ]
     (c : ℝ) (hc_pos : 0 < c) (hc_lt : c < (μ Set.univ).toReal) :
     ∃ t : I, (μ (Set.Iic t)).toReal = c := by
   let ν : Measure ℝ := μ.map Subtype.val
-  haveI : IsFiniteMeasure ν := by
+  have : IsFiniteMeasure ν := by
     dsimp [ν]
     infer_instance
-  haveI : NullSingletonClass ν := noAtomsMapSubtypeVal μ
+  have : NullSingletonClass ν := noAtomsMapSubtypeVal μ
   have hc_lt' : c < (ν Set.univ).toReal := by
     simpa [ν, map_univ_eq] using hc_lt
   obtain ⟨t, ht⟩ := cut_exists_real ν c hc_pos hc_lt'
@@ -203,7 +204,8 @@ Key arithmetic for the Dubins–Spanier inductive step (in ENNReal).
     The cancellation step uses `ENNReal.le_of_add_le_add_right` (finite P) and
     `ENNReal.mul_le_mul_left'` inverted (n ≥ 1).
 -/
-private lemma ennreal_prop_step (n : ℕ) (hn : 0 < n) (P : ENNReal) (Q : ENNReal) (X : ENNReal) (M : ENNReal)
+private lemma ennreal_prop_step (n : ℕ) (hn : 0 < n) (P : ENNReal) (Q : ENNReal) (X : ENNReal)
+    (M : ENNReal)
     (hM : P + Q = M)
     (hP_fin : P ≠ ⊤)
     (hPQ : (↑(n + 1) : ENNReal) * P ≤ M)
@@ -213,7 +215,7 @@ private lemma ennreal_prop_step (n : ℕ) (hn : 0 < n) (P : ENNReal) (Q : ENNRea
   convert add_le_add ( show P ≤ X from ?_ ) hIH using 1;
   · grind;
   · have h_cancel : n * P ≤ n * X := by
-      refine' le_trans _ hIH;
+      refine le_trans ?_ hIH;
       convert tsub_le_tsub_right hPQ P using 1;
       · simp +decide [ add_mul, ENNReal.add_sub_cancel_right hP_fin ];
       · rw [ ← hM, ENNReal.add_sub_cancel_left hP_fin ];
@@ -280,7 +282,7 @@ private lemma ds_step (n : ℕ) (hn : 0 < n) (ih : DubinsSpanierProp n) :
         rw [h0] at hle
         rw [h0, le_antisymm hle zero_le, mul_zero]⟩
     · -- Positive measure: apply cut_exists with c = M/(n+1)
-      haveI := hfin i
+      have := hfin i
       have hM_fin : μ i Set.univ ≠ ⊤ := measure_ne_top _ _
       have hM_pos : 0 < (μ i Set.univ).toReal := ENNReal.toReal_pos hpos hM_fin
       have hc_pos : 0 < (μ i Set.univ).toReal / (↑(n + 1) : ℝ) :=
@@ -323,9 +325,9 @@ private lemma ds_step (n : ℕ) (hn : 0 < n) (ih : DubinsSpanierProp n) :
   -- Restricted measures on Ioi t*:
   let μ_rem : Fin n → Measure I :=
     fun j => (μ (i_star.succAbove j)).restrict (Set.Ioi (t i_star))
-  haveI hfin_rem : ∀ j : Fin n, IsFiniteMeasure (μ_rem j) :=
+  have hfin_rem : ∀ j : Fin n, IsFiniteMeasure (μ_rem j) :=
     fun j => inferInstance
-  haveI hnoatoms_rem : ∀ j : Fin n, NullSingletonClass (μ_rem j) := fun j => inferInstance
+  have hnoatoms_rem : ∀ j : Fin n, NullSingletonClass (μ_rem j) := fun j => inferInstance
   -- Apply IH to get a proportional allocation A_rem of the right remainder for n agents
   obtain ⟨A_rem, hA_rem, hprop_rem⟩ :=
     ih μ_rem (fun j => hfin_rem j) (fun j => hnoatoms_rem j)

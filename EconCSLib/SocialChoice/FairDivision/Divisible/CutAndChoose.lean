@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.SocialChoice.FairDivision.Divisible.DubinsSpanier
 public import Mathlib.MeasureTheory.Measure.Basic
-
-@[expose] public section
 
 /-!
 # EconCSLib.SocialChoice.FairDivision.Divisible.CutAndChoose
@@ -54,6 +53,8 @@ not depend on the cut being fair.
 * Robertson–Webb, *Cake-Cutting Algorithms* (1998), Ch. 1
 * Nisan et al., *Algorithmic Game Theory*, Ch. 13
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped unitInterval
@@ -117,19 +118,19 @@ theorem cutAndChooseAlloc_isAllocation (μ : Fin 2 → Measure I) (t : I) :
   · -- Each piece is measurable (either Iic t or Ioi t).
     -- `show` uses definitional equality to expose the underlying if-expression.
     fin_cases i
-    · show MeasurableSet (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Ioi t else Iic t)
+    · change MeasurableSet (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Ioi t else Iic t)
       split_ifs <;> assumption
-    · show MeasurableSet (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Iic t else Ioi t)
+    · change MeasurableSet (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Iic t else Ioi t)
       split_ifs <;> assumption
   · -- Distinct agents receive disjoint pieces
     fin_cases i <;> fin_cases j
     · exact absurd rfl hij
-    · show Disjoint (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Ioi t else Iic t)
+    · change Disjoint (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Ioi t else Iic t)
                     (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Iic t else Ioi t)
       split_ifs with h
       · exact hdLR.symm
       · exact hdLR
-    · show Disjoint (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Iic t else Ioi t)
+    · change Disjoint (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Iic t else Ioi t)
                     (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Ioi t else Iic t)
       split_ifs with h
       · exact hdLR
@@ -163,7 +164,7 @@ theorem chooser_isEnvyFree (μ : Fin 2 → Measure I) (t : I) :
     (MeasureValuation μ).val 1 (cutAndChooseAlloc μ t 0) ≤
     (MeasureValuation μ).val 1 (cutAndChooseAlloc μ t 1) := by
   -- Reduce to μ 1 (if ...) ≤ μ 1 (if ...) via definitional equality
-  show μ 1 (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Ioi t else Iic t) ≤
+  change μ 1 (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Ioi t else Iic t) ≤
        μ 1 (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Iic t else Ioi t)
   split_ifs with h
   · exact h
@@ -179,7 +180,7 @@ theorem cutter_isEnvyFree_of_fair (μ : Fin 2 → Measure I) (t : I)
     (hfair : IsFairCutPoint μ t) :
     (MeasureValuation μ).val 0 (cutAndChooseAlloc μ t 1) ≤
     (MeasureValuation μ).val 0 (cutAndChooseAlloc μ t 0) := by
-  show μ 0 (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Iic t else Ioi t) ≤
+  change μ 0 (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Iic t else Ioi t) ≤
        μ 0 (if μ 1 (Iic t) ≥ μ 1 (Ioi t) then Ioi t else Iic t)
   split_ifs with h
   · -- chooser gets Iic, cutter gets Ioi; need μ 0 (Iic t) ≤ μ 0 (Ioi t)

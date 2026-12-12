@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.GameForm.Basic
 public import EconCSLib.Math.Probability.FiniteLaw.Core
-
-@[expose] public section
 
 /-!
 # EconCSLib.GameTheory.GameForm.Law
@@ -52,6 +51,8 @@ without duplicating their proofs.
 * `Iso.isNash_iff`.
 * `Iso.ext`, `Iso.refl_trans`, `Iso.trans_refl`, and `Iso.trans_assoc`.
 -/
+
+@[expose] public section
 
 universe uN uS uO uV
 

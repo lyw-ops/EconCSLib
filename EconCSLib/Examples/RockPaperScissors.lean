@@ -1,13 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
 module
 
 public import EconCSLib.GameTheory.StrategicGame.Checker
 public import EconCSLib.GameTheory.StrategicGame.MixedStrategy
-
-@[expose] public section
 
 /-!
 # EconCSLib.Examples.RockPaperScissors
@@ -24,10 +23,16 @@ Rock-Paper-Scissors: complete analysis of pure and mixed equilibria.
 Core finite checks are verified by `decide +kernel` over `ℚ`.
 -/
 
--- The derived `Fintype` instance needs the pre-v4.36 defeq check for implicit arguments.
-set_option backward.isDefEq.respectTransparency false in
+@[expose] public section
+
+/-- The three pure moves of rock-paper-scissors. -/
 inductive RPSMove | Rock | Paper | Scissors
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+/-- Explicit enumeration of the available choices. -/
+instance : Fintype RPSMove where
+  elems := {.Rock, .Paper, .Scissors}
+  complete x := by cases x <;> simp
 
 namespace RockPaperScissors
 
@@ -46,6 +51,7 @@ def rpsPayoff0 : RPSMove → RPSMove → ℚ
   | Scissors, Paper    =>  1
   | Scissors, Scissors =>  0
 
+/-- Two-player rock-paper-scissors with rational payoffs. -/
 @[reducible] def RPS : StrategicGame (Fin 2) ℚ where
   strategy := fun _ => RPSMove
   payoff σ i :=
@@ -83,73 +89,79 @@ private lemma sum_rps (f : RPSMove → ℚ) :
   simp
   ring
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma eu0_dev_rock (p : MixedProfile RPS) :
     expectedPayoff RPS (deviateMixed RPS p 0 Rock) 0 = p 1 Scissors - p 1 Paper := by
   unfold expectedPayoff
   rw [sum_profile_eq]
-  simp [deviateMixed, pureToMixed, RPS]
+  simp only [RPS, Fin.isValue, deviateMixed, pureToMixed, Fin.prod_univ_two, Function.update_self,
+    ↓reduceIte, ne_eq, one_ne_zero, not_false_eq_true, Function.update_of_ne, ite_mul, one_mul,
+    zero_mul, sum_ite_irrel, sum_const_zero, sum_ite_eq', mem_univ]
   rw [sum_rps]
-  simp [rpsPayoff0]
+  simp only [Fin.isValue, rpsPayoff0, mul_zero, mul_neg, mul_one, zero_add]
   change -((p 1) Paper) + (p 1) Scissors = (p 1) Scissors - (p 1) Paper
   ring_nf
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma eu0_dev_paper (p : MixedProfile RPS) :
     expectedPayoff RPS (deviateMixed RPS p 0 Paper) 0 = p 1 Rock - p 1 Scissors := by
   unfold expectedPayoff
   rw [sum_profile_eq]
-  simp [deviateMixed, pureToMixed, RPS]
+  simp only [RPS, Fin.isValue, deviateMixed, pureToMixed, Fin.prod_univ_two, Function.update_self,
+    ↓reduceIte, ne_eq, one_ne_zero, not_false_eq_true, Function.update_of_ne, ite_mul, one_mul,
+    zero_mul, sum_ite_irrel, sum_const_zero, sum_ite_eq', mem_univ]
   rw [sum_rps]
-  simp [rpsPayoff0]
+  simp only [Fin.isValue, rpsPayoff0, mul_one, mul_zero, add_zero, mul_neg]
   rw [sub_eq_add_neg]
   change (p 1).val Rock + -((p 1).val Scissors) =
     (p 1).val Rock + -((p 1).val Scissors)
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma eu0_dev_scissors (p : MixedProfile RPS) :
     expectedPayoff RPS (deviateMixed RPS p 0 Scissors) 0 = p 1 Paper - p 1 Rock := by
   unfold expectedPayoff
   rw [sum_profile_eq]
-  simp [deviateMixed, pureToMixed, RPS]
+  simp only [RPS, Fin.isValue, deviateMixed, pureToMixed, Fin.prod_univ_two, Function.update_self,
+    ↓reduceIte, ne_eq, one_ne_zero, not_false_eq_true, Function.update_of_ne, ite_mul, one_mul,
+    zero_mul, sum_ite_irrel, sum_const_zero, sum_ite_eq', mem_univ]
   rw [sum_rps]
-  simp [rpsPayoff0]
+  simp only [Fin.isValue, rpsPayoff0, mul_neg, mul_one, mul_zero, add_zero]
   change -((p 1) Rock) + (p 1) Paper = (p 1) Paper - (p 1) Rock
   ring_nf
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma eu1_dev_rock (p : MixedProfile RPS) :
     expectedPayoff RPS (deviateMixed RPS p 1 Rock) 1 = p 0 Scissors - p 0 Paper := by
   unfold expectedPayoff
   rw [sum_profile_eq]
-  simp [deviateMixed, pureToMixed, RPS]
+  simp only [RPS, Fin.isValue, deviateMixed, pureToMixed, Fin.prod_univ_two, ne_eq, zero_ne_one,
+    not_false_eq_true, Function.update_of_ne, ↓reduceIte, Function.update_self, one_ne_zero,
+    mul_ite, mul_one, mul_zero, mul_neg, ite_mul, zero_mul, sum_neg_distrib, sum_ite_eq', mem_univ]
   rw [sum_rps]
-  simp [rpsPayoff0]
+  simp only [Fin.isValue, rpsPayoff0, mul_zero, mul_one, zero_add, mul_neg, neg_add_rev, neg_neg]
   rw [sub_eq_add_neg]
   change (p 0).val Scissors + -((p 0).val Paper) =
     (p 0).val Scissors + -((p 0).val Paper)
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma eu1_dev_paper (p : MixedProfile RPS) :
     expectedPayoff RPS (deviateMixed RPS p 1 Paper) 1 = p 0 Rock - p 0 Scissors := by
   unfold expectedPayoff
   rw [sum_profile_eq]
-  simp [deviateMixed, pureToMixed, RPS]
+  simp only [RPS, Fin.isValue, deviateMixed, pureToMixed, Fin.prod_univ_two, ne_eq, zero_ne_one,
+    not_false_eq_true, Function.update_of_ne, ↓reduceIte, Function.update_self, one_ne_zero,
+    mul_ite, mul_one, mul_zero, mul_neg, ite_mul, zero_mul, sum_neg_distrib, sum_ite_eq', mem_univ]
   rw [sum_rps]
-  simp [rpsPayoff0]
+  simp only [Fin.isValue, rpsPayoff0, mul_neg, mul_one, mul_zero, add_zero, neg_add_rev, neg_neg]
   change -((p 0) Scissors) + (p 0) Rock = (p 0) Rock - (p 0) Scissors
   ring_nf
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma eu1_dev_scissors (p : MixedProfile RPS) :
     expectedPayoff RPS (deviateMixed RPS p 1 Scissors) 1 = p 0 Paper - p 0 Rock := by
   unfold expectedPayoff
   rw [sum_profile_eq]
-  simp [deviateMixed, pureToMixed, RPS]
+  simp only [RPS, Fin.isValue, deviateMixed, pureToMixed, Fin.prod_univ_two, ne_eq, zero_ne_one,
+    not_false_eq_true, Function.update_of_ne, ↓reduceIte, Function.update_self, one_ne_zero,
+    mul_ite, mul_one, mul_zero, mul_neg, ite_mul, zero_mul, sum_neg_distrib, sum_ite_eq', mem_univ]
   rw [sum_rps]
-  simp [rpsPayoff0]
+  simp only [Fin.isValue, rpsPayoff0, mul_one, mul_neg, mul_zero, add_zero, neg_add_rev, neg_neg]
   rw [sub_eq_add_neg]
   change (p 0).val Paper + -((p 0).val Rock) =
     (p 0).val Paper + -((p 0).val Rock)
@@ -164,13 +176,13 @@ private lemma eu1_eq_neg_eu0 (p : MixedProfile RPS) :
 /-! ### Pure analysis -/
 
 theorem rps_no_pure_nash : ¬ ∃ σ : RPS.Profile, IsNashEquilibrium RPS σ := by
-  show ¬ ∃ (σ : Fin 2 → RPSMove),
+  change ¬ ∃ (σ : Fin 2 → RPSMove),
     ∀ (i : Fin 2) (s' : RPSMove), RPS.payoff (deviate σ i s') i ≤ RPS.payoff σ i
   decide +kernel
 
 theorem rps_zero_sum : ∀ σ : RPS.Profile,
     RPS.payoff σ 0 + RPS.payoff σ 1 = 0 := by
-  show ∀ (σ : Fin 2 → RPSMove), RPS.payoff σ 0 + RPS.payoff σ 1 = 0
+  change ∀ (σ : Fin 2 → RPSMove), RPS.payoff σ 0 + RPS.payoff σ 1 = 0
   decide +kernel
 
 /-! ### Mixed analysis -/
@@ -181,6 +193,7 @@ def uniform : MixedStrategy RPS (i := (0 : Fin 2)) where
   property := ⟨fun _ => by norm_num, by decide +kernel⟩
 
 -- Both players use the same uniform strategy (RPS is symmetric in strategy type)
+/-- Both players randomize uniformly over their moves. -/
 def uniformProfile : MixedProfile RPS := fun _ => uniform
 
 /-- The uniform profile is completely mixed: every pure move has positive
