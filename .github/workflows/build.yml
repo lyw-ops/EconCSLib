@@ -61,6 +61,12 @@ jobs:
           lake env lean tests/FiniteMarkovChainAudit.lean
           lake env lean tests/FiniteMarkovChainClients.lean
 
+      - name: Validate game forms and effective probability
+        run: |
+          lake build EconCSLib.GameTheory.GameForm.LimitSPE EconCSLib.Math.Probability.Effective.Analytic
+          lake env lean tests/GameFormClients.lean
+          lake env lean tests/GameFormAudit.lean
+
       - name: Check Lean sources for placeholders
         run: python3 scripts/check_lean_placeholders.py EconCSLib
 
