@@ -38,6 +38,9 @@ all proper subgames needs a separate argument about the game representation.
 `IndexedContinuationGameForm` adds a semantic index, for example a horizon.
 The opt-in `EconCSLib.GameTheory.GameForm.LimitSPE` module gives a limit result
 assuming uniform convergence over deviations.
+[`GameFormLimit.lean`](../../tests/GameFormLimit.lean) gives a counterexample
+with a different, unrelated infinite payoff. Every finite horizon favors
+false, while the infinite payoff favors true.
 
 ## Effective queries
 

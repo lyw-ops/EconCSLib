@@ -65,6 +65,7 @@ jobs:
         run: |
           lake build EconCSLib.GameTheory.GameForm.LimitSPE EconCSLib.Math.Probability.Effective.Analytic
           lake env lean tests/GameFormClients.lean
+          lake env lean tests/GameFormLimit.lean
           lake env lean tests/GameFormAudit.lean
 
       - name: Check Lean sources for placeholders
