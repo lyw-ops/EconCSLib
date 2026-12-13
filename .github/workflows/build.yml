@@ -98,6 +98,8 @@ jobs:
           lake env lean -DwarningAsError=true tests/ControlledGameClients.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false tests/SimulationClients.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false tests/RestartClients.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false tests/ObservedFiniteClients.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false tests/InterfaceExecutionSmoke.lean
           python3 scripts/check_efg_computability.py --skip-build
           python3 scripts/check_efg_axioms.py --skip-build
 

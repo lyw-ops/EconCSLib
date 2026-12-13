@@ -22,6 +22,83 @@ All module suffixes in the table are relative to
 | Weak simulation | `Relations.Discrete.KernelWeakSimulation` | Coupled positive-length target fragments |
 | Real simplex profiles | `BehaviorStrategy` | Explicit import for the existing state-based behavioral results |
 
+### Choosing a public facade
+
+For example, a finite posterior query only needs `Interface.Execution.Finite`.
+To prove that it agrees with a conditional path integral at a positive prefix,
+add `Interface.Equilibrium.Analytic`. To compare that continuation with
+time zero, add `Interface.Restart` and supply compatibility for the profile
+and unilateral deviations at each relevant root.
+
+All entries below are optional, import-only modules under `Interface`.
+The middle column lists their direct **facade** imports. Each also publicly
+imports the implementation modules for its stated purpose.
+
+| Entry | Facade parents | Additional scope |
+|---|---|---|
+| `Core` | None | Bounded history execution and payoff-free controlled information, subgames, finiteness and recall |
+| `Objective` | `Core` | History objectives, signal recall, prefix topology and winning predicates |
+| `Winning` | `Objective` | Finite and well-founded two-player determinacy and backward induction under explicit hypotheses |
+| `Winning.Stochastic` | `Winning`, `Execution.Infinite` | Almost-everywhere winning under a supplied law, with a probability certificate for almost-sure winning |
+| `Execution.Infinite` | `Execution.Finite` | Supplied discrete path measures and marginal certificates |
+| `Execution.Analytic` | `Execution.Infinite` | Measurable kernels and presentations, finite representations and `Observed.Controlled.Compat.AnalyticLaw` |
+| `Relations.Discrete` | `Execution.Finite` | Morphisms, refinements, stochastic transport and weak simulations |
+| `Preservation` | None | Contracts for isomorphisms, simulations, couplings and realizations, including measure-valued contracts |
+| `Equilibrium.Discrete` | `Relations.Discrete` | Pure and finite-law strategies, recall-based realization, bounded equilibrium and transfer |
+| `Equilibrium.Analytic` | `Equilibrium.Discrete`, `Execution.Analytic` | Path utility, conditioning and absolute-clock continuation |
+| `Compilation.Discrete` | `Equilibrium.Discrete` | Tree compilers and simultaneous-move serialization |
+| `Restart` | `Equilibrium.Analytic` | Fresh-clock execution, factorization and equilibrium transfer |
+
+The root still exports `GameTree.Kuhn_exists_globalEndpointSPE`,
+`GameTree.Kuhn_exists_NE`, `ExtensiveGame.FiniteExtractable`,
+`GameTree.zermelo_determinacy`, `FiniteImperfectGame` and `StochasticGameTree`.
+Occurrence compilers, path laws, examples and open problems stay outside it.
+The finite facade omits observed games and controlled infrastructure.
+For the former finite observed clients, import `Execution.Discrete.ObservedChance`,
+`Observed.FiniteUnfolding` and `Observed.Controlled.Law.Discrete` as needed.
+[ObservedFiniteClients](../../tests/ObservedFiniteClients.lean) exercises
+the chance and control operations while checking the analytic exclusions.
+Use `ObservedChanceGame` in place of the old `DiscreteObservedChanceGame`.
+
+### Porting worked examples
+
+Import `EconCSLib.Examples` or an individual example. The complete-path and
+conditional examples retain full histories when endpoints coincide.
+`FiniteTruncation` tests a retained clock, earlier terminal hits and budget
+exhaustion. [InterfaceExecutionSmoke](../../tests/InterfaceExecutionSmoke.lean)
+evaluates concrete queries with exact comparisons. These execution tests
+complement the kernel-checked statements in the examples.
+
+For the general Markov solver, replace the old example namespace
+`Examples.ExtensiveGame.FiniteMarkovChain.Chain` with `FiniteMarkovChain.Chain`
+from `EconCSLib.Math.Probability.FiniteMarkovChain`. Import its `Semantics`
+submodule for integrals. In particular, `survival`, `autoBound`,
+`autoCheck` and `autoSolve` now have one library implementation. Concrete
+regressions keep the example namespace. For finite Dirac measures use
+`open scoped FiniteLaw.MeasureNotation`.
+
+The following names belong to example modules. Explicit references to the
+old instance names and data definitions should use the new spellings.
+
+| Earlier spelling | Current spelling |
+|---|---|
+| `coupling_exists` | `couplingWitness` |
+| `eventArena_actionBundleFintype` | `eventArenaActionBundleFintype` |
+| `eventArena_pathEventFintype` | `eventArenaPathEventFintype` |
+| `ghostGame_finiteEFG` | `ghostGameFiniteEFG` |
+| `cleanGame_finiteEFG` | `cleanGameFiniteEFG` |
+| `historyArena_stateFintype` | `historyArenaStateFintype` |
+| `pureTerminationPlanAt_left` | `pureTerminationPlanAtLeft` |
+| `pureTerminationPlanAt_right` | `pureTerminationPlanAtRight` |
+| `endpointPureTerminationPlanAt_left` | `endpointPureTerminationPlanAtLeft` |
+| `terminalFOSG_terminalDecidable` | `terminalFOSGTerminalDecidable` |
+
+`terminalHypotheses` and `noChanceOnHistories` are proof declarations.
+The terminal winner follows from `backwardWinner_eq_of_terminal`.
+The finite-to-infinite boundary now also rules out uniform deviation
+convergence directly. A payoff error of at least one already occurs on
+the unchanged profile.
+
 ## Execution
 
 - Replace the retired `Play` module and `Arena.finalState` with

@@ -59,8 +59,20 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.GameTreeSPE` | Historical | Global structural endpoint-policy optimality |
 | `EconCSLib.GameTheory.ExtensiveGame.GameTreeStrategicForm` | Historical | Endpoint-plan strategic-form extraction |
 | `EconCSLib.GameTheory.ExtensiveGame.ImperfectInformation` | Frontend | Compact finite-state information-labeled syntax |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Compilation.Discrete` | Canonical | Finite tree compilers and serialization of simultaneous moves |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Core` | Canonical | Typed history, bounded policies and controlled information certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Equilibrium.Analytic` | Canonical | Measurable utilities, conditioning and absolute-clock continuation |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Equilibrium.Discrete` | Canonical | Pure and finite-law equilibrium, bounded Kuhn realization and transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Execution.Analytic` | Canonical | Measurable kernels, policy assembly and finite-law representations |
 | `EconCSLib.GameTheory.ExtensiveGame.Interface.Execution.Finite` | Canonical | Bounded deterministic and finite-law execution facade |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Execution.Infinite` | Canonical | Discrete path measures with caller-supplied marginal and legality certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Objective` | Canonical | History objectives, prefix topology and winning predicates |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Preservation` | Canonical | Typed contracts for structural transport, simulation and law realization |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Relations.Discrete` | Canonical | Structural maps, refinements and weak simulations of finite-law policies |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Restart` | Canonical | Fresh-clock transfers under compatible profiles and unilateral deviations |
 | `EconCSLib.GameTheory.ExtensiveGame.Interface.StructuralCore` | Canonical | Six-module structural facade for Arena, reachability, typed histories, complete plays, and payoff-free observed control |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Winning.Stochastic` | Canonical | Winning under a supplied probability law on discrete paths |
+| `EconCSLib.GameTheory.ExtensiveGame.Interface.Winning` | Canonical | Pathwise and strategic winning with finite and well-founded determinacy |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.Behavior` | Canonical | Information-indexed behavioral profiles and history policies |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.BehaviorMorphism` | Canonical | Strict behavioral transport and Nash equivalence |
 | `EconCSLib.GameTheory.ExtensiveGame.Observed.BehaviorRefinement.Execution` | Canonical | Behavioral execution and directional Nash transfer |

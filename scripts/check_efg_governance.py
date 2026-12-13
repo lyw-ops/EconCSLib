@@ -213,7 +213,25 @@ STRUCTURAL_IMPORTS = {
         "Observed.Controlled.Infrastructure.WellFormed",
     )
 }
-OPT_IN = {
+INTERFACE = EFG_PREFIX + "Interface."
+# Direct parents within Interface. Leaf imports are constrained transitively below.
+FACADE_PARENTS = {
+    "Core": set(),
+    "Objective": {"Core"},
+    "Winning": {"Objective"},
+    "Winning.Stochastic": {"Winning", "Execution.Infinite"},
+    "Execution.Infinite": {"Execution.Finite"},
+    "Execution.Analytic": {"Execution.Infinite"},
+    "Relations.Discrete": {"Execution.Finite"},
+    "Preservation": set(),
+    "Equilibrium.Discrete": {"Relations.Discrete"},
+    "Equilibrium.Analytic": {"Equilibrium.Discrete", "Execution.Analytic"},
+    "Compilation.Discrete": {"Equilibrium.Discrete"},
+    "Restart": {"Equilibrium.Analytic"},
+}
+ANALYTIC = {"Execution.Analytic", "Equilibrium.Analytic", "Restart"}
+PATH_LAWS = ANALYTIC | {"Execution.Infinite", "Winning.Stochastic"}
+OPT_IN = {INTERFACE + name for name in FACADE_PARENTS} | {
     OBSERVED_CHANCE,
     EFG_PREFIX + "BehaviorStrategy",
     EFG_PREFIX + "Execution.InfiniteTrajectory",
@@ -244,6 +262,7 @@ def run(root: Path) -> list[str]:
     for name in sorted(REMOVED_MODULE_PATHS & graph.keys()):
         errors.append(f"retired module reintroduced: {name}")
     facades = [STRUCTURAL_CORE, FINITE]
+    facades.extend(sorted(m for m in scoped if m.startswith(INTERFACE) and m not in facades))
     for suffix in ("Morphism", "Infrastructure"):
         if CONTROLLED + suffix in graph:
             facades.append(CONTROLLED + suffix)
@@ -253,7 +272,18 @@ def run(root: Path) -> list[str]:
             continue
         source = module_path(facade, root).read_text(encoding="utf-8")
         # A Lean module header is allowed only before the imports.
-        body = re.sub(r"\A\s*module[ \t]*\n", "", strip_lean_comments_and_strings(source))
+        stripped = strip_lean_comments_and_strings(source)
+        body = re.sub(r"\A\s*module[ \t]*\n", "", stripped)
+        if facade.startswith(INTERFACE) and facade not in {STRUCTURAL_CORE, FINITE}:
+            suffix = facade.removeprefix(INTERFACE)
+            parents = {m.removeprefix(INTERFACE) for m in graph[facade] if m.startswith(INTERFACE)}
+            if FACADE_PARENTS.get(suffix) != parents:
+                errors.append(f"unexpected facade parents of {facade}: {sorted(parents)}")
+            if body == stripped or not graph[facade] or any(
+                match[0].split() != ["public", "import", match[1]]
+                for match in IMPORT_RE.finditer(body)
+            ):
+                errors.append(f"{facade} requires a module header and plain public imports")
         if IMPORT_RE.sub("", body).strip():
             errors.append(f"{facade} must contain only project imports")
     if errors:
@@ -289,6 +319,20 @@ def run(root: Path) -> list[str]:
             errors.append(f"opt-in dependency in stable surface: {name}")
     for module in sorted(scoped):
         deps = closure(graph, module)
+        if module.startswith(INTERFACE):
+            tier = module.removeprefix(INTERFACE)
+            for dep in sorted(deps):
+                leaf = dep.removeprefix(EFG_PREFIX)
+                if ((leaf.startswith(("Compiler.", "FOSG.")) and tier != "Compilation.Discrete")
+                        or (leaf.startswith(("Simulation.Equilibrium.", "Simulation.Continuation."))
+                            and leaf != "Simulation.Continuation.Path"
+                            and tier not in {"Equilibrium.Analytic", "Restart"})
+                        or (leaf.startswith("Simulation.Restart.") and tier != "Restart")
+                        or (leaf.startswith("Simulation.") and tier not in ANALYTIC)
+                        or (leaf == "Execution.InfiniteTrajectory" and tier not in PATH_LAWS)
+                        or (dep == "EconCSLib.Math.Probability.FiniteLaw.Measure"
+                            and tier not in PATH_LAWS)):
+                    errors.append(f"unexpected dependency of {module}: {dep}")
         if controlled_core(module) or (module.startswith(WINNING) and module not in WINNING_ADAPTERS):
             for dep in sorted(deps):
                 if (dep == OBSERVED_CHANCE or dep in WINNING_ADAPTERS

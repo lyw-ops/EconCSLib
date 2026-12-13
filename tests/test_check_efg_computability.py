@@ -214,16 +214,22 @@ class EFGComputabilityTest(unittest.TestCase):
             game + "Simulation.Presentation.Kernel.Core",
             game + "Simulation.Restart.Observed",
             game + "Simulation.Restart.Trajectory",
+            example + "EventHistoryKernelBoundary",
+            example + "HistoryDependentKernelBoundary",
             example + "MeasurableKernelContinuationNashBoundary",
             example + "MeasurableKernelFreshRestartClockBoundary",
             example + "MeasurableKernelRestartInformationRebaseBoundary",
             example + "NonmeasurableFiberLegalityBoundary",
             example + "ObservedChanceKernelBridgeBoundary",
             example + "ObservedChanceMeasurableUncountableBoundary",
+            example + "ObservedChanceRealizedPresentationBoundary",
+            example + "ObservedEventKernelBoundary",
             example + "ObservedKernelProfileAssemblyBoundary",
             example + "ObservedMeasurableKernelAlmostSureOutcomeBoundary",
             example + "ObservedMeasurableKernelOutcomeBoundary",
             example + "ObservedNonAtomicKernelBoundary",
+            example + "RealizedInformationBoundary",
+            example + "ReusableSemantics",
         }
         self.assertLessEqual(owners, analytic)
         sample = (game + "Simulation.Kernel.FiniteExecution", "unexpected")
@@ -253,6 +259,26 @@ class EFGComputabilityTest(unittest.TestCase):
             (game + "Continuation.Path", "MeasurableKernelArena.EventHistoryActionPolicy.tailEventPath"),
         ]:
             with self.subTest(identity=identity):
+                self.assertIn(list(identity), policy["protected_declarations"])
+                self.assertNotIn(identity, entries)
+                errors = review_violations(policy, entries + [identity], modules)
+                label = " :: ".join(identity)
+                self.assertIn(f"protected executable boundary regressed: {label}", errors)
+
+    def test_mixed_examples_preserve_executable_data(self):
+        policy = json.loads(DEFAULT_CLASSIFICATION.read_text(encoding="utf-8"))
+        entries = load_baseline(DEFAULT_BASELINE)
+        modules = audited_modules()
+        examples = "EconCSLib.Examples.ExtensiveGame."
+        for owner, op in [
+            ("EventHistoryKernelBoundary", "recordsTrue"),
+            ("HistoryDependentKernelBoundary", "chosenAction"),
+            ("RealizedInformationBoundary", "terminalTaggedInformation"),
+            ("RealizedInformationBoundary", "realizeBundle"),
+        ]:
+            with self.subTest(owner=owner, op=op):
+                namespace = "Examples." if owner == "RealizedInformationBoundary" else examples
+                identity = (examples + owner, namespace + owner + "." + op)
                 self.assertIn(list(identity), policy["protected_declarations"])
                 self.assertNotIn(identity, entries)
                 errors = review_violations(policy, entries + [identity], modules)

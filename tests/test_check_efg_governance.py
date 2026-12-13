@@ -155,3 +155,66 @@ class EFGGovernanceTest(unittest.TestCase):
         facade = checks.module_path(checks.FINITE, self.root)
         facade.write_text(facade.read_text() + "def stray : Nat := 1\n")
         self.assertTrue(any("must contain only" in e for e in checks.run(self.root)))
+
+    def test_private_import_in_interface(self):
+        facade = checks.EFG_PREFIX + "Interface.Core"
+        self.register.write_text(self.register.read_text() + f"| `{facade}` | Canonical | Test |\n")
+        self.write(facade, f"module\npublic import {checks.EFG_PREFIX}Basic\n")
+        self.assertEqual(checks.run(self.root), [])
+        for prefix in ("import", "public import all", "public meta import"):
+            with self.subTest(prefix=prefix):
+                self.write(facade, f"module\n{prefix} {checks.EFG_PREFIX}Basic\n")
+                self.assertTrue(any("public import" in e for e in checks.run(self.root)))
+
+    def test_discrete_facade_rejects_indirect_path_law(self):
+        facade = checks.EFG_PREFIX + "Interface.Relations.Discrete"
+        helper = checks.EFG_PREFIX + "Relations.Discrete.Morphism"
+        self.register.write_text(self.register.read_text() + "".join(
+            f"| `{name}` | Canonical | Test |\n" for name in (facade, helper)
+        ))
+        self.write(facade, f"module\npublic import {checks.FINITE}\npublic import {helper}\n")
+        self.write(helper, "")
+        self.assertEqual(checks.run(self.root), [])
+        self.write(helper, f"import {self.analytic}\n")
+        self.assertIn(f"unexpected dependency of {facade}: {self.analytic}", checks.run(self.root))
+        self.write(helper, "")
+        self.write(facade, f"module\npublic import {helper}\n")
+        self.assertTrue(any("facade parents" in e for e in checks.run(self.root)))
+
+    def test_preservation_excludes_restart_and_compilers(self):
+        compiler = checks.EFG_PREFIX + "Compiler.GameTreeObserved"
+        helper = checks.EFG_PREFIX + "Simulation.Restart.Core"
+        for name in (helper, compiler):
+            self.write(name, "")
+        self.write(helper, f"public import {compiler}\n")
+        facade = checks.EFG_PREFIX + "Interface.Preservation"
+        self.register.write_text(self.register.read_text() + "".join(
+            f"| `{name}` | Canonical | Test |\n" for name in (facade, helper, compiler)
+        ))
+        self.write(facade, f"module\npublic import {helper}\n")
+        errors = checks.run(self.root)
+        self.assertIn(f"unexpected dependency of {facade}: {compiler}", errors)
+        self.assertIn(f"unexpected dependency of {facade}: {helper}", errors)
+
+    def test_installed_interfaces(self):
+        installed = checks.in_scope_modules(checks.ROOT)
+        for name in checks.FACADE_PARENTS:
+            self.assertIn(checks.INTERFACE + name, installed)
+
+    def test_analytic_execution_excludes_conditioning(self):
+        infinite = checks.INTERFACE + "Execution.Infinite"
+        execution = checks.INTERFACE + "Execution.Analytic"
+        path = checks.EFG_PREFIX + "Simulation.Continuation.Path"
+        conditioning = checks.EFG_PREFIX + "Simulation.Continuation.Conditioning"
+        self.register.write_text(self.register.read_text() + "".join(
+            f"| `{name}` | Canonical | Test |\n"
+            for name in (infinite, execution, path, conditioning)
+        ))
+        self.write(infinite, f"module\npublic import {checks.FINITE}\n")
+        self.write(execution, f"module\npublic import {infinite}\npublic import {path}\n")
+        self.write(path, "")
+        self.write(conditioning, "")
+        self.assertEqual(checks.run(self.root), [])
+        self.write(path, f"import {conditioning}\n")
+        error = f"unexpected dependency of {execution}: {conditioning}"
+        self.assertIn(error, checks.run(self.root))

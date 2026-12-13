@@ -3,6 +3,22 @@
   "policy": "current module/declaration identities must be a subset; executable boundaries stay clear; retained analytic identities require separate review",
   "noncomputable_declarations": [
     [
+      "EconCSLib.Examples.ExtensiveGame.EventHistoryKernelBoundary",
+      "EconCSLib.Examples.ExtensiveGame.EventHistoryKernelBoundary.eventArena"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.EventHistoryKernelBoundary",
+      "EconCSLib.Examples.ExtensiveGame.EventHistoryKernelBoundary.eventPolicy"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.HistoryDependentKernelBoundary",
+      "EconCSLib.Examples.ExtensiveGame.HistoryDependentKernelBoundary.historyArena"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.HistoryDependentKernelBoundary",
+      "EconCSLib.Examples.ExtensiveGame.HistoryDependentKernelBoundary.historyPolicy"
+    ],
+    [
       "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
       "Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena"
     ],
@@ -121,6 +137,14 @@
     [
       "EconCSLib.Examples.ExtensiveGame.ObservedChanceMeasurableUncountableBoundary",
       "Examples.ObservedChanceMeasurableUncountableBoundary.statePathLaw"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedChanceRealizedPresentationBoundary",
+      "Examples.ObservedChanceRealizedPresentationBoundary.presentation"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedEventKernelBoundary",
+      "EconCSLib.Examples.ExtensiveGame.ObservedEventKernelBoundary.blindFalsePolicy"
     ],
     [
       "EconCSLib.Examples.ExtensiveGame.ObservedKernelProfileAssemblyBoundary",
@@ -257,6 +281,30 @@
     [
       "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
       "Examples.ObservedNonAtomicKernelBoundary.statePathMeasure"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.RealizedInformationBoundary",
+      "Examples.RealizedInformationBoundary.unitAbstractKernel"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.RealizedInformationBoundary",
+      "Examples.RealizedInformationBoundary.unitPolicy"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.RealizedInformationBoundary",
+      "Examples.RealizedInformationBoundary.unitRealization"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ReusableSemantics",
+      "Examples.ReusableSemantics.controlledMeasureSemantics"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ReusableSemantics",
+      "Examples.ReusableSemantics.finiteAndDistinguishedTopSemantics"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ReusableSemantics",
+      "Examples.ReusableSemantics.observedMeasureSemantics"
     ],
     [
       "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.AnalyticLaw",
