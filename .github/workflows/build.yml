@@ -50,16 +50,23 @@ jobs:
 
       - name: Validate finite probability
         run: |
-          lake env lean tests/FiniteLawSmoke.lean
-          lake env lean tests/FiniteLawAudit.lean
-          lake env lean tests/FiniteLawMeasureSmoke.lean
-          lake env lean tests/FiniteLawClients.lean
+          lake env lean -DwarningAsError=true tests/FiniteLawSmoke.lean
+          lake env lean -DwarningAsError=true tests/FiniteLawAudit.lean
+          lake env lean -DwarningAsError=true tests/FiniteLawMeasureSmoke.lean
+          lake env lean -DwarningAsError=true tests/FiniteLawClients.lean
 
       - name: Validate exact finite absorbing chains
         run: |
-          lake env lean tests/FiniteMarkovChainSmoke.lean
-          lake env lean tests/FiniteMarkovChainAudit.lean
-          lake env lean tests/FiniteMarkovChainClients.lean
+          lake env lean -DwarningAsError=true tests/FiniteMarkovChainSmoke.lean
+          lake env lean -DwarningAsError=true tests/FiniteMarkovChainAudit.lean
+          lake env lean -DwarningAsError=true tests/FiniteMarkovChainClients.lean
+
+      - name: Validate game forms and effective probability
+        run: |
+          lake build EconCSLib.GameTheory.GameForm.LimitSPE EconCSLib.Math.Probability.Effective.Analytic
+          lake env lean -DwarningAsError=true tests/GameFormClients.lean
+          lake env lean -DwarningAsError=true tests/GameFormLimit.lean
+          lake env lean -DwarningAsError=true tests/GameFormAudit.lean
 
       - name: Check Lean sources for placeholders
         run: python3 scripts/check_lean_placeholders.py EconCSLib
