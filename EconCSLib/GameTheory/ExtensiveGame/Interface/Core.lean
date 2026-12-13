@@ -21,8 +21,9 @@ public import EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastruct
 # Controlled histories and bounded execution
 
 This entry combines typed histories, complete plays, stopped execution and
-finite laws with payoff-free observations. It includes well-formedness,
-finite-game, subgame and recall certificates. Use `Interface.StructuralCore`
-for histories and information alone. Objectives and payoff-aware adapters
-have separate imports.
+finite laws with payoff-free controlled observations. `Execution.History`
+also imports the state-payoff carrier from `Basic`. The controlled information
+certificates cover well-formedness, finite games, subgames and recall.
+Use `Interface.StructuralCore` for histories and information alone.
+Objectives and payoff-aware adapters have separate imports.
 -/

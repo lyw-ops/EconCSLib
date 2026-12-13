@@ -6,7 +6,6 @@ Authors: EconCSLib contributors
 module
 
 import EconCSLib.GameTheory.ExtensiveGame.Interface.Equilibrium.Analytic
-import Lean.Elab.Command
 
 /-!
 # Analytic equilibrium import boundary
@@ -40,19 +39,15 @@ example {G : ExtensiveGame.ObservedGame Unit ℝ}
   fail_if_success exact profile.conditionalContinuationEventPathMeasure initialHistory root
   exact profile.conditionalContinuationEventPathMeasure initialHistory root hpositive
 
-/-! Deferred prototype declarations must not enter the shipped analytic facade. -/
-open Lean Elab Command in
-run_cmd do
-  let env ← getEnv
-  for name in #[
-      `ExtensiveGame.ObservedGame.ArbitraryMeasurePureProfileLaw,
-      `ExtensiveGame.ObservedChanceGame.SequentialDecisionEvaluator] do
-    if env.contains name then
-      throwError "Deferred EFG prototype leaked into the release: {name}"
-
--- Test declaration visibility independently of diagnostic wording.
+-- Former names, private helpers and deferred interfaces must stay unpublished.
 run_cmd do
   let env ← Lean.getEnv
+  for reserved in [
+      `ExtensiveGame.ObservedGame.ArbitraryMeasurePureProfileLaw,
+      `ExtensiveGame.ObservedChanceGame.SequentialDecisionEvaluator] do
+    if env.contains reserved then
+      throwError "Unexpected public name {reserved}"
+  -- These declarations exist under broader imports, checked by InterfaceImportWitnesses.
   for name in [
       `ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile ++
         `IsFreshRestartStateCompatibleAt,

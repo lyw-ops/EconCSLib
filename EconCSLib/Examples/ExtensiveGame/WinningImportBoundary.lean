@@ -128,16 +128,20 @@ example :
 
 end Examples.ExecutableBackwardInduction
 
--- Test declaration visibility independently of diagnostic wording.
+-- Former names, private helpers and deferred interfaces must stay unpublished.
 run_cmd do
   let env ← Lean.getEnv
-  for name in [
+  for reserved in [
       `ExtensiveGame.ObservedGame.HasWinningStrategy,
       `ExtensiveGame.ObservedGame.WinningStrategies,
       `ExtensiveGame.ObservedGame.IsDetermined,
       `ExtensiveGame.ObservedGame.isDetermined_of_hasWinningStrategy,
       `ExtensiveGame.ObservedGame.isDetermined_iff_isTwoPlayerDetermined,
-      `ExtensiveGame.ObservedGame.not_both_haveWinningStrategy,
+      `ExtensiveGame.ObservedGame.not_both_haveWinningStrategy] do
+    if env.contains reserved then
+      throwError "Unexpected public name {reserved}"
+  -- These declarations exist under broader imports, checked by InterfaceImportWitnesses.
+  for name in [
       `Arena.pathLaw,
       `MeasurableKernelArena] do
     if env.contains name then

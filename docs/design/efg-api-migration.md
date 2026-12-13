@@ -60,6 +60,13 @@ For the former finite observed clients, import `Execution.Discrete.ObservedChanc
 the chance and control operations while checking the analytic exclusions.
 Use `ObservedChanceGame` in place of the old `DiscreteObservedChanceGame`.
 
+The import clients separate declarations available through wider imports
+from retired spellings, private helpers and deferred interfaces.
+[InterfaceImportWitnesses](../../tests/InterfaceImportWitnesses.lean)
+checks the former in a broad environment. The governance tests compare
+its names against the narrow clients. For example, `Arena.pathLaw` needs
+a path-law import, while the obsolete spelling `Arena.play` stays reserved.
+
 ### Porting worked examples
 
 Import `EconCSLib.Examples` or an individual example. The complete-path and
@@ -74,7 +81,9 @@ For the general Markov solver, replace the old example namespace
 from `EconCSLib.Math.Probability.FiniteMarkovChain`. Import its `Semantics`
 submodule for integrals. In particular, `survival`, `autoBound`,
 `autoCheck` and `autoSolve` now have one library implementation. Concrete
-regressions keep the example namespace. For finite Dirac measures use
+regressions keep the example namespace, including `Chain.terminal_semantics`
+and the solver comparison `Chain.autoSolve_terminal_integrals`. For finite
+Dirac measures use
 `open scoped FiniteLaw.MeasureNotation`.
 
 The following names belong to example modules. Explicit references to the

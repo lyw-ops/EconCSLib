@@ -33,14 +33,14 @@ example := @isNashAt_iff_isNashAtContinuation_of_compatible
 open ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility in
 example := @isFreshRestartStandardSubgamePerfect_iff_isStandardSubgamePerfect_of_compatible
 
--- Test declaration visibility independently of diagnostic wording.
+-- Former names, private helpers and deferred interfaces must stay unpublished.
 run_cmd do
   let env ← Lean.getEnv
-  for name in [
+  for reserved in [
       `ContinuationGameForm.IsSubgameRoot,
       `IndexedContinuationGameForm.IsSPEForPayoff,
       `ExtensiveGame.ObservedGame.IsSubgameRoot,
       `ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility ++
         `isNashAt_iff_isNashAtContinuation_of_partialStepCompatible] do
-    if env.contains name then
-      throwError "Unexpected import of {name}"
+    if env.contains reserved then
+      throwError "Unexpected public name {reserved}"

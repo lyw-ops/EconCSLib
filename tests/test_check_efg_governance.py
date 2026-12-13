@@ -1,6 +1,7 @@
 """Check the EFG import boundaries on a small, isolated source graph."""
 
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -218,3 +219,44 @@ class EFGGovernanceTest(unittest.TestCase):
         self.write(path, f"import {conditioning}\n")
         error = f"unexpected dependency of {execution}: {conditioning}"
         self.assertIn(error, checks.run(self.root))
+
+    def test_unregistered_interface_is_rejected(self):
+        unknown = checks.INTERFACE + "Unregistered"
+        self.register.write_text(self.register.read_text() + f"| `{unknown}` | Canonical | Test |\n")
+        self.write(unknown, f"module\npublic import {checks.EFG_PREFIX}Basic\n")
+        self.assertIn(f"unexpected facade parents of {unknown}: []", checks.run(self.root))
+
+    def test_controlled_measure_contract_is_opt_in(self):
+        core = checks.INTERFACE + "Core"
+        contracts = checks.INTERFACE + "Preservation"
+        helper = checks.CONTROLLED + "Intermediate"
+        law = checks.CONTROLLED + "Law"
+        self.register.write_text(self.register.read_text() + "".join(
+            f"| `{name}` | Canonical | Test |\n" for name in (core, contracts, helper, law)
+        ))
+        self.write(core, f"module\npublic import {checks.EFG_PREFIX}Basic\n")
+        self.write(contracts, f"module\npublic import {helper}\n")
+        self.write(helper, f"public import {law}\n")
+        self.write(law, "")
+        self.assertEqual(checks.run(self.root), [])
+        self.write(core, f"module\npublic import {helper}\n")
+        self.assertIn(f"unexpected dependency of {core}: {law}", checks.run(self.root))
+
+    def test_import_witnesses_cover_the_narrow_clients(self):
+        # Only the 'for name' loops concern declarations visible at a higher tier.
+        # The 'for reserved' loops protect retired, private or deferred names.
+        def names(path):
+            text = checks.strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
+            result = set()
+            for block in re.findall(r"for name in \[(.*?)\] do", text, re.DOTALL):
+                for entry in block.split(","):
+                    name = re.sub(r"\s*\+\+\s*", ".", entry.replace("`", "").strip())
+                    self.assertRegex(name, r"^[A-Za-z0-9_.]+$", str(path))
+                    result.add(name)
+            return result
+
+        examples = checks.ROOT / "EconCSLib/Examples/ExtensiveGame"
+        clients = [*examples.glob("*ImportBoundary.lean"), checks.ROOT / "tests/ObservedFiniteClients.lean"]
+        expected = set().union(*(names(path) for path in clients))
+        self.assertTrue(expected)
+        self.assertEqual(names(checks.ROOT / "tests/InterfaceImportWitnesses.lean"), expected)

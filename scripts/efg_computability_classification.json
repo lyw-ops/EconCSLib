@@ -4322,14 +4322,14 @@
       "checks": "The automatic solver certifies the expected first-hit reward and duration for the example chains.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/FiniteMarkovChainSemantics.lean",
-        "sha256": "1b95f37ee284328bc53c0d6104d9cc22928d0987147a0c489cde359652ecee96"
+        "sha256": "780714d4202b50b4473a7d706ac00e617a8560e2ebe56934f0daf1545717be39"
       }
     },
     {
       "checks": "Execute the concrete bounded laws, posterior and truncation queries, occurrence choices and terminal backward winner and compare their values.",
       "evidence": {
         "path": "tests/InterfaceExecutionSmoke.lean",
-        "sha256": "12208ab49bc1fc1d78336c8f38e6c91a6762c0f37bf5d0157f273c286bc2f790"
+        "sha256": "59947cc86f24f3913625c47933987891ba0f65d9821a8b07f2d9ba3795eed97a"
       }
     },
     {

@@ -20,7 +20,6 @@ component invalidates the global certificate even when one start absorbs.
 namespace Examples.ExtensiveGame.FiniteMarkovChain.Chain
 
 open _root_.FiniteMarkovChain _root_.FiniteMarkovChain.Chain Matrix MeasureTheory
-variable {n m : ℕ} (C : Chain n m)
 
 /-- The original geometric first-hit law has mean reward seven and duration two,
 now obtained from the automatic solver without a caller-supplied block bound. -/
@@ -69,6 +68,10 @@ theorem closedClass_absorption_boundary :
     have := Regression.closedClass.autoCheck_iff_absorbsAll.mpr h
     simp [Regression.automatic_rejections.1] at this
 
+section Terminal
+
+variable {n m : ℕ} (C : Chain n m)
+
 /-- An already terminal initial state has its original reward and zero duration;
 its one-step law is absorbing and its time-zero law is a Dirac probability. -/
 theorem terminal_semantics (a : Fin m) :
@@ -76,6 +79,19 @@ theorem terminal_semantics (a : Fin m) :
     (∫ b : Fin m, (C.reward b : ℝ) ∂Measure.dirac a) = (C.reward a : ℝ) ∧
     (∫ _ : Fin m, (0 : ℝ) ∂Measure.dirac a) = 0 := by
   simp [step]
+
+/-- For any chain accepted by the solver, a terminal start returns its
+Dirac reward integral and zero elapsed time, even with transient states. -/
+theorem autoSolve_terminal_integrals (h : C.autoCheck = true) (a : Fin m) :
+    C.autoSolve.map (fun vt => ((vt.1 (.inr a) : ℝ), (vt.2 (.inr a) : ℝ))) =
+      .ok ((∫ b : Fin m, (C.reward b : ℝ) ∂Measure.dirac a),
+        ∫ _ : Fin m, (0 : ℝ) ∂Measure.dirac a) := by
+  obtain ⟨v, t, hs, _⟩ := C.autoSolve_correct h
+  obtain ⟨_, hr, ht⟩ := terminal_semantics C a
+  rw [hs, hr, ht]
+  simp [Except.map]
+
+end Terminal
 
 /-- A concrete consumer of the general semantic theorem: the state without
 one-step absorption really has value seven and expected hitting time three. -/

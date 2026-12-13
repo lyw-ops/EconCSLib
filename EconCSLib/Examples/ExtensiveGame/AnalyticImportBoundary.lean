@@ -8,7 +8,7 @@ module
 public import EconCSLib.GameTheory.ExtensiveGame.Interface.Execution.Analytic
 
 /-!
-# Analytic/relations and equilibrium import boundary
+# Analytic execution import boundary
 
 The analytic execution facade includes measurable-kernel execution and
 presentation assembly. Equilibrium transfer and fresh-restart compatibility

@@ -330,6 +330,8 @@ def run(root: Path) -> list[str]:
                         or (leaf.startswith("Simulation.Restart.") and tier != "Restart")
                         or (leaf.startswith("Simulation.") and tier not in ANALYTIC)
                         or (leaf == "Execution.InfiniteTrajectory" and tier not in PATH_LAWS)
+                        or (dep == CONTROLLED + "Law"
+                            and tier not in PATH_LAWS and tier != "Preservation")
                         or (dep == "EconCSLib.Math.Probability.FiniteLaw.Measure"
                             and tier not in PATH_LAWS)):
                     errors.append(f"unexpected dependency of {module}: {dep}")

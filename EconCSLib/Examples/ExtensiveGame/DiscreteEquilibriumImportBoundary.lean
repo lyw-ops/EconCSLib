@@ -46,10 +46,11 @@ example := @ExtensiveGame.ObservedGame.relabelPureProfileEquiv
 example := @ExtensiveGame.ObservedGame.ContinuationSemantics.toIndexedGameFormOnPresentation
 example := @ExtensiveGame.ObservedGame.terminalContinuationGameForm_eq_terminalObjective
 
--- Test declaration visibility independently of diagnostic wording.
+-- Former names, private helpers and deferred interfaces must stay unpublished.
+-- In particular the continuation-family proof is private to Observed.Continuation.
 run_cmd do
   let env ← Lean.getEnv
-  for name in [
+  for reserved in [
       `ExtensiveGame.ObservedGame.ArbitraryMeasurePureProfileLaw,
       `ExtensiveGame.ObservedGame.GeneralStrategy,
       `ExtensiveGame.ObservedGame.GeneralProfile,
@@ -65,7 +66,11 @@ run_cmd do
       `ExtensiveGame.ObservedGame.InformationRefinement ++
         `isPureNashOnRootsAtFuel_of_map_viaContinuationSimulation,
       `ExtensiveGame.ObservedChanceGame.Iso ++
-        `isBehavioralNashOnRootsAtFuel_iff_viaInformationRefinement,
+        `isBehavioralNashOnRootsAtFuel_iff_viaInformationRefinement] do
+    if env.contains reserved then
+      throwError "Unexpected public name {reserved}"
+  -- These declarations exist under broader imports, checked by InterfaceImportWitnesses.
+  for name in [
       `Arena.pathLaw,
       `MeasurableKernelArena,
       `ProbabilityTheory.Kernel,

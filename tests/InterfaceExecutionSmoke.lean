@@ -67,10 +67,14 @@ namespace Examples.ExtensiveGame.FiniteCompletePath
 
 attribute [local instance] terminalDecidable
 
-#guard ((completePaths policy current 2).atoms.map (fun atom =>
-    ((atom.1 100).2.length, (atom.2 : ℚ))),
-  (completePaths policy current 2).expectRat (fun path => (path 100).2.length)) =
-    ([(2, 1 / 2), (3, 1 / 3), (2, 1 / 6), (3, 0)], 7 / 3)
+-- Duplicate direct arrivals contribute together. The loop has zero mass.
+#guard
+  let paths := completePaths policy current 2
+  (paths.eventMass (fun path => decide ((path 100).2.length = 2)),
+    paths.eventMass (fun path => decide ((path 100).2.length = 3)),
+    paths.eventMass (fun path => let state : Node := (path 100).1; decide (state = Node.loop)),
+    paths.expectRat (fun path => (path 100).2.length)) =
+    (2 / 3, 1 / 3, 0, 7 / 3)
 
 end Examples.ExtensiveGame.FiniteCompletePath
 

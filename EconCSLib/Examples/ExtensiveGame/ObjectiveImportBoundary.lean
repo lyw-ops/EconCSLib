@@ -10,10 +10,10 @@ import EconCSLib.GameTheory.ExtensiveGame.Interface.Objective
 /-!
 # Objective import boundary
 
-The objective facade exposes measure-free complete plays, structural
-termination certificates, history-sensitive outcomes, and winning conditions
-without importing chance execution, infinite probability laws, equilibrium,
-or analytic kernels.
+The objective facade exposes complete plays, structural termination,
+history-sensitive outcomes and winning conditions. The prefix topology
+generates a measurable space. Chance execution, probability measures on
+infinite paths, equilibrium and analytic kernels have separate imports.
 -/
 
 example := @Arena.CompletePlayFromHistory
@@ -40,13 +40,17 @@ example := @ExtensiveGame.ObservedGame.HasStrategicWinningStrategy
 example := @ExtensiveGame.ObservedGame.QuasiStrategy
 example := @ExtensiveGame.ObservedGame.HasWinningQuasiStrategy
 
--- Test declaration visibility independently of diagnostic wording.
+-- Former names, private helpers and deferred interfaces must stay unpublished.
 run_cmd do
   let env ← Lean.getEnv
-  for name in [
+  for reserved in [
       `Arena.PathOutcomeFromHistory.continueAt,
       `Arena.WinningConditionFrom.continueAt,
-      `Arena.WinningConditionFrom.mem_continueAt_iff,
+      `Arena.WinningConditionFrom.mem_continueAt_iff] do
+    if env.contains reserved then
+      throwError "Unexpected public name {reserved}"
+  -- These declarations exist under broader imports, checked by InterfaceImportWitnesses.
+  for name in [
       `Arena.pathLaw,
       `ExtensiveGame.ObservedChanceGame.withChanceKernel,
       `MeasurableKernelArena] do

@@ -25,16 +25,20 @@ example := @GameTree.zermelo_determinacy
 example := @FiniteImperfectGame
 example := @StochasticGameTree
 
--- Test declaration visibility independently of diagnostic wording.
+-- Former names, private helpers and deferred interfaces must stay unpublished.
 run_cmd do
   let env ← Lean.getEnv
+  for reserved in [
+      `Arena.play] do
+    if env.contains reserved then
+      throwError "Unexpected public name {reserved}"
+  -- These declarations exist under broader imports, checked by InterfaceImportWitnesses.
   for name in [
       `Examples.HistoryDiamond.arena,
       `Examples.TerminalStoppedExecution.arena,
       `Arena.pathLaw,
       `MeasurableKernelArena,
       `GameTree.Kuhn_exists_occurrencePureSPE,
-      `Arena.play,
       `ExtensiveGame.BehaviorStrategy] do
     if env.contains name then
       throwError "Unexpected import of {name}"

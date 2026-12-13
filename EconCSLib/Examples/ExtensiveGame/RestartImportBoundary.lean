@@ -8,7 +8,7 @@ module
 import EconCSLib.GameTheory.ExtensiveGame.Interface.Restart
 
 /-!
-# Restart/compilation import boundary
+# Fresh restart import boundary
 
 Fresh-restart compatibility extends equilibrium independently of the compiler
 branch. Reference compilers and FOSG serialization remain opt-in through

@@ -116,13 +116,17 @@ example :
 
 end Examples.ExtensiveGame.DiscreteCompilationImportBoundary
 
--- Test declaration visibility independently of diagnostic wording.
+-- Former names, private helpers and deferred interfaces must stay unpublished.
 run_cmd do
   let env ← Lean.getEnv
-  for name in [
+  for reserved in [
       `StochasticGameTree.fairCoinGame,
+      `FiniteImperfectGame.actionAt_same_info_label] do
+    if env.contains reserved then
+      throwError "Unexpected public name {reserved}"
+  -- These declarations exist under broader imports, checked by InterfaceImportWitnesses.
+  for name in [
       `Examples.ImperfectInformation.tiny,
-      `FiniteImperfectGame.actionAt_same_info_label,
       `Arena.pathLaw,
       `MeasurableKernelArena,
       `ProbabilityTheory.Kernel] do

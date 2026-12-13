@@ -270,15 +270,15 @@ class EFGComputabilityTest(unittest.TestCase):
         entries = load_baseline(DEFAULT_BASELINE)
         modules = audited_modules()
         examples = "EconCSLib.Examples.ExtensiveGame."
-        for owner, op in [
-            ("EventHistoryKernelBoundary", "recordsTrue"),
-            ("HistoryDependentKernelBoundary", "chosenAction"),
-            ("RealizedInformationBoundary", "terminalTaggedInformation"),
-            ("RealizedInformationBoundary", "realizeBundle"),
+        # Module paths do not determine the public namespace of a Lean declaration.
+        for owner, declaration in [
+            ("EventHistoryKernelBoundary", examples + "EventHistoryKernelBoundary.recordsTrue"),
+            ("HistoryDependentKernelBoundary", examples + "HistoryDependentKernelBoundary.chosenAction"),
+            ("RealizedInformationBoundary", "Examples.RealizedInformationBoundary.terminalTaggedInformation"),
+            ("RealizedInformationBoundary", "Examples.RealizedInformationBoundary.realizeBundle"),
         ]:
-            with self.subTest(owner=owner, op=op):
-                namespace = "Examples." if owner == "RealizedInformationBoundary" else examples
-                identity = (examples + owner, namespace + owner + "." + op)
+            with self.subTest(owner=owner, declaration=declaration):
+                identity = (examples + owner, declaration)
                 self.assertIn(list(identity), policy["protected_declarations"])
                 self.assertNotIn(identity, entries)
                 errors = review_violations(policy, entries + [identity], modules)
