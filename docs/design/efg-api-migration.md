@@ -361,3 +361,71 @@ layer also admits atomless laws. No sampler follows from a measure.
   `informationAtHistory_of_terminal_of_no_mover`,
   `realizationKernel_apply_first` and `realizationKernel_apply_second`
   directly when rewriting.
+
+## Continuations, restarts and equilibrium
+
+At a second decision a policy may play `false` at time zero and `true` at
+time one. Both executions start from the same state. Replacing only the
+incoming action at the first coordinate leaves the next choice different.
+[MeasurableKernelFreshRestartClockBoundary](../../EconCSLib/Examples/ExtensiveGame/MeasurableKernelFreshRestartClockBoundary.lean)
+checks this distinction against the two event laws.
+
+The following imports are relative to
+`EconCSLib.GameTheory.ExtensiveGame.Simulation`. They are opt-in.
+
+- `Continuation.Path` keeps the absolute time and the joint state/action
+  prefix. Shifting the resulting trajectory puts the latest retained
+  event at tail index zero. This construction accepts any supplied prefix.
+- `Continuation.Conditioning` compares that law with a regular conditional
+  distribution for a nonempty standard Borel future path space. Agreement
+  holds almost everywhere under the prefix marginal, hence at every
+  positive singleton. The normalized joint formula requires measurable
+  singletons. At a null prefix its right side is zero even on the whole
+  space. The constructed continuation has mass one there.
+- `Continuation.ObservedConditioning` projects supplied conditional laws
+  and expectations only with a nonzero prefix mass witness. The two
+  existence proofs choose no global instances. `Continuation.FiniteConditioning`
+  interprets a finite posterior by integrating over all retained prefixes.
+- `Restart.Certificates` characterizes spliced trajectory equality by
+  equality of all **joint** prefix laws. Checking individual coordinates
+  loses dependence. `Restart.Factorization` gives sufficient tests using
+  a statistic or a measurable map between information types at two times.
+- `Restart.Equilibrium` transfers bounded expected utility at one root
+  under state-law equality. Nash transfer also requires compatibility for
+  every admitted unilateral deviation. A selected family of roots gives
+  the corresponding restricted comparison. Standard SPE uses a complete
+  system of lawful roots. See [the client tests](../../tests/RestartClients.lean).
+- `Equilibrium.Outcome` distinguishes a finite stopping bound from almost-sure
+  terminal absorption. A bounded payoff converges along absorbing paths.
+  Dominated convergence yields convergence of expectations under the
+  almost-sure hypothesis. In the fair stopping example the survival mass
+  is positive at every finite horizon under the supplied marginal equations.
+- `Kernel.CertifiedPathApproximation` turns a uniform pointwise error bound
+  into a certified interval for the integral. Realization, measurability
+  and integrability remain explicit. The executable part computes finite
+  rational quantities. It does not construct the full path measure.
+
+### Updating earlier restart clients
+
+The joint-prefix uniqueness theorem keeps its name in `Kernel.StatePath`.
+The effective normalized-tail theorem in `Restart.Observed` is now
+`effective_measure_normalizedTailPrefixLawFrom_eq_map_frestrictLe`.
+Its result still uses `normalizedContinuationEventPathMeasure` and the
+original binder order. The old identifier included
+`normalizedContinuationEventPathMeasure_` immediately after `eq_`.
+
+Explicit applications of the two raw positive-prefix kernel equalities,
+their effective finite-tail specialization and the three observed
+conditional equalities omit the prefix `MeasurableSingletonClass` argument.
+The nonzero-mass proof remains required. Use
+`latestEvent_canonicalEventPrefixOfHistory_snoc`, `spliceContinuationPath_add_zero`,
+`activeHistory_next_repeat` and `activeHistory_next_stop` explicitly when
+rewriting those expressions. The two-decision example exposes
+`terminalDecision` for unfolding its role classifier.
+
+The non-atomic example reuses `RationalIntervalUnion.Volume` for interval
+queries. Use `RationalIntervalUnion.probability.induct` and the equations
+of the shared definitions for recursion. The example retains its named
+queries and theorems. Its concrete law has both null singletons and the
+stronger splitting property `NoAtoms`, transported along the measurable
+embedding of legal actions.

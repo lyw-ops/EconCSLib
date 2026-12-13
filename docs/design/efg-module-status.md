@@ -125,8 +125,18 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.Morphism` | Internal | Arena homomorphism, simulation, bisimulation, and weak simulation |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.StochasticNaturality` | Canonical | Exact finite-law history-execution naturality under strict arena isomorphisms |
 | `EconCSLib.GameTheory.ExtensiveGame.Relations.Preservation` | Experimental | Comparison of relation strengths and candidate coupling and compiler certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Conditioning` | Internal | Constructive continuation-kernel finite marginals and raw positive-prefix conditional-law bridge |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.FiniteConditioning` | Internal | Semantic compatibility for exact finite-posterior continuation, analytic partial trajectories, and absolute-path marginals |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Observed` | Internal | Absolute/fresh continuation outcomes and equilibrium |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning` | Internal | Supplied positive-prefix conditional laws and expectations |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Path` | Internal | Absolute-prefix analytic continuation paths |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.EffectivePathUtility` | Internal | Effective simple-observable expectation certificates for the existing analytic path-utility integral |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.FinitePayoff` | Internal | Semantic compatibility for exact rational Arena history and KernelArena state/event prefix payoffs, unfinished mass, and truncation bounds |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.Outcome` | Internal | Path utilities, Nash, termination, and payoff convergence |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.Arena` | Internal | Non-atomic analytic arena and discrete embedding |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.CertifiedPathApproximation` | Internal | State-path semantic certificates identifying exact prefix centers and deriving true interval/search error bounds from pointwise uniform approximation |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.DiscreteBridge` | Internal | Exact discrete-path/analytic-path coherence |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.EffectivePathLaw` | Internal | Analytic finite-marginal semantics for coherent executable state/event path-law queries, including direct tail-event and tail-state prefix bridges |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.Endpoint` | Internal | Supplied analytic endpoint kernels with exact iteration certificates |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.EventPath` | Internal | Joint state/action event-path execution |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.Execution` | Internal | Legal terminal-aware analytic one-step policy |
@@ -145,7 +155,16 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.ProfileAssembly` | Internal | Exact compilation after splitting and reassembling finite-law profiles |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.Realized` | Internal | Explicit observed-chance realization certificate |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Kernel.Core` | Internal | Non-atomic observed kernel-valued strategy presentation |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Kernel.EffectiveBehavioralProfile` | Internal | Weighted-Dirac realization of effective kernel profiles, compiled-policy equality, and exact finite event/state-prefix analytic marginals |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Kernel.ProfileAssembly` | Internal | Measurable player profiles with executable role decisions and deviations |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Assembly` | Internal | Baseline-and-deviation compatibility assembly |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Certificates` | Internal | Raw step/action/path restart certificates |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Core` | Internal | Root-event normalization and finite splicing |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Equilibrium` | Internal | Canonical restart/continuation equilibrium transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Factorization` | Internal | Statistic and information-rebase certificate constructors |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.FiniteExecution` | Internal | Semantic compatibility for fresh-clock, absolute-clock, and spliced executable restart prefixes at every horizon |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Observed` | Internal | Observed-profile restart compatibility and effective-profile finite marginals for continuation event/state, fresh-restart state, and normalized continuation event laws |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Trajectory` | Internal | Spliced trajectory and finite-prefix laws |
 | `EconCSLib.GameTheory.ExtensiveGame.StochasticGameTree` | Frontend | Finite stochastic occurrence-sensitive tree syntax |
 | `EconCSLib.GameTheory.ExtensiveGame.Strategy` | Historical | State-indexed Arena strategies without observed information |
 | `EconCSLib.GameTheory.ExtensiveGame.Structural.Basic` | Canonical | Minimal payoff-free `Arena` and `ControlledGame` carriers |

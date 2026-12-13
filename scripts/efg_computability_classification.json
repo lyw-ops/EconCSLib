@@ -2,6 +2,434 @@
   "schema": 1,
   "declarations": [
     {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.MeasurableKernelContinuationNashBoundary.historyModel.",
+      "dependencies": [
+        "Examples.MeasurableKernelContinuationNashBoundary.historyModel"
+      ],
+      "runtime_role": "Use that model as the analytic arena.",
+      "mathematical_guarantees": "The two roots retain their distinct history endpoints.",
+      "elaborated_type": "MeasurableKernelArena",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena",
+          "line": 208,
+          "end_line": 209,
+          "sha256": "d2f597270e919501dc213ce97e76bede59962d859b6cc3ee8fbb3194790705e3"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.assembledBaseline",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.MeasurableKernelContinuationNashBoundary.baselineProfile, Examples.MeasurableKernelContinuationNashBoundary.historyModel, Examples.MeasurableKernelContinuationNashBoundary.presentation.",
+      "dependencies": [
+        "Examples.MeasurableKernelContinuationNashBoundary.baselineProfile",
+        "Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+        "Examples.MeasurableKernelContinuationNashBoundary.presentation"
+      ],
+      "runtime_role": "Interpret the baseline using the supplied assembly.",
+      "mathematical_guarantees": "The second history has zero mass from the root and continuation value zero there.",
+      "elaborated_type": "Examples.MeasurableKernelContinuationNashBoundary.presentation.KernelBehavioralProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.assembledBaseline",
+          "line": 697,
+          "end_line": 700,
+          "sha256": "2b376a4ffdd31e80bb751e95d887f817b93a40180d889e7ffedd0ee7eb943857"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.assembledDeviation",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.MeasurableKernelContinuationNashBoundary.deviatedProfile, Examples.MeasurableKernelContinuationNashBoundary.historyModel, Examples.MeasurableKernelContinuationNashBoundary.presentation.",
+      "dependencies": [
+        "Examples.MeasurableKernelContinuationNashBoundary.deviatedProfile",
+        "Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+        "Examples.MeasurableKernelContinuationNashBoundary.presentation"
+      ],
+      "runtime_role": "Interpret the replacement through the same assembly.",
+      "mathematical_guarantees": "Its continuation value at the second history is one.",
+      "elaborated_type": "Examples.MeasurableKernelContinuationNashBoundary.presentation.KernelBehavioralProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.assembledDeviation",
+          "line": 702,
+          "end_line": 705,
+          "sha256": "c6f4ac41a59fd6b2b79602c8e52dd3b214f1bcd8e3863dbe9f5fc703554d7448"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.baselineProfile",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Examples.MeasurableKernelContinuationNashBoundary.historyModel, Examples.MeasurableKernelContinuationNashBoundary.presentation, ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+        "Examples.MeasurableKernelContinuationNashBoundary.presentation",
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Specify the baseline by deterministic player kernels.",
+      "mathematical_guarantees": "The baseline selects the maximal root branch and the bad second-node branch.",
+      "elaborated_type": "Examples.MeasurableKernelContinuationNashBoundary.assembly.PlayerKernelProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.baselineProfile",
+          "line": 547,
+          "end_line": 610,
+          "sha256": "72323c2b00da47a4de3f53ebb0798938146b2759ff22f06c668fc5455ba6e6af"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.deviatedProfile",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.MeasurableKernelContinuationNashBoundary.baselineProfile, Examples.MeasurableKernelContinuationNashBoundary.goodStrategy, Examples.MeasurableKernelContinuationNashBoundary.historyModel, Examples.MeasurableKernelContinuationNashBoundary.presentation.",
+      "dependencies": [
+        "Examples.MeasurableKernelContinuationNashBoundary.baselineProfile",
+        "Examples.MeasurableKernelContinuationNashBoundary.goodStrategy",
+        "Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+        "Examples.MeasurableKernelContinuationNashBoundary.presentation"
+      ],
+      "runtime_role": "Replace the unique player's component.",
+      "mathematical_guarantees": "The profile satisfies the admitted unilateral deviation contract.",
+      "elaborated_type": "Examples.MeasurableKernelContinuationNashBoundary.assembly.PlayerKernelProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.deviatedProfile",
+          "line": 690,
+          "end_line": 695,
+          "sha256": "61640f3dab58dde8b06ebd0e0c7e18cb5fbf7328960a2e90d19efd97c1cc223f"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.goodStrategy",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Examples.MeasurableKernelContinuationNashBoundary.historyModel, Examples.MeasurableKernelContinuationNashBoundary.presentation, ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+        "Examples.MeasurableKernelContinuationNashBoundary.presentation",
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Specify the deviating player's measurable kernel.",
+      "mathematical_guarantees": "The replacement selects the good branch at both decisions.",
+      "elaborated_type": "Examples.MeasurableKernelContinuationNashBoundary.assembly.PlayerStrategy ()",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.goodStrategy",
+          "line": 622,
+          "end_line": 680,
+          "sha256": "4ce12aceea14c383b950d36bcb73ac701087a46bba86ab1cb4194696c9bcaa4d"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through ExtensiveGame.ObservedGame.MeasurableHistoryModel.discrete.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableHistoryModel.discrete"
+      ],
+      "runtime_role": "Interpret the two-decision game in the discrete history model.",
+      "mathematical_guarantees": "Every complete history is measurable and transitions append the legal action.",
+      "elaborated_type": "Examples.MeasurableKernelContinuationNashBoundary.observed.MeasurableHistoryModel",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+          "line": 194,
+          "end_line": 197,
+          "sha256": "369d5c27451499e6361a5fceeb5713197b25c3d7ba5dbaa820c58ec7d27c4ec7"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.presentation",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.MeasurableKernelContinuationNashBoundary.historyModel, Examples.MeasurableKernelContinuationNashBoundary.realization.",
+      "dependencies": [
+        "Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+        "Examples.MeasurableKernelContinuationNashBoundary.realization"
+      ],
+      "runtime_role": "Use the two decision histories as player information.",
+      "mathematical_guarantees": "The chance branch is unreachable at either decision.",
+      "elaborated_type": "Examples.MeasurableKernelContinuationNashBoundary.observed.MeasurableKernelPresentation Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.presentation",
+          "line": 272,
+          "end_line": 285,
+          "sha256": "77f596e9494081acd7f90cc713e182b9140739818f2164c10d9091e1e55e3dc9"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.realization",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena, Examples.MeasurableKernelContinuationNashBoundary.historyModel, Examples.MeasurableKernelContinuationNashBoundary.realizationKernel.",
+      "dependencies": [
+        "Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena",
+        "Examples.MeasurableKernelContinuationNashBoundary.historyModel",
+        "Examples.MeasurableKernelContinuationNashBoundary.realizationKernel"
+      ],
+      "runtime_role": "Attach the realized bundle kernel to the information carrier.",
+      "mathematical_guarantees": "The abstract actions are concrete history and action pairs.",
+      "elaborated_type": "Examples.MeasurableKernelContinuationNashBoundary.eventInformation.ActionRealization",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.realization",
+          "line": 261,
+          "end_line": 270,
+          "sha256": "62ecd849b1467f0a8153a3f899efbc2044ef3993b84c8cee9758052e55fa2210"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "declaration": "Examples.MeasurableKernelContinuationNashBoundary.realizationKernel",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena, ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena",
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Realize a legal action bundle by a deterministic kernel.",
+      "mathematical_guarantees": "Each represented choice returns the same bundle with mass one.",
+      "elaborated_type": "(time : ℕ) → ProbabilityTheory.Kernel (Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena.EventPrefix time × Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena.ActionBundle) Examples.MeasurableKernelContinuationNashBoundary.AnalyticArena.ActionBundle",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+          "declaration": "Examples.MeasurableKernelContinuationNashBoundary.realizationKernel",
+          "line": 229,
+          "end_line": 237,
+          "sha256": "1b80e2e96de077d68dc47ae654afeecdb386d98f481aa4023ee04e76437a9fa2"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "declaration": "Examples.MeasurableKernelFreshRestartClockBoundary.arena",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through KernelArena.toMeasurable.",
+      "dependencies": [
+        "KernelArena.toMeasurable"
+      ],
+      "runtime_role": "Interpret the four-state clock test as measurable kernels.",
+      "mathematical_guarantees": "The same second decision occurs at fresh time zero and retained time one.",
+      "elaborated_type": "MeasurableKernelArena",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelFreshRestartClockBoundary.lean",
+          "declaration": "Examples.MeasurableKernelFreshRestartClockBoundary.arena",
+          "line": 78,
+          "end_line": 80,
+          "sha256": "ab0d07e418c87ba713e5a3299f716dda6a48ba5ad69978fcda42a0b9e5da64a7"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "declaration": "Examples.MeasurableKernelFreshRestartClockBoundary.policy",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Classical.propDecidable, Examples.MeasurableKernelFreshRestartClockBoundary.arena, ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "Classical.propDecidable",
+        "Examples.MeasurableKernelFreshRestartClockBoundary.arena",
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Select the legal bundle by a clock-dependent deterministic kernel.",
+      "mathematical_guarantees": "The action laws at the second decision are distinct Dirac measures.",
+      "elaborated_type": "Examples.MeasurableKernelFreshRestartClockBoundary.arena.EventHistoryActionPolicy",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelFreshRestartClockBoundary.lean",
+          "declaration": "Examples.MeasurableKernelFreshRestartClockBoundary.policy",
+          "line": 192,
+          "end_line": 238,
+          "sha256": "89c1f60ad2177953cff7edd0680fa465a6584203e7a9c7330380ec1ab440a829"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "declaration": "Examples.MeasurableKernelFreshRestartClockBoundary.stationaryEventPolicy",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.MeasurableKernelFreshRestartClockBoundary.arena, Examples.MeasurableKernelFreshRestartClockBoundary.stationaryPolicy.",
+      "dependencies": [
+        "Examples.MeasurableKernelFreshRestartClockBoundary.arena",
+        "Examples.MeasurableKernelFreshRestartClockBoundary.stationaryPolicy"
+      ],
+      "runtime_role": "Lift stationarity to recorded event prefixes.",
+      "mathematical_guarantees": "The action law ignores the clock even though the statistic records it.",
+      "elaborated_type": "Examples.MeasurableKernelFreshRestartClockBoundary.arena.EventHistoryActionPolicy",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelFreshRestartClockBoundary.lean",
+          "declaration": "Examples.MeasurableKernelFreshRestartClockBoundary.stationaryEventPolicy",
+          "line": 263,
+          "end_line": 267,
+          "sha256": "0bee7ff60f368e05fbf6cd672ff501a62aeb36d2e9f5e434f1cd1da502b2ad0b"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "declaration": "Examples.MeasurableKernelFreshRestartClockBoundary.stationaryPolicy",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through KernelArena.Policy.toMeasurable.",
+      "dependencies": [
+        "KernelArena.Policy.toMeasurable"
+      ],
+      "runtime_role": "Embed the comparison policy in the same arena.",
+      "mathematical_guarantees": "Its action depends only on the current state.",
+      "elaborated_type": "Examples.MeasurableKernelFreshRestartClockBoundary.arena.ActionPolicy",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelFreshRestartClockBoundary.lean",
+          "declaration": "Examples.MeasurableKernelFreshRestartClockBoundary.stationaryPolicy",
+          "line": 257,
+          "end_line": 261,
+          "sha256": "5739d47ea408eddc2b83516a43228730816f0ca42a54633459384fe1d15014d8"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelRestartInformationRebaseBoundary",
+      "declaration": "Examples.MeasurableKernelRestartInformationRebaseBoundary.arena",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through KernelArena.toMeasurable.",
+      "dependencies": [
+        "KernelArena.toMeasurable"
+      ],
+      "runtime_role": "Embed the single-state rebasing test.",
+      "mathematical_guarantees": "The information type varies with time while the legal Boolean choices remain fixed.",
+      "elaborated_type": "MeasurableKernelArena",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelRestartInformationRebaseBoundary.lean",
+          "declaration": "Examples.MeasurableKernelRestartInformationRebaseBoundary.arena",
+          "line": 44,
+          "end_line": 46,
+          "sha256": "9c042b5397257cfde226253aaaeb8ed7cfbf43a46e23b65d90e2727a70fcf859"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelRestartInformationRebaseBoundary",
+      "declaration": "Examples.MeasurableKernelRestartInformationRebaseBoundary.stationaryInformationPolicy",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Examples.MeasurableKernelRestartInformationRebaseBoundary.arena, ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "Examples.MeasurableKernelRestartInformationRebaseBoundary.arena",
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Choose the false bundle by a deterministic kernel on every clock tag.",
+      "mathematical_guarantees": "The kernel commutes with the given measurable rebase.",
+      "elaborated_type": "Examples.MeasurableKernelRestartInformationRebaseBoundary.clockInformation.ActionPolicy",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelRestartInformationRebaseBoundary.lean",
+          "declaration": "Examples.MeasurableKernelRestartInformationRebaseBoundary.stationaryInformationPolicy",
+          "line": 91,
+          "end_line": 114,
+          "sha256": "ed5a079d7167cc505e78496319e4ee6eb79f59ee5bc0a03c274d510e70f39689"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.MeasurableKernelRestartInformationRebaseBoundary",
+      "declaration": "Examples.MeasurableKernelRestartInformationRebaseBoundary.timeSensitiveInformationPolicy",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Examples.MeasurableKernelRestartInformationRebaseBoundary.arena, ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "Examples.MeasurableKernelRestartInformationRebaseBoundary.arena",
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Choose the bundle by elapsed time.",
+      "mathematical_guarantees": "The time-one and time-zero choices disprove naturality for the rebase.",
+      "elaborated_type": "Examples.MeasurableKernelRestartInformationRebaseBoundary.clockInformation.ActionPolicy",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelRestartInformationRebaseBoundary.lean",
+          "declaration": "Examples.MeasurableKernelRestartInformationRebaseBoundary.timeSensitiveInformationPolicy",
+          "line": 137,
+          "end_line": 161,
+          "sha256": "e12c9c50c25a8f5285d3fa4ade5c9cecdfc588cf1071cc04757c38b6e1c68581"
+        }
+      ]
+    },
+    {
       "module": "EconCSLib.Examples.ExtensiveGame.NonmeasurableFiberLegalityBoundary",
       "declaration": "Examples.NonmeasurableFiberLegalityBoundary.arena",
       "category": "analytic_definition",
@@ -556,6 +984,641 @@
       ]
     },
     {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.historyModel",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through ExtensiveGame.ObservedChanceGame.MeasurableHistoryModel.discrete.",
+      "dependencies": [
+        "ExtensiveGame.ObservedChanceGame.MeasurableHistoryModel.discrete"
+      ],
+      "runtime_role": "Interpret histories of the stopping game using the discrete model.",
+      "mathematical_guarantees": "Under supplied finite marginal identities the survival probability at n is exactly two to the minus n.",
+      "elaborated_type": "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.game.MeasurableHistoryModel",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelAlmostSureOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.historyModel",
+          "line": 562,
+          "end_line": 565,
+          "sha256": "40cbee47269c8b15e14eb4bedfa7234626509b8d8ee1a604be40846ba4b5df68"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.AnalyticArena",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel.",
+      "dependencies": [
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel"
+      ],
+      "runtime_role": "Use the measurable one-step history arena.",
+      "mathematical_guarantees": "The initial and terminal histories preserve the recorded Boolean action.",
+      "elaborated_type": "MeasurableKernelArena",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.AnalyticArena",
+          "line": 152,
+          "end_line": 153,
+          "sha256": "52a9c4b71cc5950e2ae92e44cd1e0ceccece3339dc94844bf80a85dfecc41a5b"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.assembledBaseline",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedMeasurableKernelOutcomeBoundary.baselineProfile, Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel, Examples.ObservedMeasurableKernelOutcomeBoundary.presentation.",
+      "dependencies": [
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.baselineProfile",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.presentation"
+      ],
+      "runtime_role": "Run the baseline through the presentation.",
+      "mathematical_guarantees": "The profile terminates by one and has expected utility zero.",
+      "elaborated_type": "Examples.ObservedMeasurableKernelOutcomeBoundary.presentation.KernelBehavioralProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.assembledBaseline",
+          "line": 533,
+          "end_line": 536,
+          "sha256": "a1667091c72b375d8c5a02b4d3070c1db8b511c08477f16ae35d8a7d463fadc2"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.assembledDeviation",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedMeasurableKernelOutcomeBoundary.deviatedProfile, Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel, Examples.ObservedMeasurableKernelOutcomeBoundary.presentation.",
+      "dependencies": [
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.deviatedProfile",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.presentation"
+      ],
+      "runtime_role": "Run the replacement through the presentation.",
+      "mathematical_guarantees": "The profile terminates by one and has expected utility one.",
+      "elaborated_type": "Examples.ObservedMeasurableKernelOutcomeBoundary.presentation.KernelBehavioralProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.assembledDeviation",
+          "line": 538,
+          "end_line": 541,
+          "sha256": "ed3fb7c6d1e23d6319e1a30321be5bfe9c312e03072f9f7140a213d85ebee68c"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.baselineProfile",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel, Examples.ObservedMeasurableKernelOutcomeBoundary.presentation, ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.presentation",
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Supply the constant false player kernel.",
+      "mathematical_guarantees": "The abstract law is concentrated on false at every player input.",
+      "elaborated_type": "Examples.ObservedMeasurableKernelOutcomeBoundary.assembly.PlayerKernelProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.baselineProfile",
+          "line": 392,
+          "end_line": 444,
+          "sha256": "4b43426a66bfc40c7ee28a85f94dbdd24762a5c153a640c1d0d58d6716170672"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.deviatedProfile",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedMeasurableKernelOutcomeBoundary.baselineProfile, Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel, Examples.ObservedMeasurableKernelOutcomeBoundary.presentation, Examples.ObservedMeasurableKernelOutcomeBoundary.trueStrategy.",
+      "dependencies": [
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.baselineProfile",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.presentation",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.trueStrategy"
+      ],
+      "runtime_role": "Apply the admitted player substitution.",
+      "mathematical_guarantees": "The deviating action at the root is true.",
+      "elaborated_type": "Examples.ObservedMeasurableKernelOutcomeBoundary.assembly.PlayerKernelProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.deviatedProfile",
+          "line": 526,
+          "end_line": 531,
+          "sha256": "96cdaa613ae11f5f997b6469905729a12f4158eb5815eb4731271692ad59a084"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through ExtensiveGame.ObservedGame.MeasurableHistoryModel.discrete.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableHistoryModel.discrete"
+      ],
+      "runtime_role": "Interpret one-step Boolean decisions using the discrete model.",
+      "mathematical_guarantees": "Every singleton history is measurable.",
+      "elaborated_type": "Examples.ObservedMeasurableKernelOutcomeBoundary.observed.MeasurableHistoryModel",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel",
+          "line": 138,
+          "end_line": 141,
+          "sha256": "94ca9420aa5fea3adb8999d95991ed2a30a9f571989f36f6ba61e4c4600d9a36"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.presentation",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel, Examples.ObservedMeasurableKernelOutcomeBoundary.realization.",
+      "dependencies": [
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.realization"
+      ],
+      "runtime_role": "Present a one-step player decision and no reachable chance branch.",
+      "mathematical_guarantees": "Player information at a decision equals the root history.",
+      "elaborated_type": "Examples.ObservedMeasurableKernelOutcomeBoundary.observed.MeasurableKernelPresentation Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.presentation",
+          "line": 206,
+          "end_line": 227,
+          "sha256": "3c0c793a4b0ed36116e7377e9821e758d7570520fd658f23ba5c09b859276236"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.realization",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedMeasurableKernelOutcomeBoundary.AnalyticArena, Examples.ObservedMeasurableKernelOutcomeBoundary.realizationKernel.",
+      "dependencies": [
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.AnalyticArena",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.realizationKernel"
+      ],
+      "runtime_role": "Equip the history information model with that action realization.",
+      "mathematical_guarantees": "The realization kernel is s-finite at every time.",
+      "elaborated_type": "Examples.ObservedMeasurableKernelOutcomeBoundary.eventInformation.ActionRealization",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.realization",
+          "line": 195,
+          "end_line": 204,
+          "sha256": "7909ff739b88b27b69ba6208c2067fb9932e606ca2e0754dfea1bf11f2858143"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.realizationKernel",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Examples.ObservedMeasurableKernelOutcomeBoundary.AnalyticArena, ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.AnalyticArena",
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Realize each Boolean by a deterministic legal root bundle.",
+      "mathematical_guarantees": "At the represented player input the abstract action and concrete action coincide.",
+      "elaborated_type": "(time : ℕ) → ProbabilityTheory.Kernel (Examples.ObservedMeasurableKernelOutcomeBoundary.AnalyticArena.EventPrefix time × Bool) Examples.ObservedMeasurableKernelOutcomeBoundary.AnalyticArena.ActionBundle",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.realizationKernel",
+          "line": 173,
+          "end_line": 184,
+          "sha256": "24a463d02c3dd3bff0cecaaf131c6429454e734546256687daf7f41a9508d43a"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.trueStrategy",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel, Examples.ObservedMeasurableKernelOutcomeBoundary.presentation, ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.historyModel",
+        "Examples.ObservedMeasurableKernelOutcomeBoundary.presentation",
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Supply the constant true replacement kernel.",
+      "mathematical_guarantees": "The replacement selects true at every history.",
+      "elaborated_type": "Examples.ObservedMeasurableKernelOutcomeBoundary.assembly.PlayerStrategy ()",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+          "declaration": "Examples.ObservedMeasurableKernelOutcomeBoundary.trueStrategy",
+          "line": 459,
+          "end_line": 511,
+          "sha256": "5abb28906429b5f210b7186359c92d200862e905091d3c9d25c0547fd4aa6809"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.AnalyticArena",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena.",
+      "dependencies": [
+        "Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena"
+      ],
+      "runtime_role": "Use the Borel history arena of the real-action game.",
+      "mathematical_guarantees": "The history action code gives the measurable real carrier.",
+      "elaborated_type": "MeasurableKernelArena",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.AnalyticArena",
+          "line": 56,
+          "end_line": 58,
+          "sha256": "fae05c6045dd52615359af535ec1baab47a634fc704fb3aa813dfad8c3ca4f50"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.abstractKernel",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedNonAtomicKernelBoundary.abstractMeasure.",
+      "dependencies": [
+        "Examples.ObservedNonAtomicKernelBoundary.abstractMeasure"
+      ],
+      "runtime_role": "Assemble the two information-indexed measures.",
+      "mathematical_guarantees": "The action distribution depends only on the information tag.",
+      "elaborated_type": "ProbabilityTheory.Kernel Bool ↑(Set.Icc 0 1)",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.abstractKernel",
+          "line": 170,
+          "end_line": 173,
+          "sha256": "f1ea1d1db6f8c313a02debc4b3a0c8e15450ca825980614f35bc5ce3efc79a67"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.abstractMeasure",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses unitInterval.instMeasureSpaceElemReal.",
+      "dependencies": [
+        "unitInterval.instMeasureSpaceElemReal"
+      ],
+      "runtime_role": "Use uniform interval volume at the active tag and zero at the terminal tag.",
+      "mathematical_guarantees": "The root is normalized and the terminal tag has zero mass.",
+      "elaborated_type": "Bool → MeasureTheory.Measure ↑(Set.Icc 0 1)",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.abstractMeasure",
+          "line": 163,
+          "end_line": 168,
+          "sha256": "fecd5e6109df65112d6f240a4acb221b44842fa27658d16e46394e061fa59038"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.chanceHistoryModel",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses ProbabilityTheory.Kernel.deterministic.",
+      "dependencies": [
+        "ProbabilityTheory.Kernel.deterministic"
+      ],
+      "runtime_role": "Build the comparison history model by deterministic append.",
+      "mathematical_guarantees": "Its transition kernel is Markov and concentrated on the appended history.",
+      "elaborated_type": "Examples.ObservedNonAtomicKernelBoundary.chanceObserved.MeasurableHistoryModel",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.chanceHistoryModel",
+          "line": 446,
+          "end_line": 474,
+          "sha256": "b0a9ca4ace3835bd3985b45d6e6a8b56d69e2ab9b69e5cddce48a1aaf7c8158d"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.chancePresentation",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena, Examples.ObservedNonAtomicKernelBoundary.chanceHistoryModel, Examples.ObservedNonAtomicKernelBoundary.policy, Examples.ObservedNonAtomicKernelBoundary.realization, MeasurableKernelArena.EventInformation.RealizedActionPolicy.realizedKernel.",
+      "dependencies": [
+        "Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena",
+        "Examples.ObservedNonAtomicKernelBoundary.chanceHistoryModel",
+        "Examples.ObservedNonAtomicKernelBoundary.policy",
+        "Examples.ObservedNonAtomicKernelBoundary.realization",
+        "MeasurableKernelArena.EventInformation.RealizedActionPolicy.realizedKernel"
+      ],
+      "runtime_role": "Use the realized interval law as the comparison chance kernel.",
+      "mathematical_guarantees": "The same legal bundles are available at the chance root.",
+      "elaborated_type": "Examples.ObservedNonAtomicKernelBoundary.chanceObserved.MeasurableKernelPresentation Examples.ObservedNonAtomicKernelBoundary.chanceHistoryModel",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.chancePresentation",
+          "line": 476,
+          "end_line": 495,
+          "sha256": "50cb0e0508abe0b7854f24433412e276513300110ffec6ac1ac05558f0bbe54b"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.chanceProfile",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedNonAtomicKernelBoundary.chanceHistoryModel, Examples.ObservedNonAtomicKernelBoundary.chancePresentation, Examples.ObservedNonAtomicKernelBoundary.policy.",
+      "dependencies": [
+        "Examples.ObservedNonAtomicKernelBoundary.chanceHistoryModel",
+        "Examples.ObservedNonAtomicKernelBoundary.chancePresentation",
+        "Examples.ObservedNonAtomicKernelBoundary.policy"
+      ],
+      "runtime_role": "Package the fixed chance kernel as an admitted profile.",
+      "mathematical_guarantees": "Its compiled root law agrees with the player example.",
+      "elaborated_type": "Examples.ObservedNonAtomicKernelBoundary.chancePresentation.KernelBehavioralProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.chanceProfile",
+          "line": 497,
+          "end_line": 503,
+          "sha256": "fe62ee5ec8d6f9ed2928d14643ab4208fb77e5d0057c43eae039b1e7487b19d7"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.concreteRootLaw",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasureTheory.Measure.map, unitInterval.instMeasureSpaceElemReal.",
+      "dependencies": [
+        "MeasureTheory.Measure.map",
+        "unitInterval.instMeasureSpaceElemReal"
+      ],
+      "runtime_role": "Push interval volume through the measurable bundle embedding.",
+      "mathematical_guarantees": "The law has no atoms and cannot be the measure of a PMF.",
+      "elaborated_type": "MeasureTheory.Measure Examples.ObservedNonAtomicKernelBoundary.HistoryAction",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.concreteRootLaw",
+          "line": 560,
+          "end_line": 563,
+          "sha256": "0cd983ed18829e2d2751a1ea07711bb21eed6c8add903662e7ed4635da64f3d1"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.eventPathMeasure",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedChanceMeasurableUncountableBoundary.measurableHistoryModel, Examples.ObservedNonAtomicKernelBoundary.presentation, Examples.ObservedNonAtomicKernelBoundary.profile, ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.eventPathMeasure.",
+      "dependencies": [
+        "Examples.ObservedChanceMeasurableUncountableBoundary.measurableHistoryModel",
+        "Examples.ObservedNonAtomicKernelBoundary.presentation",
+        "Examples.ObservedNonAtomicKernelBoundary.profile",
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.eventPathMeasure"
+      ],
+      "runtime_role": "Read the complete joint law from the real-action profile.",
+      "mathematical_guarantees": "The path records the incoming action as well as the history.",
+      "elaborated_type": "MeasureTheory.Measure (ℕ → Examples.ObservedNonAtomicKernelBoundary.AnalyticArena.PathEvent)",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.eventPathMeasure",
+          "line": 760,
+          "end_line": 765,
+          "sha256": "d7077ffc1f8571466f46716b57de716ee3e1d52bf19addc7093d16390e2dc840"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.policy",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena, Examples.ObservedNonAtomicKernelBoundary.abstractKernel, Examples.ObservedNonAtomicKernelBoundary.realization.",
+      "dependencies": [
+        "Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena",
+        "Examples.ObservedNonAtomicKernelBoundary.abstractKernel",
+        "Examples.ObservedNonAtomicKernelBoundary.realization"
+      ],
+      "runtime_role": "Compose the interval kernel with its legal realization.",
+      "mathematical_guarantees": "The resulting policy is normalized and almost surely legal at nonterminal prefixes.",
+      "elaborated_type": "MeasurableKernelArena.EventInformation.RealizedActionPolicy Examples.ObservedNonAtomicKernelBoundary.realization",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.policy",
+          "line": 216,
+          "end_line": 340,
+          "sha256": "beb35184e503243b4f1c9e6fc527ee3e56adaf0f437eb2ca4095afc622e909e0"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.presentation",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedChanceMeasurableUncountableBoundary.measurableHistoryModel, Examples.ObservedNonAtomicKernelBoundary.realization.",
+      "dependencies": [
+        "Examples.ObservedChanceMeasurableUncountableBoundary.measurableHistoryModel",
+        "Examples.ObservedNonAtomicKernelBoundary.realization"
+      ],
+      "runtime_role": "Use the Borel realization in the player-controlled model.",
+      "mathematical_guarantees": "The root mover is the unique player.",
+      "elaborated_type": "Examples.ObservedChanceMeasurableUncountableBoundary.game.observed.MeasurableKernelPresentation Examples.ObservedChanceMeasurableUncountableBoundary.measurableHistoryModel",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.presentation",
+          "line": 342,
+          "end_line": 373,
+          "sha256": "70bb3c79fee0ced28db58838531354463eda416495a4c785b0f6e06b11c43df9"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.profile",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedChanceMeasurableUncountableBoundary.measurableHistoryModel, Examples.ObservedNonAtomicKernelBoundary.policy, Examples.ObservedNonAtomicKernelBoundary.presentation.",
+      "dependencies": [
+        "Examples.ObservedChanceMeasurableUncountableBoundary.measurableHistoryModel",
+        "Examples.ObservedNonAtomicKernelBoundary.policy",
+        "Examples.ObservedNonAtomicKernelBoundary.presentation"
+      ],
+      "runtime_role": "Interpret the interval policy as the player's behavior.",
+      "mathematical_guarantees": "The compiled root kernel equals the image of uniform volume.",
+      "elaborated_type": "Examples.ObservedNonAtomicKernelBoundary.presentation.KernelBehavioralProfile",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.profile",
+          "line": 375,
+          "end_line": 397,
+          "sha256": "84ab034f983880424899d3b2e34599847fa713426b2e7f23b673404242769475"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.realization",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena, Examples.ObservedNonAtomicKernelBoundary.realizationKernel.",
+      "dependencies": [
+        "Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena",
+        "Examples.ObservedNonAtomicKernelBoundary.realizationKernel"
+      ],
+      "runtime_role": "Package the restricted kernel and its measurable action fiber.",
+      "mathematical_guarantees": "Every represented player action uses the inherited realization.",
+      "elaborated_type": "Examples.ObservedChanceMeasurableUncountableBoundary.eventInformation.ActionRealization",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.realization",
+          "line": 151,
+          "end_line": 161,
+          "sha256": "842916c0aa0cde23864826cd9ca8cde92671bb1ef52df532169f307b2113e3c6"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.realizationKernel",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena, Examples.ObservedChanceMeasurableUncountableBoundary.realizationKernel, Examples.ObservedNonAtomicKernelBoundary.AnalyticArena.",
+      "dependencies": [
+        "Examples.ObservedChanceMeasurableUncountableBoundary.AnalyticArena",
+        "Examples.ObservedChanceMeasurableUncountableBoundary.realizationKernel",
+        "Examples.ObservedNonAtomicKernelBoundary.AnalyticArena"
+      ],
+      "runtime_role": "Restrict the existing real-action kernel along the interval inclusion.",
+      "mathematical_guarantees": "An interval action is realized by the corresponding legal real bundle.",
+      "elaborated_type": "(time : ℕ) → ProbabilityTheory.Kernel (Examples.ObservedNonAtomicKernelBoundary.AnalyticArena.EventPrefix time × ↑(Set.Icc 0 1)) Examples.ObservedNonAtomicKernelBoundary.AnalyticArena.ActionBundle",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.realizationKernel",
+          "line": 91,
+          "end_line": 100,
+          "sha256": "a080944a4cc663b6cc95c1f92cad3a75ca292203fa7dfe9b126da3176833042d"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "declaration": "Examples.ObservedNonAtomicKernelBoundary.statePathMeasure",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through Examples.ObservedChanceMeasurableUncountableBoundary.measurableHistoryModel, Examples.ObservedNonAtomicKernelBoundary.presentation, Examples.ObservedNonAtomicKernelBoundary.profile, ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure.",
+      "dependencies": [
+        "Examples.ObservedChanceMeasurableUncountableBoundary.measurableHistoryModel",
+        "Examples.ObservedNonAtomicKernelBoundary.presentation",
+        "Examples.ObservedNonAtomicKernelBoundary.profile",
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure"
+      ],
+      "runtime_role": "Project the corresponding path law to histories.",
+      "mathematical_guarantees": "The coordinate-one interval cylinder has exactly the computed rational mass.",
+      "elaborated_type": "MeasureTheory.Measure (ℕ → Examples.ObservedNonAtomicKernelBoundary.AnalyticArena.State)",
+      "evidence": [
+        {
+          "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+          "declaration": "Examples.ObservedNonAtomicKernelBoundary.statePathMeasure",
+          "line": 767,
+          "end_line": 771,
+          "sha256": "ebae7e18192ffe7701dc06e588c6cb6b9c1ce83e15604eb988ddb30ee9550de9"
+        }
+      ]
+    },
+    {
       "module": "EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Compat.AnalyticLaw",
       "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.kernelBehavioralCompletePathLawSemantics",
       "category": "analytic_definition",
@@ -577,6 +1640,388 @@
           "line": 38,
           "end_line": 72,
           "sha256": "c3d74256f227cfa8fc3bb060108c9efe01b5ab1959e12e36776bddb338f79a6a"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Conditioning",
+      "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.conditionalTailKernel",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasurableKernelArena.EventHistoryActionPolicy.pathMeasure, ProbabilityTheory.condDistrib.",
+      "dependencies": [
+        "MeasurableKernelArena.EventHistoryActionPolicy.pathMeasure",
+        "ProbabilityTheory.condDistrib"
+      ],
+      "runtime_role": "Take a regular conditional future law given the complete prefix.",
+      "mathematical_guarantees": "The law agrees almost everywhere with continuation, hence at each positive atom.",
+      "elaborated_type": "{A : MeasurableKernelArena} → [StandardBorelSpace (ℕ → A.PathEvent)] → [Nonempty (ℕ → A.PathEvent)] → A.EventHistoryActionPolicy → MeasurableSet A.terminalSet → A.State → (start : ℕ) → ProbabilityTheory.Kernel (A.ContinuationPrefix start) (ℕ → A.PathEvent)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Conditioning.lean",
+          "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.conditionalTailKernel",
+          "line": 127,
+          "end_line": 142,
+          "sha256": "9e4ee17b13e8d6c17ad5eeb17779e5ebe37ecae63b5e7806463d136173d60471"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Conditioning",
+      "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.continuationTailKernel",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasurableKernelArena.EventHistoryActionPolicy.pathStepKernel, ProbabilityTheory.Kernel.map, ProbabilityTheory.Kernel.traj.",
+      "dependencies": [
+        "MeasurableKernelArena.EventHistoryActionPolicy.pathStepKernel",
+        "ProbabilityTheory.Kernel.map",
+        "ProbabilityTheory.Kernel.traj"
+      ],
+      "runtime_role": "Map the absolute trajectory kernel to its shifted event tail.",
+      "mathematical_guarantees": "Every supplied prefix has its own continuation law, including null prefixes.",
+      "elaborated_type": "{A : MeasurableKernelArena} → A.EventHistoryActionPolicy → MeasurableSet A.terminalSet → (start : ℕ) → ProbabilityTheory.Kernel (A.ContinuationPrefix start) (ℕ → A.PathEvent)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Conditioning.lean",
+          "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.continuationTailKernel",
+          "line": 53,
+          "end_line": 65,
+          "sha256": "36d47417f65170d1317f8b5b4c51288f8597360a98d6deadb06ad42c3a3d9095"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Observed",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility.continuationExpectedUtility",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationStatePathMeasure, MeasureTheory.integral, RCLike.toInnerProductSpaceReal, Real.instRCLike.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationStatePathMeasure",
+        "MeasureTheory.integral",
+        "RCLike.toInnerProductSpaceReal",
+        "Real.instRCLike"
+      ],
+      "runtime_role": "Integrate bounded path utility against the continued state law.",
+      "mathematical_guarantees": "The bounded observable is integrated at the selected continuation root.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → model.BoundedPathUtility → {presentation : G.MeasurableKernelPresentation model} → presentation.KernelBehavioralProfile → G.CompleteHistory → N → ℝ",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility.continuationExpectedUtility",
+          "line": 399,
+          "end_line": 408,
+          "sha256": "01348e9f25b76705a30dfd351025d1122b66dd95e40382a11881acd032d17ae1"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Observed",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.continuationExpectedEventualUtility",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.eventualUtility, ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationStatePathMeasure, MeasureTheory.integral, RCLike.toInnerProductSpaceReal, Real.instRCLike.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.eventualUtility",
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationStatePathMeasure",
+        "MeasureTheory.integral",
+        "RCLike.toInnerProductSpaceReal",
+        "Real.instRCLike"
+      ],
+      "runtime_role": "Integrate eventual terminal payoff after continuation.",
+      "mathematical_guarantees": "Almost-sure absorption and boundedness justify the limit of stopped expectations.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension G model → {presentation : G.MeasurableKernelPresentation model} → (profile : presentation.KernelBehavioralProfile) → (root : G.CompleteHistory) → profile.TerminatesInContinuationAlmostSurely root → N → ℝ",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.continuationExpectedEventualUtility",
+          "line": 854,
+          "end_line": 865,
+          "sha256": "6a36c3aab14d6d71224785b2c33028d7db170db5d72dfadf0a5ac75915ed11d8"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Observed",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationEventPathMeasure",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.compiledPolicy, MeasurableKernelArena.EventHistoryActionPolicy.tailEventPathMeasureFromPrefix.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.compiledPolicy",
+        "MeasurableKernelArena.EventHistoryActionPolicy.tailEventPathMeasureFromPrefix"
+      ],
+      "runtime_role": "Start the compiled policy at the history's canonical event prefix.",
+      "mathematical_guarantees": "Continuation retains past action occurrences and the absolute clock.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → {presentation : G.MeasurableKernelPresentation model} → presentation.KernelBehavioralProfile → G.CompleteHistory → MeasureTheory.Measure (ℕ → model.toArena.PathEvent)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationEventPathMeasure",
+          "line": 234,
+          "end_line": 246,
+          "sha256": "f453896e2f2bd420df99de50d52d7d74c723065c39d70f572f9c69df047407ee"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Observed",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationStatePathMeasure",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.compiledPolicy, MeasurableKernelArena.EventHistoryActionPolicy.tailStatePathMeasureFromPrefix.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.compiledPolicy",
+        "MeasurableKernelArena.EventHistoryActionPolicy.tailStatePathMeasureFromPrefix"
+      ],
+      "runtime_role": "Forget actions after continuing the canonical event prefix.",
+      "mathematical_guarantees": "The initial state of the shifted law is the supplied complete history.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → {presentation : G.MeasurableKernelPresentation model} → presentation.KernelBehavioralProfile → G.CompleteHistory → MeasureTheory.Measure (ℕ → model.toArena.State)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationStatePathMeasure",
+          "line": 248,
+          "end_line": 257,
+          "sha256": "f6665f98a567106301b1f7fa90114aaa92713dfa7e795f0f27b0ce68bcc7b80d"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Observed",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.freshRestartStatePathMeasure",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure"
+      ],
+      "runtime_role": "Start the original executor at a supplied history with a new clock.",
+      "mathematical_guarantees": "At the empty initial history the two conventions agree.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → {presentation : G.MeasurableKernelPresentation model} → presentation.KernelBehavioralProfile → G.CompleteHistory → MeasureTheory.Measure (ℕ → model.toArena.State)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.freshRestartStatePathMeasure",
+          "line": 352,
+          "end_line": 362,
+          "sha256": "e14020c7691b23e8a39572fce6627cc8934ed5de1d53013f83968b002b2e3887"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Path",
+      "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.absolutePathMeasureFromPrefix",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasurableKernelArena.EventHistoryActionPolicy.pathStepKernel, ProbabilityTheory.Kernel.traj.",
+      "dependencies": [
+        "MeasurableKernelArena.EventHistoryActionPolicy.pathStepKernel",
+        "ProbabilityTheory.Kernel.traj"
+      ],
+      "runtime_role": "Apply the trajectory kernel at the supplied absolute time.",
+      "mathematical_guarantees": "The joint marginal through that time is the Dirac law of the supplied prefix.",
+      "elaborated_type": "{A : MeasurableKernelArena} → A.EventHistoryActionPolicy → MeasurableSet A.terminalSet → (start : ℕ) → A.ContinuationPrefix start → MeasureTheory.Measure (ℕ → A.PathEvent)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Path.lean",
+          "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.absolutePathMeasureFromPrefix",
+          "line": 47,
+          "end_line": 57,
+          "sha256": "f1b7ad84f500463ec52bb665096609a10b3259a56a0ba77eb41d8ffc55ae5814"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Path",
+      "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.tailEventPathMeasureFromPrefix",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasurableKernelArena.EventHistoryActionPolicy.absolutePathMeasureFromPrefix, MeasureTheory.Measure.map.",
+      "dependencies": [
+        "MeasurableKernelArena.EventHistoryActionPolicy.absolutePathMeasureFromPrefix",
+        "MeasureTheory.Measure.map"
+      ],
+      "runtime_role": "Shift the absolute path law to future event coordinates.",
+      "mathematical_guarantees": "Coordinate zero contains the newest retained event.",
+      "elaborated_type": "{A : MeasurableKernelArena} → A.EventHistoryActionPolicy → MeasurableSet A.terminalSet → (start : ℕ) → A.ContinuationPrefix start → MeasureTheory.Measure (ℕ → A.PathEvent)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Path.lean",
+          "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.tailEventPathMeasureFromPrefix",
+          "line": 103,
+          "end_line": 113,
+          "sha256": "3b812c50d24eff111e8e95943236c0adce94195b34dfdb1633b08776874e4398"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Path",
+      "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.tailStatePathMeasureFromPrefix",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasurableKernelArena.EventHistoryActionPolicy.tailEventPathMeasureFromPrefix, MeasureTheory.Measure.map.",
+      "dependencies": [
+        "MeasurableKernelArena.EventHistoryActionPolicy.tailEventPathMeasureFromPrefix",
+        "MeasureTheory.Measure.map"
+      ],
+      "runtime_role": "Project the shifted event law to states.",
+      "mathematical_guarantees": "Coordinate zero contains the latest supplied state and the first update uses absolute time.",
+      "elaborated_type": "{A : MeasurableKernelArena} → A.EventHistoryActionPolicy → MeasurableSet A.terminalSet → (start : ℕ) → A.ContinuationPrefix start → MeasureTheory.Measure (ℕ → A.State)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Path.lean",
+          "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.tailStatePathMeasureFromPrefix",
+          "line": 241,
+          "end_line": 250,
+          "sha256": "317903b9c7605c7591dd4a9e94f9521b9b0b01321df4eee8323c33a01b100b72"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.Outcome",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility.expectedUtility",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through ExtensiveGame.ObservedGame.MeasurableHistoryModel.PathUtility.expectedUtility.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableHistoryModel.PathUtility.expectedUtility"
+      ],
+      "runtime_role": "Specialize path expectation to a bounded observable.",
+      "mathematical_guarantees": "The bound supplies the integrability witness for each profile.",
+      "elaborated_type": "{N : Type uN} → {U : Type uU} → {G : ExtensiveGame.ObservedGame N U} → {model : G.MeasurableHistoryModel} → model.BoundedPathUtility → {presentation : G.MeasurableKernelPresentation model} → presentation.KernelBehavioralProfile → G.CompleteHistory → N → ℝ",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Equilibrium/Outcome.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility.expectedUtility",
+          "line": 203,
+          "end_line": 213,
+          "sha256": "8f171a788cf9544141fdb00c63171dcadbd7d748adfde13935e94f0970f09c89"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.Outcome",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.eventualUtility",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses Classical.propDecidable.",
+      "dependencies": [
+        "Classical.propDecidable"
+      ],
+      "runtime_role": "Select the least absorbing terminal time by classical decision.",
+      "mathematical_guarantees": "The payoff stabilizes along absorbing paths and defaults to zero on other paths.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension G model → N → (ℕ → model.toArena.State) → ℝ",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Equilibrium/Outcome.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.eventualUtility",
+          "line": 825,
+          "end_line": 838,
+          "sha256": "6b6d74bf5967528ef218f3709f8d34d2c45b2104e21edd5e2867042ab453b280"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.Outcome",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.expectedEventualUtility",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.eventualUtility, ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure, MeasureTheory.integral, RCLike.toInnerProductSpaceReal, Real.instRCLike.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.eventualUtility",
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure",
+        "MeasureTheory.integral",
+        "RCLike.toInnerProductSpaceReal",
+        "Real.instRCLike"
+      ],
+      "runtime_role": "Integrate the bounded eventual utility.",
+      "mathematical_guarantees": "With almost-sure absorption dominated convergence identifies the stopped limit.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension G model → {presentation : G.MeasurableKernelPresentation model} → (profile : presentation.KernelBehavioralProfile) → (initialHistory : G.CompleteHistory) → profile.TerminatesAlmostSurely initialHistory → N → ℝ",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Equilibrium/Outcome.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.expectedEventualUtility",
+          "line": 982,
+          "end_line": 993,
+          "sha256": "efe253184ece267e22750c51708fa26b4548b4df7c5e72a1043d59e92e9071ac"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.Outcome",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.PathUtility.expectedUtility",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure, MeasureTheory.integral, RCLike.toInnerProductSpaceReal, Real.instRCLike.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure",
+        "MeasureTheory.integral",
+        "RCLike.toInnerProductSpaceReal",
+        "Real.instRCLike"
+      ],
+      "runtime_role": "Integrate a measurable utility under the profile state law.",
+      "mathematical_guarantees": "The integrability argument certifies the player's path utility is integrable.",
+      "elaborated_type": "{N : Type uN} → {U : Type uU} → {G : ExtensiveGame.ObservedGame N U} → {model : G.MeasurableHistoryModel} → (evaluation : model.PathUtility) → {presentation : G.MeasurableKernelPresentation model} → (profile : presentation.KernelBehavioralProfile) → (initialHistory : G.CompleteHistory) → evaluation.IntegrableAt profile initialHistory → N → ℝ",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Equilibrium/Outcome.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.PathUtility.expectedUtility",
+          "line": 98,
+          "end_line": 112,
+          "sha256": "855003402704d4d45220be53fb5b085e5bf4bd3a5f0c3a10894d8152e29d2cdd"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.Outcome",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.unfinishedMass",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure"
+      ],
+      "runtime_role": "Evaluate the state law on the unfinished event.",
+      "mathematical_guarantees": "Zero mass at a given horizon characterizes termination by that horizon.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → {presentation : G.MeasurableKernelPresentation model} → presentation.KernelBehavioralProfile → G.CompleteHistory → ℕ → ENNReal",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Equilibrium/Outcome.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.unfinishedMass",
+          "line": 698,
+          "end_line": 706,
+          "sha256": "c2cce8252a5b78942f7a145038b05be732451ba2374dbd6a175aaba4f1f907b0"
         }
       ]
     },
@@ -1325,6 +2770,156 @@
           "sha256": "134445a2d9e392f0bf46242b812629baad0c24f509d6cc9292d02a48886a4c86"
         }
       ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Observed",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.freshRestartEventPathMeasure",
+      "category": "dependency_propagation",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The definition inherits analytic data through ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.compiledPolicy, MeasurableKernelArena.EventHistoryActionPolicy.pathMeasure.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.compiledPolicy",
+        "MeasurableKernelArena.EventHistoryActionPolicy.pathMeasure"
+      ],
+      "runtime_role": "Run the compiled executor from time zero at the given root.",
+      "mathematical_guarantees": "The event path begins with a fresh marker.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → {presentation : G.MeasurableKernelPresentation model} → presentation.KernelBehavioralProfile → G.CompleteHistory → MeasureTheory.Measure (ℕ → model.toArena.PathEvent)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Observed.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.freshRestartEventPathMeasure",
+          "line": 45,
+          "end_line": 52,
+          "sha256": "cfc01e39f0f757d91a0b1c96656431a0dbf1b9c4c023e10ec59c4ec7e5f25060"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Observed",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.normalizedContinuationEventPathMeasure",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationEventPathMeasure, MeasureTheory.Measure.map.",
+      "dependencies": [
+        "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationEventPathMeasure",
+        "MeasureTheory.Measure.map"
+      ],
+      "runtime_role": "Map the continued law by replacement of the initial event marker.",
+      "mathematical_guarantees": "The represented state path and all positive-time events are preserved.",
+      "elaborated_type": "{N : Type uN} → {G : ExtensiveGame.ObservedGame N ℝ} → {model : G.MeasurableHistoryModel} → {presentation : G.MeasurableKernelPresentation model} → presentation.KernelBehavioralProfile → G.CompleteHistory → MeasureTheory.Measure (ℕ → model.toArena.PathEvent)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Observed.lean",
+          "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.normalizedContinuationEventPathMeasure",
+          "line": 54,
+          "end_line": 61,
+          "sha256": "6c06195f94b7927ca02f433a80f5a478ce482fb3e3288dfe489c2219d96a2e0f"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Trajectory",
+      "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.absoluteFinitePrefixMeasureFromPrefix",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasurableKernelArena.EventHistoryActionPolicy.absolutePathMeasureFromPrefix, MeasureTheory.Measure.map.",
+      "dependencies": [
+        "MeasurableKernelArena.EventHistoryActionPolicy.absolutePathMeasureFromPrefix",
+        "MeasureTheory.Measure.map"
+      ],
+      "runtime_role": "Restrict the absolute trajectory law to a finite horizon.",
+      "mathematical_guarantees": "Later joint marginals restrict coherently to all earlier horizons.",
+      "elaborated_type": "{A : MeasurableKernelArena} → A.EventHistoryActionPolicy → MeasurableSet A.terminalSet → (start : ℕ) → A.ContinuationPrefix start → (horizon : ℕ) → MeasureTheory.Measure (A.ContinuationPrefix horizon)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Trajectory.lean",
+          "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.absoluteFinitePrefixMeasureFromPrefix",
+          "line": 172,
+          "end_line": 182,
+          "sha256": "82d8a663f6bdb661d0029faf0fbeea31a2cda5e8b5766287bb2c395f78bb1eab"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Trajectory",
+      "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.freshRestartFinitePrefixMeasure",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasurableKernelArena.EventHistoryActionPolicy.pathStepKernel, ProbabilityTheory.Kernel.partialTraj.",
+      "dependencies": [
+        "MeasurableKernelArena.EventHistoryActionPolicy.pathStepKernel",
+        "ProbabilityTheory.Kernel.partialTraj"
+      ],
+      "runtime_role": "Evaluate finite partial trajectories from a fresh initial event.",
+      "mathematical_guarantees": "The fresh clock starts at zero from the latest state.",
+      "elaborated_type": "{A : MeasurableKernelArena} → A.EventHistoryActionPolicy → MeasurableSet A.terminalSet → (start : ℕ) → A.ContinuationPrefix start → (offset : ℕ) → MeasureTheory.Measure (A.ContinuationPrefix offset)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Trajectory.lean",
+          "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.freshRestartFinitePrefixMeasure",
+          "line": 196,
+          "end_line": 210,
+          "sha256": "6bbd5b0570f5805f1ff695186f1f88f73a9dda6485b32fc53183d0f0212d242d"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Trajectory",
+      "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.splicedFreshAbsolutePathMeasure",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasurableKernelArena.EventHistoryActionPolicy.pathMeasure, MeasureTheory.Measure.map.",
+      "dependencies": [
+        "MeasurableKernelArena.EventHistoryActionPolicy.pathMeasure",
+        "MeasureTheory.Measure.map"
+      ],
+      "runtime_role": "Map fresh trajectories by deterministic splicing.",
+      "mathematical_guarantees": "The joint marginal through the splice time is the retained prefix.",
+      "elaborated_type": "{A : MeasurableKernelArena} → A.EventHistoryActionPolicy → MeasurableSet A.terminalSet → (start : ℕ) → A.ContinuationPrefix start → MeasureTheory.Measure (ℕ → A.PathEvent)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Trajectory.lean",
+          "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.splicedFreshAbsolutePathMeasure",
+          "line": 60,
+          "end_line": 71,
+          "sha256": "c7baa6211a9f49c49d84c7a931a6a6c23cdde552d44c291086fe8adf5ed73b7e"
+        }
+      ]
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Trajectory",
+      "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.splicedFreshFinitePrefixMeasure",
+      "category": "analytic_definition",
+      "scope": "analytic_semantics",
+      "decision": "retain_analytic",
+      "review_status": "reviewed",
+      "reason": "The analytic construction uses MeasurableKernelArena.EventHistoryActionPolicy.splicedFreshAbsolutePathMeasure, MeasureTheory.Measure.map.",
+      "dependencies": [
+        "MeasurableKernelArena.EventHistoryActionPolicy.splicedFreshAbsolutePathMeasure",
+        "MeasureTheory.Measure.map"
+      ],
+      "runtime_role": "Restrict the spliced fresh law to a finite horizon.",
+      "mathematical_guarantees": "Joint agreement at every horizon determines full trajectory equality.",
+      "elaborated_type": "{A : MeasurableKernelArena} → A.EventHistoryActionPolicy → MeasurableSet A.terminalSet → (start : ℕ) → A.ContinuationPrefix start → (horizon : ℕ) → MeasureTheory.Measure (A.ContinuationPrefix horizon)",
+      "evidence": [
+        {
+          "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Trajectory.lean",
+          "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.splicedFreshFinitePrefixMeasure",
+          "line": 184,
+          "end_line": 194,
+          "sha256": "4b4a95b5c3965b5967a77bb9082bea38510df7013eb12d6555911e30896f5942"
+        }
+      ]
     }
   ],
   "zero_modules": [
@@ -1462,7 +3057,13 @@
     "EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.Morphism",
     "EconCSLib.GameTheory.ExtensiveGame.Relations.Discrete.StochasticNaturality",
     "EconCSLib.GameTheory.ExtensiveGame.Relations.Preservation",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.FiniteConditioning",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.EffectivePathUtility",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.FinitePayoff",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.CertifiedPathApproximation",
     "EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.DiscreteBridge",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.EffectivePathLaw",
     "EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.Endpoint",
     "EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.FiniteCompleteEventPath",
     "EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.FiniteExecution",
@@ -1472,7 +3073,14 @@
     "EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.FiniteExecution",
     "EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.KernelBridge",
     "EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.ProfileAssembly",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Kernel.EffectiveBehavioralProfile",
     "EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Kernel.ProfileAssembly",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Assembly",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Certificates",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Core",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Equilibrium",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Factorization",
+    "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.FiniteExecution",
     "EconCSLib.GameTheory.ExtensiveGame.StochasticGameTree",
     "EconCSLib.GameTheory.ExtensiveGame.Strategy",
     "EconCSLib.GameTheory.ExtensiveGame.Structural.Basic",
@@ -1528,6 +3136,98 @@
       "EconCSLib.Examples.ExtensiveGame.ContinuousKernelBoundary.continuousPolicy"
     ],
     [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.actionBundleMeasurableSingletonClass"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.assembly"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.evaluation"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.eventInformation"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.historyMeasurable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.historyMeasurableSingletonClass"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.realizationKernel_isFinite"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.realizationKernel_isSFinite"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.roles"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelContinuationNashBoundary",
+      "Examples.MeasurableKernelContinuationNashBoundary.terminalDecision"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "Examples.MeasurableKernelFreshRestartClockBoundary.absoluteSecondPrefix"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "Examples.MeasurableKernelFreshRestartClockBoundary.actionBundleCountable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "Examples.MeasurableKernelFreshRestartClockBoundary.actionBundleMeasurableSingletonClass"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "Examples.MeasurableKernelFreshRestartClockBoundary.freshSecondPrefix"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "Examples.MeasurableKernelFreshRestartClockBoundary.incomingMeasurableSingletonClass"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "Examples.MeasurableKernelFreshRestartClockBoundary.pathEventCountable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "Examples.MeasurableKernelFreshRestartClockBoundary.pathEventMeasurableSingletonClass"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "Examples.MeasurableKernelFreshRestartClockBoundary.selectedBundle"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary",
+      "Examples.MeasurableKernelFreshRestartClockBoundary.stateMeasurableSingletonClass"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelRestartInformationRebaseBoundary",
+      "Examples.MeasurableKernelRestartInformationRebaseBoundary.actionBundleMeasurableSingletonClass"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelRestartInformationRebaseBoundary",
+      "Examples.MeasurableKernelRestartInformationRebaseBoundary.freshPrefix"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelRestartInformationRebaseBoundary",
+      "Examples.MeasurableKernelRestartInformationRebaseBoundary.retainedPrefix"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.MeasurableKernelRestartInformationRebaseBoundary",
+      "Examples.MeasurableKernelRestartInformationRebaseBoundary.stateMeasurableSingletonClass"
+    ],
+    [
       "EconCSLib.Examples.ExtensiveGame.ObservedChanceKernelBridgeBoundary",
       "Examples.ObservedChanceKernelBridgeBoundary.firstPrefix"
     ],
@@ -1560,6 +3260,150 @@
       "Examples.ObservedKernelProfileAssemblyBoundary.secondPrefix"
     ],
     [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.baseHistoryMeasurable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.completeHistoryActionCountable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.historyCountable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.historyMeasurable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.historyModelPathEventCountable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.instCountableNode"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.localActionCountable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.terminalPayoff"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelOutcomeBoundary.assembly"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelOutcomeBoundary.evaluation"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelOutcomeBoundary.eventInformation"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelOutcomeBoundary.historyMeasurable"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelOutcomeBoundary.historyMeasurableSingletonClass"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelOutcomeBoundary.roles"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelOutcomeBoundary.rootPrefix"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelOutcomeBoundary.terminalDecision"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary",
+      "Examples.ObservedMeasurableKernelOutcomeBoundary.terminalPayoff"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "Examples.ObservedNonAtomicKernelBoundary.RationalIntervals.abstractProbability"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "Examples.ObservedNonAtomicKernelBoundary.RationalIntervals.intersect"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "Examples.ObservedNonAtomicKernelBoundary.RationalIntervals.intervalMass"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "Examples.ObservedNonAtomicKernelBoundary.RationalIntervals.probability"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "Examples.ObservedNonAtomicKernelBoundary.halfAction"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "Examples.ObservedNonAtomicKernelBoundary.historyUnitAction"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "Examples.ObservedNonAtomicKernelBoundary.lowerHalfCylinder"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "Examples.ObservedNonAtomicKernelBoundary.lowerHalfHistoryEvent"
+    ],
+    [
+      "EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary",
+      "Examples.ObservedNonAtomicKernelBoundary.rootPrefix"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
+      "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility.ConditionalEvaluation"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
+      "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility.conditionalContinuationExpectedUtility"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
+      "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.ConditionalContinuation"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
+      "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.canonicalContinuationPrefixMass"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
+      "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.conditionalContinuationEventPathMeasure"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
+      "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.conditionalContinuationStatePathMeasure"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.Path",
+      "MeasurableKernelArena.EventHistoryActionPolicy.tailEventPath"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.Outcome",
+      "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.stoppedBoundedPathUtility"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.Outcome",
+      "ExtensiveGame.ObservedGame.MeasurableHistoryModel.TerminalPayoffExtension.stoppedPathUtility"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Equilibrium.Outcome",
+      "ExtensiveGame.ObservedGame.MeasurableHistoryModel.TerminalPayoffExtension.stoppedUtility"
+    ],
+    [
       "EconCSLib.GameTheory.ExtensiveGame.Simulation.Kernel.Arena",
       "KernelArena.Hom.toMeasurable"
     ],
@@ -1590,6 +3434,18 @@
     [
       "EconCSLib.GameTheory.ExtensiveGame.Simulation.Presentation.Chance.Countable",
       "ExtensiveGame.ObservedChanceGame.CountablePresentation.realizedAction"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Core",
+      "MeasurableKernelArena.freshenInitialEvent"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Core",
+      "MeasurableKernelArena.spliceContinuationPath"
+    ],
+    [
+      "EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Core",
+      "MeasurableKernelArena.spliceContinuationPrefix"
     ]
   ],
   "external_data_interfaces": [
@@ -1636,6 +3492,24 @@
       "evidence": {
         "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Presentation/Chance/Countable.lean",
         "sha256": "8d286b4d19592ae011b846fd9665c15466ce461ff69a1656429c3ca4767b1450"
+      }
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.ConditionalContinuation",
+      "requirements": "Supply exact prefix masses and conditional event and state laws at positive atoms. The laws must agree with conditional distribution and state projection.",
+      "evidence": {
+        "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/ObservedConditioning.lean",
+        "sha256": "a40438064310be6d478f2d77f29ed8cbe026161c177da7d42051498ecb614150"
+      }
+    },
+    {
+      "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
+      "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility.ConditionalEvaluation",
+      "requirements": "Supply the integral for each positive prefix and player, with an equality certificate under the supplied state law.",
+      "evidence": {
+        "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/ObservedConditioning.lean",
+        "sha256": "a40438064310be6d478f2d77f29ed8cbe026161c177da7d42051498ecb614150"
       }
     }
   ],
@@ -1813,6 +3687,55 @@
       "evidence": {
         "path": "tests/SimulationClients.lean",
         "sha256": "b6d8d5b0b4a5756817eef619aa5fb3de47a8b8300b7954ec95cb082be524f6cd"
+      }
+    },
+    {
+      "checks": "Root Nash holds but the off-path second decision has a profitable admitted deviation.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelContinuationNashBoundary.lean",
+        "sha256": "a2757b371ca443a0281a127b5ca345d2aa9dfbda42c65e284e621c60ae02d21b"
+      }
+    },
+    {
+      "checks": "Reset and retained clocks yield different action and tail laws even after normalizing the first marker.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelFreshRestartClockBoundary.lean",
+        "sha256": "179f4dc438d1ff5c87a85dfbc58148b6028cc408986b641314be98674d1b4c49"
+      }
+    },
+    {
+      "checks": "A stationary policy respects the measurable rebase of time-dependent tags while the clock-sensitive policy fails it.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/MeasurableKernelRestartInformationRebaseBoundary.lean",
+        "sha256": "49a3df66fb8dc601e6f2efaac5a36e8cacc3ded3d6ba71fef19ac2d938564bce"
+      }
+    },
+    {
+      "checks": "Under the given finite marginals survival has mass two to the minus n, giving almost-sure absorption without any finite bound.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelAlmostSureOutcomeBoundary.lean",
+        "sha256": "165aa7f9538cf95471b39f4e31289db42e0d1be7e7c00deb172fdbd7f45f6410"
+      }
+    },
+    {
+      "checks": "The one-step measurable deviation raises expected terminal utility from zero to one.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelOutcomeBoundary.lean",
+        "sha256": "546b77aadae066571563e94fc33fd675470e1eb07a84981f8fa1230077b838bf"
+      }
+    },
+    {
+      "checks": "An atomless bundle law excludes PMF representation and exact rational interval queries recover the observed cylinders.",
+      "evidence": {
+        "path": "EconCSLib/Examples/ExtensiveGame/ObservedNonAtomicKernelBoundary.lean",
+        "sha256": "10f59d7fcf5b76c22fa65bc858cd680d1bc44cd72f3a59cd0581ed0d51c6c72c"
+      }
+    },
+    {
+      "checks": "The off-path executor has mass one, normalization fails at zero, and clock incompatibility has a joint finite witness. All fourteen Nash certificate routes are clients.",
+      "evidence": {
+        "path": "tests/RestartClients.lean",
+        "sha256": "0cbc15f93d898b41686cdf0f40722943148551caa9beceba738318187346fe1d"
       }
     }
   ]

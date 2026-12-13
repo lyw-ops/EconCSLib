@@ -198,6 +198,10 @@ class EFGComputabilityTest(unittest.TestCase):
         example = "EconCSLib.Examples.ExtensiveGame."
         analytic = {
             game + "Observed.Controlled.Compat.AnalyticLaw",
+            game + "Simulation.Continuation.Conditioning",
+            game + "Simulation.Continuation.Observed",
+            game + "Simulation.Continuation.Path",
+            game + "Simulation.Equilibrium.Outcome",
             game + "Simulation.Kernel.Arena",
             game + "Simulation.Kernel.EventPath",
             game + "Simulation.Kernel.Execution",
@@ -208,15 +212,47 @@ class EFGComputabilityTest(unittest.TestCase):
             game + "Simulation.Presentation.Chance.MeasurableHistory",
             game + "Simulation.Presentation.Chance.Realized",
             game + "Simulation.Presentation.Kernel.Core",
+            game + "Simulation.Restart.Observed",
+            game + "Simulation.Restart.Trajectory",
+            example + "MeasurableKernelContinuationNashBoundary",
+            example + "MeasurableKernelFreshRestartClockBoundary",
+            example + "MeasurableKernelRestartInformationRebaseBoundary",
             example + "NonmeasurableFiberLegalityBoundary",
             example + "ObservedChanceKernelBridgeBoundary",
             example + "ObservedChanceMeasurableUncountableBoundary",
             example + "ObservedKernelProfileAssemblyBoundary",
+            example + "ObservedMeasurableKernelAlmostSureOutcomeBoundary",
+            example + "ObservedMeasurableKernelOutcomeBoundary",
+            example + "ObservedNonAtomicKernelBoundary",
         }
         self.assertLessEqual(owners, analytic)
         sample = (game + "Simulation.Kernel.FiniteExecution", "unexpected")
         errors = review_violations(policy, entries + [sample], modules)
         self.assertTrue(any("protected executable boundary" in e for e in errors))
+
+    def test_conditioning_projections_and_stopped_payoff_stay_executable(self):
+        policy = json.loads(DEFAULT_CLASSIFICATION.read_text(encoding="utf-8"))
+        entries = load_baseline(DEFAULT_BASELINE)
+        modules = audited_modules()
+        game = "EconCSLib.GameTheory.ExtensiveGame.Simulation."
+        observed = "ExtensiveGame.ObservedGame."
+        profile = observed + "MeasurableKernelPresentation.KernelBehavioralProfile."
+        utility = observed + "MeasurableHistoryModel."
+        supplied = game + "Continuation.ObservedConditioning"
+        for identity in [
+            (supplied, profile + "canonicalContinuationPrefixMass"),
+            (supplied, profile + "conditionalContinuationEventPathMeasure"),
+            (supplied, profile + "conditionalContinuationStatePathMeasure"),
+            (supplied, utility + "BoundedPathUtility.conditionalContinuationExpectedUtility"),
+            (game + "Equilibrium.Outcome", utility + "TerminalPayoffExtension.stoppedUtility"),
+            (game + "Continuation.Path", "MeasurableKernelArena.EventHistoryActionPolicy.tailEventPath"),
+        ]:
+            with self.subTest(identity=identity):
+                self.assertIn(list(identity), policy["protected_declarations"])
+                self.assertNotIn(identity, entries)
+                errors = review_violations(policy, entries + [identity], modules)
+                label = " :: ".join(identity)
+                self.assertIn(f"protected executable boundary regressed: {label}", errors)
 
     def test_unreviewed_baseline_entry_is_rejected(self):
         policy = json.loads(DEFAULT_CLASSIFICATION.read_text(encoding="utf-8"))
