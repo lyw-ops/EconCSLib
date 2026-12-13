@@ -25,9 +25,9 @@ tags:
 
 # Extensive-Game Theorems Catalog
 
-Index of canonical results for **extensive-form games** and their Lean
-locations in EconCSLib.  Each row links to the dedicated knowledge node and
-the module that contains the proof.
+This catalog lists mathematical results for **extensive-form games**.
+Each entry describes the scope of the corresponding Lean proofs or records
+a remaining formalization target.
 
 For the analogous strategic-game / zero-sum catalog see
 [[game_theory.strategic_game.finite_game_catalog]].
@@ -38,41 +38,58 @@ For the analogous strategic-game / zero-sum catalog see
 
 ### 1. Kuhn's SPE Existence (no chance)
 
-**Result:** Every finite perfect-information game without chance nodes has a
-pure-strategy subgame-perfect equilibrium.
+**General statement.** Every finite perfect-information game without chance
+moves has a pure subgame-perfect equilibrium.
+
+**Proved for a fixed tree.** In the occurrence model of a finite `GameTree`,
+backward induction gives one pure profile that is Nash at every legal
+history. Unilateral deviations may choose differently at distinct histories
+ending in equal subtrees. Existence assumes decidable player equality and a
+total payoff preorder. The explicit construction also takes a decision
+procedure for payoff comparison, which the existence proof supplies classically.
+
+**Structural policies.** A global endpoint policy makes the same choice at
+equal subtree values. The global theorem compares such policies at every
+tree value, with deviations subject to the same restriction.
 
 | Field | Value |
 |-------|-------|
-| Knowledge node | [[game_theory.extensive_game.perfect_information.kuhn_spe_existence_no_chance]] |
-| Lean module | `EconCSLib.GameTheory.ExtensiveGame.GameTreeSPE` |
-| Lean declarations | `GameTree.optStrategy_isGlobalEndpointSubgamePerfect`, `GameTree.Kuhn_exists_globalEndpointSPE` |
-| Status | Global endpoint policies proved. Occurrence-sensitive strategies remain a gap. |
+| Knowledge node | [[node:game_theory.extensive_game.perfect_information.kuhn_spe_existence_no_chance]] |
+| Occurrence module | `EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeOccurrenceObserved` |
+| Occurrence results | `GameTree.occurrenceBackwardInductionProfile_isPureStandardSubgamePerfect`, `GameTree.Kuhn_exists_occurrencePureSPE` |
+| Structural module | `EconCSLib.GameTheory.ExtensiveGame.GameTreeSPE` |
+| Structural results | `GameTree.optStrategy_isGlobalEndpointSubgamePerfect`, `GameTree.Kuhn_exists_globalEndpointSPE` |
+| Remaining gap | Actions are child values in both models. Equal siblings cannot represent distinct moves at the same node. A general translation preserving the positions and moves of arbitrary labeled games remains unproved. |
 
 ### 2. Kuhn's SPE Existence (with chance)
 
-**Result:** Kuhn's theorem extended to games that include Nature/chance nodes;
-existence of a mixed-strategy SPE.
+**Formalization target.** In a finite perfect-information game with fixed
+chance probabilities, the players have a pure subgame-perfect equilibrium.
+At a chance node, the continuation payoff is the expected payoff over the
+successors. Real payoffs can be averaged directly. Preferences over
+lotteries require an expected utility representation for this step.
 
 | Field | Value |
 |-------|-------|
-| Knowledge node | [[game_theory.extensive_game.kuhn_spe_existence_with_chance]] |
-| Lean module | pending — see EG-L6 [#220](https://github.com/gametheoryinlean/EconCSLib/issues/220) |
-| Lean declarations | pending |
-| Status | staged; blocked on chance-extension port |
+| Knowledge node | [[node:game_theory.extensive_game.perfect_information.kuhn_spe_existence_with_chance]] |
+| Status | The general existence proof with chance remains open in Lean. |
 
 ### 3. Zermelo's Determinacy
 
-**Result:** Every finite 2-player zero-sum perfect-information game is determined:
-`optStrategy` is a saddle point with value `value₀ g` — player 0 secures at least
-`value₀ g`, player 1 holds player 0 to at most `value₀ g`. (Bare pure-SPE / Nash
-existence is the Kuhn instance `zermelo_exists_pure_globalEndpointSPE_on` / `zermelo_exists_pure_NE`,
-which needs no zero-sum hypothesis.)
+For a fixed two-player zero-sum `GameTree` with rational payoffs,
+`GameTree.optStrategy` is a saddle point for structural policies.
+Player 0 secures at least `GameTree.value₀ g` and player 1 holds player 0
+to at most that value.
+For any two-player tree with rational payoffs,
+`GameTree.zermelo_exists_pure_globalEndpointSPE_on` and
+`GameTree.zermelo_exists_pure_NE` give structural equilibrium existence.
+Neither existence proof requires zero sum.
 
 | Field | Value |
 |-------|-------|
-| Knowledge node | [[game_theory.extensive_game.perfect_information.zermelo_determinacy]] |
+| Knowledge node | [[node:game_theory.extensive_game.perfect_information.zermelo_determinacy]] |
 | Lean module | `EconCSLib.GameTheory.ExtensiveGame.Zermelo` |
-| Lean declarations | `zermelo_determinacy`, `value₀_eq_outcome_and_zeroSum` |
+| Lean declarations | `GameTree.zermelo_determinacy`, `GameTree.value₀_eq_outcome_and_zeroSum` |
 | Status | formalized |
 
 ### 4. Backward-Induction Value Function
@@ -89,15 +106,34 @@ vector `value : GameTree N U → (N → U)` to every node of the game tree.
 
 ### 5. SPE Implies Nash
 
-**Result:** Every subgame-perfect equilibrium is a Nash equilibrium of the
-whole game.
+**General statement.** Every subgame-perfect equilibrium is a Nash
+equilibrium of the whole game.
+
+**Proved for pure profiles in observed games.** The standard SPE theorem
+assumes no chance moves on histories, a complete system of lawful subgame
+roots, a termination plan at each root and a preorder on utilities.
+It also uses decidable player equality and terminal tests. The initial
+history belongs to the system, so specializing the SPE condition there
+gives Nash equilibrium of the initial game. In the occurrence model of
+row 1, deviations can depend on the full history.
+
+Completeness ensures that standard SPE tests every lawful root. The
+initial-root argument alone also works for a selected system of lawful
+roots containing the initial history. In that case the hypothesis is
+subgame perfection relative to those roots.
+
+**Structural policies.** Global endpoint optimality implies Nash equilibrium
+at any chosen tree when both the profile and deviations use endpoint policies.
 
 | Field | Value |
 |-------|-------|
-| Knowledge node | [[game_theory.extensive_game.perfect_information.spe_implies_nash]] |
-| Lean module | `EconCSLib.GameTheory.ExtensiveGame.GameTreeNE` |
-| Lean declarations | `GameTree.IsGlobalEndpointSubgamePerfect.toNE` |
-| Status | Global endpoint policies proved. Occurrence-sensitive strategies remain a gap. |
+| Knowledge node | [[node:game_theory.extensive_game.perfect_information.spe_implies_nash]] |
+| Observed-game module | `EconCSLib.GameTheory.ExtensiveGame.Observed.SPE` |
+| Standard SPE | `ExtensiveGame.ObservedGame.IsPureStandardSubgamePerfect.isNashAtInit` |
+| Relative SPE | `ExtensiveGame.ObservedGame.IsPureSubgamePerfectOn.isNashAtInit` |
+| Structural module | `EconCSLib.GameTheory.ExtensiveGame.GameTreeNE` |
+| Structural result | `GameTree.IsGlobalEndpointSubgamePerfect.toNE` |
+| Remaining gap | The general implication beyond these strategy spaces and termination assumptions remains unverified in the knowledge node. |
 
 ### 6. Normal-Form Reduction
 
@@ -152,9 +188,11 @@ a behavioral strategy (Kuhn 1953).
 
 ## Pending items
 
-| Item | Blocked on |
+| Item | Remaining work |
 |------|-----------|
-| Kuhn with chance (row 2) | EG-L6 #220 (chance-extension port) |
+| Kuhn without chance (row 1) | Preserve positions and distinct moves in a general encoding of labeled games. |
+| Kuhn with chance (row 2) | Prove pure SPE existence with fixed chance probabilities. |
+| SPE implies Nash (row 5) | Formalize the general implication beyond the models above. |
 | Sequential equilibrium (row 8) | EG-L4 #182 |
 | Behavioral ≡ mixed (row 9) | EG-L2 #180 |
 
