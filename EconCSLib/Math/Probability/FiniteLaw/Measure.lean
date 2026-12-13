@@ -1,11 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteLaw.Core
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Tactic.NormNum
+public import EconCSLib.Math.Probability.FiniteLaw.Core
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Measure semantics of exact finite laws
@@ -30,15 +32,25 @@ finite support even when the observable is unbounded off that support.
 * `FiniteLaw.integrable_measure` and `integral_measure_eq_expectRat`.
 -/
 
+@[expose] public section
+
 open MeasureTheory
 
 namespace FiniteLaw
 
 universe uα uβ
 
-local notation "μ[" atoms "]" =>
+namespace MeasureNotation
+
+/-- Interpret a finite list of weighted atoms as the sum of their scaled Dirac measures.
+The scoped notation expands to the fold without adding a measure-valued definition. -/
+scoped notation "μ[" atoms "]" =>
   List.foldr (fun (atom : _ × ℚ≥0) rest =>
     ((Prod.snd atom : ℚ≥0) : ENNReal) • Measure.dirac (Prod.fst atom) + rest) 0 atoms
+
+end MeasureNotation
+
+open scoped MeasureNotation
 
 section Basic
 

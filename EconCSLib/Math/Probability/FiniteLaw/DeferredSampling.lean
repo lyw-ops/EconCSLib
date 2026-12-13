@@ -1,10 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteLaw.Product
-import Mathlib.Data.Fintype.BigOperators
+public import EconCSLib.Math.Probability.FiniteLaw.Product
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # EconCSLib.Math.Probability.FiniteLaw.DeferredSampling
@@ -44,6 +46,8 @@ application of the theorem here.
 * `FiniteLaw.fintypePi_finset_splitAt`.
 * `FiniteLaw.FreshQueryTree.runPresampled_eq_runOnDemand`.
 -/
+
+@[expose] public section
 
 namespace FiniteLaw
 
@@ -111,7 +115,7 @@ theorem fintypePi_finset_splitAt
   intro outcome
   rw [mass_map_equiv, fintypePi_mass,
     independentPair_mass, fintypePi_mass,
-    Fintype.prod_eq_mul_prod_subtype_ne]
+    Fintype.prod_eq_mul_prod_subtype_ne (a := selected)]
   have hselected :
       (laws selected.1).mass
           ((finsetPiSplitAt remaining selected).symm

@@ -1,9 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteLaw.Product
+public import EconCSLib.Math.Probability.FiniteLaw.Product
 
 /-!
 # Constructive couplings of finite laws
@@ -20,9 +22,11 @@ part of the executable finite semantics.
 ## Main definitions
 
 * `FiniteLaw.RelCoupling`;
-* `FiniteLaw.relCoupling_refl` and `FiniteLaw.relCoupling_pure`;
+* `FiniteLaw.relCouplingRefl` and `FiniteLaw.relCouplingPure`;
 * `FiniteLaw.RelCoupling.map` and `FiniteLaw.RelCoupling.bind`.
 -/
+
+@[expose] public section
 
 namespace FiniteLaw
 
@@ -54,7 +58,7 @@ structure RelCoupling {α : Type uα} {β : Type uβ}
         right.HasPositiveAtom outcome
 
 /-- A finite law couples to itself along equality. -/
-def relCoupling_refl (law : FiniteLaw α) :
+def relCouplingRefl (law : FiniteLaw α) :
     RelCoupling (fun left right : α => left = right) law law := by
   let diagonal : α → {pair : α × α // pair.1 = pair.2} :=
     fun outcome => ⟨(outcome, outcome), rfl⟩
@@ -229,7 +233,7 @@ theorem RelCoupling.map_eq
       (equivalent_iff_expectRat.mp coupling.rightEquivalent) _
 
 /-- Couple two point laws whenever their outcomes are related. -/
-def relCoupling_pure {α : Type uα} {β : Type uβ}
+def relCouplingPure {α : Type uα} {β : Type uβ}
     {R : α → β → Prop} {left : α} {right : β}
     (hrelated : R left right) :
     RelCoupling R (pure left) (pure right) := by

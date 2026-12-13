@@ -1,13 +1,15 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteMarkovChain
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.SumOverResidueClass
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import EconCSLib.Math.Probability.FiniteMarkovChain
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.SumOverResidueClass
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 /-!
 # Semantics of the exact finite absorbing-chain solver
@@ -19,6 +21,8 @@ Cramer's actual rational output is identified with these expectations. The
 checker is proved equivalent to survival tending to zero on every supplied
 transient state. Analytic expressions occur only in statements and proofs.
 -/
+
+@[expose] public section
 
 namespace FiniteMarkovChain.Chain
 
@@ -123,7 +127,8 @@ private theorem hasSum_mulVec {f : ℕ → Matrix (Fin n) (Fin m) ℝ}
     HasSum (fun r => f r *ᵥ b) (A *ᵥ b) := by
   apply Pi.hasSum.mpr
   intro i
-  exact hasSum_sum (s := Finset.univ) fun j _ => ((Pi.hasSum.mp (Pi.hasSum.mp hf i) j).mul_right (b j))
+  exact hasSum_sum (s := Finset.univ) fun j _ => ((Pi.hasSum.mp (Pi.hasSum.mp hf i) j).mul_right
+    (b j))
 
 private theorem hasSum_mul {f : ℕ → Matrix (Fin n) (Fin n) ℝ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hf : HasSum f A) (B : Matrix (Fin n) (Fin m) ℝ) :
@@ -132,7 +137,8 @@ private theorem hasSum_mul {f : ℕ → Matrix (Fin n) (Fin n) ℝ}
   intro i
   apply Pi.hasSum.mpr
   intro a
-  exact hasSum_sum (s := Finset.univ) fun j _ => ((Pi.hasSum.mp (Pi.hasSum.mp hf i) j).mul_right (B j a))
+  exact hasSum_sum (s := Finset.univ) fun j _ => ((Pi.hasSum.mp (Pi.hasSum.mp hf i) j).mul_right
+    (B j a))
 
 private theorem cast_hit (r : ℕ) : (C.hit r).map (Rat.castHom ℝ) = Qr ^ r * Rr := by
   simp only [hit, Matrix.map_mul, Matrix.map_pow]
@@ -249,7 +255,8 @@ private theorem summable_time {k : ℕ} {c : ℚ} (h : C.admissible k c = true) 
   apply summable_joint_nonneg (f := fun r a => (C.hit r i a : ℝ) * (r + 1 : ℕ))
     (fun r a => mul_nonneg (C.real_hit_nonneg r i a) (Nat.cast_nonneg (r + 1)))
   intro a
-  simpa only [Matrix.smul_apply, Pi.smul_apply, nsmul_eq_mul, Matrix.map_apply, mul_comm, one_mul] using!
+  simpa only [Matrix.smul_apply, Pi.smul_apply, nsmul_eq_mul, Matrix.map_apply, mul_comm,
+    one_mul] using!
     (Pi.hasSum.mp (Pi.hasSum.mp (C.hasSum_weighted_hits h) i) a).summable
 
 /-- The actual hitting time, rather than just its formal Bellman residual, is integrable. -/

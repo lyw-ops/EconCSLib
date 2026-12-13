@@ -34,19 +34,36 @@ jobs:
           path: |
             ~/.elan
             .lake
-          key: ${{ runner.os }}-lake-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+          key: ${{ runner.os }}-lake-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'scripts/ci/EconCSLibLinters.lean') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-lake-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'scripts/ci/EconCSLibLinters.lean') }}-
 
       - name: Fetch Mathlib cache
         run: lake exe cache get
 
-      - name: Build
-        run: lake build
+      - name: Build and audit all modules under Lean time and memory limits
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base="${PR_BASE:-${PUSH_BASE:-}}"
+          if [[ -z "$base" || "$base" == 0000000000000000000000000000000000000000 ]]; then
+            base="$(git rev-parse HEAD^)"
+          fi
+          log="$RUNNER_TEMP/econcslib-build.log"
+          python3 scripts/build_time_limits.py prepare --base "$base"
+          python3 -u scripts/build_time_limits.py watch --base "$base" -- \
+            python3 -u scripts/check_mathlib_warnings.py 2>&1 | tee "$log"
+          python3 scripts/build_time_limits.py check --base "$base" --log "$log"
 
-      - name: Build examples
-        run: lake build EconCSLib.Examples
-
-      - name: Build opt-in finite probability measure bridge
-        run: lake build EconCSLib.Math.Probability.FiniteLaw.Measure
+      - name: Check Lean quality tools and downstream clients
+        run: |
+          python3 -m unittest tests/test_check_mathlib_warnings.py tests/test_build_time_limits.py
+          lake env lean -DwarningAsError=true tests/StyleApiClients.lean
+          lake env lean -DwarningAsError=true tests/StyleApiNames.lean
+          lake env lean -DwarningAsError=true tests/OpenAnswerClients.lean
+          lake env lean -DwarningAsError=true tests/SimplexWeights.lean
 
       - name: Validate finite probability
         run: |
@@ -70,6 +87,22 @@ jobs:
 
       - name: Check Lean sources for placeholders
         run: python3 scripts/check_lean_placeholders.py EconCSLib
+
+      - name: Validate extensive-game modules and execution boundaries
+        run: |
+          python3 -m unittest discover -s tests -p 'test_check_efg*.py'
+          python3 scripts/build_efg_modules.py
+          python3 scripts/check_efg_governance.py
+          python3 scripts/check_efg_api_growth.py
+          lake env lean -DwarningAsError=true tests/ExtensiveGameClients.lean
+          lake env lean -DwarningAsError=true tests/ControlledGameClients.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false tests/SimulationClients.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false tests/RestartClients.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false tests/ObservedFiniteClients.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false tests/InterfaceImportWitnesses.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false tests/InterfaceExecutionSmoke.lean
+          python3 scripts/check_efg_computability.py --skip-build
+          python3 scripts/check_efg_axioms.py --skip-build
 
       - name: Check diff whitespace
         run: |

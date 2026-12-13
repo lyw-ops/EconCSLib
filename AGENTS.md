@@ -82,7 +82,11 @@ Foundation/   Math/
   algebraic assumptions where they are needed.
 - Keep `Math/` independent of EconCS domain modules.
 - Search Mathlib before introducing custom abstractions.
-- Prefer targeted imports over `import Mathlib` where the replacement is clear.
+- Use targeted imports. Do not import all of Mathlib.
+- Follow [the Lean style policy](docs/design/lean-style-migration.md). Keep
+  compiler options in `lakefile.toml`. Do not use `set_option`, `nolint`,
+  linter exceptions or `native_decide` in Lean sources. Keep proofs within
+  200 non-comment lines. Extract supporting lemmas when a proof exceeds the limit.
 - Follow nearby source files and Mathlib naming conventions.
 - Register intended stable modules in `EconCSLib.lean`.
 
@@ -152,10 +156,24 @@ Run checks from the repository root and scale them to the files changed.
 ```bash
 lake build
 lake build EconCSLib.Examples
+python3 scripts/check_mathlib_warnings.py
 python3 scripts/check_lean_placeholders.py EconCSLib EconCSLib.lean
 ```
 
 The placeholder checker must pass.
+
+For EFG changes, build examples first and check every module in the
+[register](docs/design/efg-module-status.md). See the
+[migration guide](docs/design/efg-api-migration.md) for the scope of the APIs.
+
+```bash
+python3 scripts/build_efg_modules.py
+python3 scripts/check_efg_governance.py
+python3 scripts/check_efg_api_growth.py
+lake env lean tests/ExtensiveGameClients.lean
+python3 scripts/check_efg_computability.py --skip-build
+python3 scripts/check_efg_axioms.py --skip-build
+```
 
 ### Knowledge-base changes
 

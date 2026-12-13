@@ -1,17 +1,19 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Foundation.Argmax
-import EconCSLib.GameTheory.ExtensiveGame.GameTree
+public import EconCSLib.Foundation.Argmax
+public import EconCSLib.GameTheory.ExtensiveGame.GameTree
 
 /-!
 # EconCSLib.GameTheory.ExtensiveGame.BackwardInduction
 
 Backward induction on `GameTree N U`, producing a value function
 `value : GameTree N U → (N → U)` together with the optimality lemmas
-used by `ExtensiveGame.SPE` to prove Kuhn's theorem.
+used by `GameTreeSPE` to prove optimality against structural deviations.
 
 ## Minimal assumptions
 
@@ -31,6 +33,8 @@ totality; **no antisymmetry**) plus `[DecidableLE U]` so the argmax — and henc
 * `value_Node_ge` — the mover's coordinate dominates every child's
 * `value_Node_eq_some_child_value` — a node's value is the value of some child
 -/
+
+@[expose] public section
 
 namespace GameTree
 

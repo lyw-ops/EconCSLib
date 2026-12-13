@@ -23,28 +23,33 @@ tags:
 
 # Finite Game Catalog
 
-Index of canonical theorems about finite games that are formally proved in
-EconCSLib, distributed across `ExtensiveGame` and `StrategicGame`.  Readers
-looking for a specific existence result should start here.
+This catalog pairs finite-game results with their Lean implementations and
+identifies the parts of the mathematical statements that remain to be formalized.
 
 ## Catalog
 
-- **Kuhn's SPE existence (no chance)** — every finite perfect-information game
-  without chance moves has a pure subgame-perfect equilibrium, constructed by
-  backward induction.
-  Lean: `EconCSLib.ExtensiveGame.GameTreeSPE :: Kuhn_exists_SPE`.
-  Knowledge node: [[game_theory.extensive_game.perfect_information.kuhn_spe_existence_no_chance]].
+- **Kuhn's SPE existence without chance.** For each fixed finite `GameTree`,
+  `GameTree.Kuhn_exists_occurrencePureSPE` gives a pure subgame-perfect
+  equilibrium by backward induction. A player can choose differently at
+  distinct histories that reach the same subtree. The proof assumes decidable
+  player equality and a total preorder on payoffs.
+  `GameTree.Kuhn_exists_globalEndpointSPE` covers structural policies that
+  make the same choice at equal subtree values. Both models identify equal
+  children of one node as a single action. The general theorem for arbitrary
+  labeled games still needs a translation that preserves distinct moves.
+  See [[node:game_theory.extensive_game.perfect_information.kuhn_spe_existence_no_chance]].
 
-- **Zermelo's determinacy (2-player zero-sum, perfect information)** — every
-  finite 2-player zero-sum perfect-information game is determined: `optStrategy`
-  is a saddle with value `value₀ g`.
-  Lean: `EconCSLib.ExtensiveGame.Zermelo :: zermelo_determinacy`.
-  Knowledge node: [[game_theory.extensive_game.perfect_information.zermelo_determinacy]].
+- **Zermelo's determinacy.** For a fixed two-player zero-sum `GameTree`
+  with rational payoffs, `GameTree.optStrategy` is a saddle point against
+  unilateral deviations by structural policies. The value to player 0 is
+  `GameTree.value₀ g`. See `GameTree.zermelo_determinacy` in
+  `EconCSLib.GameTheory.ExtensiveGame.Zermelo` and
+  [[node:game_theory.extensive_game.perfect_information.zermelo_determinacy]].
 
 - **Backward-induction value** — the `value` function assigns a payoff vector
   to every node by backward induction; `valueList` is the mutually recursive
   helper over lists of subtrees.
-  Lean: `EconCSLib.ExtensiveGame.BackwardInduction :: GameTree.value`,
+  Lean: `EconCSLib.GameTheory.ExtensiveGame.BackwardInduction :: GameTree.value`,
   `GameTree.valueList`.
 
 - **Loomis minimax** — every finite matrix game over `ℝ` satisfies
@@ -75,10 +80,12 @@ looking for a specific existence result should start here.
 
 ## Scope
 
-This node covers *finite* games only.  Infinite-horizon, continuous-action, and
-stochastic game results live in their own sections of the knowledge base.  The
-chance-node extension of Kuhn's theorem (requiring vNM lottery utility) is
-tracked by [[game_theory.extensive_game.kuhn_spe_existence_with_chance]].
+This catalog covers finite games. With chance moves, the target is a pure
+SPE for the players, with Nature's probabilities fixed. The induction step
+averages numerical utilities at chance nodes. For preferences over lotteries,
+this requires an expected utility representation. The general target remains
+a proof gap in
+[[node:game_theory.extensive_game.perfect_information.kuhn_spe_existence_with_chance]].
 
 ## See also
 

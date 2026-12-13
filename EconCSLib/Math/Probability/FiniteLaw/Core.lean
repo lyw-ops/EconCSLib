@@ -1,10 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import Mathlib.Data.NNRat.BigOperators
-import Mathlib.Data.NNRat.Lemmas
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Data.NNRat.BigOperators
+public import Mathlib.Data.NNRat.Lemmas
 
 /-!
 # Finite exact probability laws
@@ -36,6 +39,8 @@ Some proofs use classical reasoning, including the forward implication of
 `FiniteLaw.mass_ne_zero_iff_hasPositiveAtom`.
 -/
 
+@[expose] public section
+
 open BigOperators
 
 universe uα uβ uγ
@@ -51,6 +56,8 @@ structure FiniteLaw (α : Type uα) where
   normalized : (atoms.map Prod.snd).sum = 1
 
 namespace FiniteLaw
+
+variable {α : Type uα} {β : Type uβ} {γ : Type uγ}
 
 /-- Two finite laws are equal when their weighted atom lists are equal.
 
@@ -372,22 +379,26 @@ theorem mass_pure [DecidableEq α] (outcome target : α) :
     (pure outcome).mass target = if outcome = target then 1 else 0 := by
   simp [mass, eventMass, pure]
 
+/-- An injective relabeling preserves the mass of each outcome at its image. -/
+theorem mass_map_of_injective [DecidableEq α] [DecidableEq β]
+    (law : FiniteLaw α) (f : α → β) (hf : Function.Injective f) (outcome : α) :
+    (law.map f).mass (f outcome) = law.mass outcome := by
+  unfold mass
+  rw [eventMass_map]
+  simp only [Function.comp_def, hf.eq_iff]
+
 /-- Mapping along an equivalence transports point masses through its unique
 preimage. -/
 theorem mass_map_equiv [DecidableEq α] [DecidableEq β]
-  (law : FiniteLaw α) (equivalence : α ≃ β) (target : β) :
+    (law : FiniteLaw α) (equivalence : α ≃ β) (target : β) :
     (law.map equivalence).mass target =
       law.mass (equivalence.symm target) := by
-  unfold mass eventMass
-  rw [map_atoms, List.map_map]
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro atom _
-  simp [equivalence.eq_symm_apply]
+  simpa only [Equiv.apply_symm_apply] using
+    law.mass_map_of_injective equivalence equivalence.injective (equivalence.symm target)
 
 /-- Point mass of a finite bind is the finite weighted sum of continuation
 point masses. -/
-theorem mass_bind [DecidableEq β]
+theorem mass_bind {β : Type*} {α : Type*} [DecidableEq β]
     (law : FiniteLaw α) (next : α → FiniteLaw β) (target : β) :
     (law.bind next).mass target =
       (law.atoms.map fun atom =>
@@ -412,6 +423,25 @@ theorem mass_bind [DecidableEq β]
           by_cases heq : innerOutcome = target
           · simp [heq, mul_add]
           · simp [heq]
+
+/-- Split the mass of a Boolean mixture into its two weighted contributions. -/
+theorem mass_bind_bool [DecidableEq α]
+    (law : FiniteLaw Bool) (next : Bool → FiniteLaw α)
+    (outcome : α) :
+    (law.bind next).mass outcome =
+      law.mass false * (next false).mass outcome +
+        law.mass true * (next true).mass outcome := by
+  rw [mass_bind]
+  unfold mass eventMass
+  induction law.atoms with
+  | nil => simp
+  | cons atom atoms ih =>
+      rcases atom with ⟨choice, weight⟩
+      cases choice <;>
+        simp only [List.map_cons, List.sum_cons, Bool.false_eq_true,
+          Bool.true_eq_false, decide_false, decide_true, ite_false, ite_true, zero_add, add_mul, ih]
+      · rw [add_assoc]
+      · rw [add_left_comm]
 
 /-- An outcome absent from all positive atoms has zero total mass. -/
 theorem mass_eq_zero_of_not_hasPositiveAtom [DecidableEq α]
@@ -646,6 +676,14 @@ theorem expectRat_bind (law : FiniteLaw α)
   rw [bind_atoms]
   exact expectRat_bind_atoms law.atoms next value
 
+/-- Ignoring the input and always returning the same point law preserves that law. -/
+theorem bind_pure_const_equivalent (law : FiniteLaw α) (value : β) :
+    (law.bind fun _ => pure value).Equivalent (pure value) := by
+  intro observable
+  change (law.bind fun _ => pure value).expectRat observable = (pure value).expectRat observable
+  rw [expectRat_bind, expectRat_pure]
+  exact expectRat_const law (observable value)
+
 /-- Exact expectations depend only on an observable's values at positive
 atoms. -/
 theorem expectRat_congr_positive (law : FiniteLaw α)
@@ -735,6 +773,11 @@ theorem Equivalent.eventMass {left right : FiniteLaw α}
   apply NNRat.cast_injective (α := ℚ)
   rw [← expectRat_indicator, ← expectRat_indicator]
   exact (equivalent_iff_expectRat.mp h) _
+
+/-- Equivalent laws give the same probability to each decidable singleton. -/
+theorem Equivalent.mass [DecidableEq α] {left right : FiniteLaw α}
+    (h : left.Equivalent right) (outcome : α) : left.mass outcome = right.mass outcome :=
+  h.eventMass (fun candidate => decide (candidate = outcome))
 
 theorem Equivalent.bind {left right : FiniteLaw α}
     (h : left.Equivalent right)
@@ -844,19 +887,16 @@ private theorem totalWeight_map_div
   | cons atom atoms ih =>
       simp [ih, add_div]
 
-/-- Normalize using an already computed total. The equality and nonzero
-witnesses are erased during evaluation. -/
-private def normalizeWithTotal (atoms : List (α × ℚ≥0)) (total : ℚ≥0)
-    (htotal : total = totalWeight atoms) (hnonzero : total ≠ 0) : FiniteLaw α where
-  atoms := atoms.map fun atom => (atom.1, atom.2 / total)
-  normalized := by
-    change totalWeight (atoms.map fun atom => (atom.1, atom.2 / total)) = 1
-    rw [totalWeight_map_div, ← htotal, div_self hnonzero]
-
-/-- Normalize an explicitly nonzero finite weighted list. -/
+/-- Normalize an explicitly nonzero finite weighted list. Inlining lets the
+checked version share the total with its zero test. -/
+@[inline]
 def normalize (atoms : List (α × ℚ≥0))
     (hnonzero : totalWeight atoms ≠ 0) : FiniteLaw α :=
-  normalizeWithTotal atoms (totalWeight atoms) rfl hnonzero
+  let total := totalWeight atoms
+  { atoms := atoms.map fun atom => (atom.1, atom.2 / total)
+    normalized := by
+      change totalWeight (atoms.map fun atom => (atom.1, atom.2 / totalWeight atoms)) = 1
+      rw [totalWeight_map_div, div_self hnonzero] }
 
 /-- Point mass after normalization is the raw point weight divided by the
 raw total weight. -/
@@ -867,7 +907,7 @@ theorem mass_normalize [DecidableEq α]
       (atoms.map fun atom =>
         if atom.1 = outcome then atom.2 else 0).sum /
         totalWeight atoms := by
-  unfold normalize normalizeWithTotal mass eventMass
+  unfold normalize mass eventMass
   simp only [List.map_map, Function.comp_def]
   have sum_indicator_div
       (raw : List (α × ℚ≥0)) (divisor : ℚ≥0) :
@@ -895,7 +935,7 @@ def normalize? (atoms : List (α × ℚ≥0)) : Option (FiniteLaw α) :=
   if hzero : total = 0 then
     none
   else
-    some (normalizeWithTotal atoms total rfl hzero)
+    some (normalize atoms hzero)
 
 @[simp]
 theorem normalize?_eq_none_iff (atoms : List (α × ℚ≥0)) :

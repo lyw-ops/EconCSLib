@@ -1,9 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Math.Probability.Effective.Enclosure
+public import EconCSLib.Math.Probability.Effective.Enclosure
 
 /-!
 # Effective probability queries over coded events
@@ -24,6 +26,8 @@ The module deliberately contains no `Measure`, Mathlib `Kernel`, set-valued
 event interpretation, or real integral.  Those denotations and correctness
 theorems live in `Effective.Semantics`.
 -/
+
+@[expose] public section
 
 namespace EffectiveProbability
 

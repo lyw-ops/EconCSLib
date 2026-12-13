@@ -1,13 +1,15 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Foundation.Preference
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
+public import EconCSLib.Foundation.Preference
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # EconCSLib.Foundation.Utility.AffineTransform
@@ -28,6 +30,8 @@ Positive affine transformations of utility functions and their properties.
 
 * [MSZ] Chapter 2, Theorem 2.22
 -/
+
+@[expose] public section
 
 section AffineTransform
 

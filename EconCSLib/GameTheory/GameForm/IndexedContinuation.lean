@@ -1,9 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.GameTheory.GameForm.Continuation.Iso
+public import EconCSLib.GameTheory.GameForm.Continuation.Iso
 
 /-!
 # EconCSLib.GameTheory.GameForm.IndexedContinuation
@@ -23,6 +25,8 @@ may be `Nat` for bounded execution, `Unit` for a total/unbounded evaluator,
 type. The outcome may likewise be deterministic, a discrete PMF, a measure,
 or another semantic object supplied by the client.
 -/
+
+@[expose] public section
 
 universe uN uS uH uR uO uV
 
@@ -302,9 +306,13 @@ end Hom
 
 /-- An invertible indexed continuation semantics. -/
 structure Iso (G H : IndexedContinuationGameForm N) where
+  /-- Identify the two horizon types. -/
   horizonEquiv : G.Horizon ≃ H.Horizon
+  /-- Match the starting positions of the continuation games. -/
   rootEquiv : G.Root ≃ H.Root
+  /-- Transport each player's strategies in both directions. -/
   strategyEquiv : (i : N) → G.Strategy i ≃ H.Strategy i
+  /-- Identify outcomes across the two presentations. -/
   outcomeEquiv : G.Outcome ≃ H.Outcome
   map_declaredRoot :
     ∀ root, G.IsDeclaredRoot root ↔ H.IsDeclaredRoot (rootEquiv root)

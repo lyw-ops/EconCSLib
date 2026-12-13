@@ -1,10 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import Mathlib.Data.Fintype.Defs
-import Mathlib.Basic.IsEmpty.Basic
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Basic.IsEmpty.Basic
 
 /-!
 # Payoff-free structural carriers for extensive games
@@ -27,6 +29,8 @@ when desired, belongs to a separate stochastic semantics layer.
 This state-space representation permits merging paths, cycles, and infinite
 state or action types. History unfolding is provided separately.
 -/
+
+@[expose] public section
 
 /-- A game arena: the pure dynamics of an extensive-form game.
 
@@ -54,6 +58,18 @@ def IsDecision (s : A.State) : Prop := Nonempty (A.Action s)
 theorem isTerminal_iff_not_isDecision (s : A.State) :
     A.IsTerminal s ↔ ¬ A.IsDecision s := by
   simp [IsTerminal, IsDecision, isEmpty_iff, not_nonempty_iff]
+
+/-- Classical compatibility bridge for legacy APIs stated with a merely
+nonterminal premise.
+
+Core decision-information data should request `IsDecision` directly. This
+lemma is reserved for interfaces, such as terminal-aware history policies,
+whose established callback contract supplies `¬ IsTerminal`. -/
+theorem isDecision_of_not_isTerminal (s : A.State)
+    (hnonterminal : ¬ A.IsTerminal s) : A.IsDecision s := by
+  classical
+  by_contra hnotDecision
+  exact hnonterminal ((A.isTerminal_iff_not_isDecision s).2 hnotDecision)
 
 end Arena
 

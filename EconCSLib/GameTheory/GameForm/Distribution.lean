@@ -1,9 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.GameTheory.GameForm.Law
+public import EconCSLib.GameTheory.GameForm.Law
 
 /-!
 # Realization up to equality in distribution
@@ -15,6 +17,8 @@ and transports Nash equilibrium for expected rational payoffs when every
 target deviation has a matching source deviation. Arbitrary functions on
 sparse lists can distinguish equivalent laws, so the exact API remains useful.
 -/
+
+@[expose] public section
 
 namespace LawGameForm
 

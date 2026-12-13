@@ -2,8 +2,10 @@
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
 import EconCSLib.Math.Probability.FiniteLaw
+meta import EconCSLib.Math.Probability.FiniteLaw
 import Mathlib.Tactic.Ring
 
 /-!
@@ -101,7 +103,7 @@ end IndependentTables
 
 section Couplings
 
-private def diagonal := FiniteLaw.relCoupling_refl fairCoin
+private def diagonal := FiniteLaw.relCouplingRefl fairCoin
 
 #guard diagonal.joint.eventMass (fun pair => pair.1.1 && pair.1.2) = 1 / 2
 
@@ -114,7 +116,7 @@ private def coinAfterTrue (outcome : Bool) : FiniteLaw Bool :=
 private def composed :=
   diagonal.bind (leftNext := coinAfterTrue) (rightNext := coinAfterTrue) fun left right h => by
     cases h
-    exact FiniteLaw.relCoupling_refl (coinAfterTrue left)
+    exact FiniteLaw.relCouplingRefl (coinAfterTrue left)
 
 #guard composed.joint.eventMass (fun pair => pair.1.1 && pair.1.2) = 1 / 4
 #guard composed.joint.eventMass (fun pair => pair.1.1 != pair.1.2) = 0

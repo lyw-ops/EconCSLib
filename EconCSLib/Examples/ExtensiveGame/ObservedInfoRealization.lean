@@ -1,9 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.WellFormed
+public import EconCSLib.GameTheory.ExtensiveGame.Observed.Controlled.Infrastructure.WellFormed
 
 /-!
 # Decision-information realization regressions
@@ -13,6 +15,8 @@ coordinates. This file demonstrates why standard EFG models must state
 `AllDecisionInfoRepresented`, then checks that the complete-information
 presentation supplies the certificate.
 -/
+
+@[expose] public section
 
 namespace EconCSLib.Examples.ExtensiveGame.ObservedInfoRealization
 
@@ -49,9 +53,13 @@ def withJunkInfo :
 This is the intended negative regression: the wide carrier alone makes no
 standard-EFG well-formedness claim. -/
 theorem no_pureStrategy_with_junk :
-    ¬ Nonempty (withJunkInfo.PureStrategy ()) := by
+    ¬ Nonempty (withJunkInfo.RawPureStrategy ()) := by
   rintro ⟨strategy⟩
   exact PEmpty.elim (strategy true)
+
+/-- The empty action type at `true` does not block strategies on real decisions. -/
+theorem representedProfile_with_junk : Nonempty withJunkInfo.PureProfile :=
+  _root_.ExtensiveGame.ControlledObservedGame.nonempty_pureProfile
 
 /-- The negative example cannot satisfy the explicit no-junk certificate. -/
 theorem junk_not_allDecisionInfoRepresented :
@@ -74,7 +82,7 @@ pure-profile carrier, with no terminal-mover normalization assumption. -/
 theorem completeInformation_has_pureProfile :
     Nonempty
       (_root_.ExtensiveGame.ControlledObservedGame.completeInformation
-        loopingBase).PureProfile :=
+        loopingBase).RawPureProfile :=
   completeInformation_has_no_junk.nonempty_pureProfile
 
 end EconCSLib.Examples.ExtensiveGame.ObservedInfoRealization

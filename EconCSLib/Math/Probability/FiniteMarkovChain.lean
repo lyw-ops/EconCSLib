@@ -1,10 +1,12 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteLaw
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import EconCSLib.Math.Probability.FiniteLaw
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Exact finite absorbing Markov-chain computation
@@ -24,6 +26,8 @@ before invoking that solver. Analytic correctness is proved separately in
 `FiniteMarkovChain.Semantics`, keeping this executable module free of measure
 and integral dependencies.
 -/
+
+@[expose] public section
 
 namespace FiniteMarkovChain
 

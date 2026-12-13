@@ -1,11 +1,13 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Math.Probability.Effective.Core
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Probability.Kernel.Composition.MeasureComp
+public import EconCSLib.Math.Probability.Effective.Core
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
 
 /-!
 # Measure semantics of effective probability queries
@@ -30,6 +32,8 @@ All generic uses of sets, real integrals, and measures are confined to this
 analytic leaf.  Concrete analytic instances may import it, but none of these
 semantic witnesses is inspected by the executable query operations.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 
@@ -429,7 +433,7 @@ theorem pullObservable_integral
 the kernel's real event-probability function. -/
 private theorem real_comp_apply
     {μ : Measure α} {κ : Kernel α β}
-    [IsFiniteMeasure μ] [IsMarkovKernel κ]
+    [IsMarkovKernel κ]
     (event : Set β) (hevent : MeasurableSet event) :
     (κ ∘ₘ μ).real event = ∫ x, (κ x).real event ∂μ := by
   rw [Measure.real, Measure.bind_apply hevent κ.aemeasurable]

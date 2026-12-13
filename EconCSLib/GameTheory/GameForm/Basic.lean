@@ -1,9 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
+public import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
 
 /-!
 # EconCSLib.GameTheory.GameForm.Basic
@@ -46,6 +48,8 @@ information.
 * `IsNash.map` and `Iso.isNash_iff` — utility-compatible isomorphisms preserve
   pure Nash equilibrium in both directions.
 -/
+
+@[expose] public section
 
 universe uN uS uO uT uP
 

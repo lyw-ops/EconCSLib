@@ -2,7 +2,7 @@
 id: game_theory.extensive_game.perfect_information.kuhn_spe_existence_no_chance
 title: Kuhn Existence Of Pure Subgame-Perfect Equilibrium (No-Chance)
 kind: theorem
-status: proved
+status: admitted
 primary_topic: game_theory.extensive_game
 topics:
   - game_theory.extensive_game
@@ -12,13 +12,16 @@ uses:
 lean:
   modules:
     - EconCSLib.GameTheory.ExtensiveGame.GameTreeSPE
+    - EconCSLib.GameTheory.ExtensiveGame.Compiler.GameTreeOccurrenceObserved
   declarations:
-    - optStrategy_isSubgamePerfect
-    - Kuhn_exists_SPE
+    - GameTree.optStrategy_isGlobalEndpointSubgamePerfect
+    - GameTree.Kuhn_exists_globalEndpointSPE
+    - GameTree.occurrenceBackwardInductionProfile_isPureStandardSubgamePerfect
+    - GameTree.Kuhn_exists_occurrencePureSPE
 verification:
   statement: accepted
-  proof: accepted
-  alignment: aligned
+  proof: gap
+  alignment: pending
 tags:
   - extensive-game
   - subgame-perfect-equilibrium
@@ -30,9 +33,6 @@ tags:
 Every finite perfect-information game **without chance moves** has a
 subgame-perfect equilibrium in pure strategies.
 
-Formally, on `GameTree N U` with `[TotalPreorder U]`, the strategy
-`optStrategy` produced by backward induction is subgame-perfect.
-
 ## Proof Sketch
 
 Backward induction solves all terminal predecessor positions first. Replace each
@@ -41,21 +41,23 @@ tree is shorter, so induction gives a subgame-perfect strategy profile there.
 Combining the reduced-game strategy with the locally optimal choices at removed
 positions yields a pure strategy profile that is Nash in every subgame.
 
-The Lean proof in `GameTreeSPE.lean` follows exactly this pattern, with the
-`GameTree.strong_induction` principle providing the size-decreasing induction
-hypothesis.
+## Formalization scope
 
-## Scope
+For each finite `GameTree` without chance, the occurrence compiler takes
+the entire legal history as decision information. Every history is a
+lawful root. The proof bounds deviations from backward induction at each
+root, even when a player chooses differently at two copies of one subtree.
+It assumes decidable equality of players and a total preorder on payoffs.
+The existence proof chooses decidable payoff comparison classically.
 
-This node is the no-chance specialization of the MFoGT theorem cited below
-(stated there in "with or without Nature" form). The variant that allows
-chance/Nature nodes is tracked by [[kuhn_spe_existence_with_chance]] and the
-Lean implementation is gated on the vNM theorem in
-`EconCSLib/Utility/Lottery.lean` (see
-[EG-L3 / #181](https://github.com/gametheoryinlean/EconCSLib/issues/181)).
+The earlier global selector only compares structural policies. In both tree
+encodings an action is a child value. Equal sibling entries have no distinct
+edge labels. A general translation preserving all positions of an arbitrary
+labeled game is outside these results. The version with Nature is tracked
+by [[kuhn_spe_existence_with_chance]].
 
 ## References
 
-- [MFoGT, Thm. 6.2.7] Laraki, Renault, and Sorin, *Mathematical Foundations of Game Theory*. Stated in the more general with-or-without-Nature form; the no-chance specialization is what is formalized here.
+- [MFoGT, Thm. 6.2.7] Laraki, Renault, and Sorin, *Mathematical Foundations of Game Theory*. Stated in the more general with-or-without-Nature form; this node concerns the no-chance specialization.
 - [MSZ, Thm. 3.13] Maschler, Solan, Zamir, *Game Theory*.
 - Kuhn, H. W. (1953). "Extensive Games and the Problem of Information." In *Contributions to the Theory of Games, Vol. II*.

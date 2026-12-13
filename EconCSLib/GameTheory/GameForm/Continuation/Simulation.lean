@@ -1,9 +1,11 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.GameTheory.GameForm.Continuation.Core
+public import EconCSLib.GameTheory.GameForm.Continuation.Core
 
 /-!
 # EconCSLib.GameTheory.GameForm.Continuation.Simulation
@@ -17,6 +19,8 @@ Keeping the correspondence relational lets weak operational simulations use
 their actual related roots without choosing a preferred representative. Root
 coverage and deviation coverage are explicit premises of the transfer result.
 -/
+
+@[expose] public section
 
 universe uN uS uR uO uV
 

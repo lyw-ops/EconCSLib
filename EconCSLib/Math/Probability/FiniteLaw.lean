@@ -1,12 +1,14 @@
 /-
 Copyright (c) 2026 EconCSLib contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: EconCSLib contributors
 -/
+module
 
-import EconCSLib.Math.Probability.FiniteLaw.Product
-import EconCSLib.Math.Probability.FiniteLaw.Coupling
-import EconCSLib.Math.Probability.FiniteLaw.Conditioning
-import EconCSLib.Math.Probability.FiniteLaw.DeferredSampling
+public import EconCSLib.Math.Probability.FiniteLaw.Product
+public import EconCSLib.Math.Probability.FiniteLaw.Coupling
+public import EconCSLib.Math.Probability.FiniteLaw.Conditioning
+public import EconCSLib.Math.Probability.FiniteLaw.DeferredSampling
 
 /-!
 # Executable finite probability

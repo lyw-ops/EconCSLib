@@ -235,6 +235,11 @@ def allowed_positions(tokens: list[Token], relative: Path) -> set[int]:
     return allowed
 
 
+def identifier_tail(value: str) -> str:
+    """Normalize escaped name components and the dot before explicit universes."""
+    return value.removeprefix('«').removesuffix('»').rstrip('.').rsplit('.', 1)[-1]
+
+
 def check_file(path: Path, root: Path) -> list[str]:
     try:
         relative = path.resolve().relative_to(root.resolve())
@@ -250,7 +255,7 @@ def check_file(path: Path, root: Path) -> list[str]:
     for token in tokens:
         # Lean permits escaped name components and explicit universe suffixes.
         # The lexer emits `sorryAx.` before `{...}` and preserves «sorryAx».
-        name = token.value.removeprefix('«').removesuffix('»').rstrip('.').rsplit('.', 1)[-1]
+        name = identifier_tail(token.value)
         forbidden = (token.value in {'sorry', 'admit'} or name == 'sorryAx')
         if not forbidden:
             continue
