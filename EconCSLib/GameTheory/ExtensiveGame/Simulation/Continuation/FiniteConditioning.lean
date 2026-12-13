@@ -46,7 +46,7 @@ open MeasureTheory ProbabilityTheory
 
 namespace KernelArena.EventHistoryPolicy
 
-universe uS uA uO
+universe uO
 
 variable {A : KernelArena}
 
@@ -158,6 +158,22 @@ theorem measure_posteriorContinuation_eq_bind_absolutePathMarginal
       (fun _ => inferInstance)
       start (start + steps) history
 
+private lemma conditionalPrefixLawFrom_result
+    {Observation : Type uO} [DecidableEq Observation]
+    [(state : A.State) → Decidable (IsEmpty (A.Action state))]
+    (policy : A.EventHistoryPolicy) {start : ℕ} {prior : FiniteLaw (A.EventPrefix start)}
+    {observe : A.EventPrefix start → Observation} {observed : Observation} {steps : ℕ}
+    {posterior : FiniteLaw (A.EventPrefix start)}
+    {result : FiniteLaw (A.EventPrefix (start + steps))}
+    (hposterior : prior.conditionOnFiber observe observed = some posterior)
+    (hresult : policy.conditionalPrefixLawFrom start prior observe observed steps = some result) :
+    posterior.bind (fun history => policy.prefixLawFrom start history steps) = result := by
+  change (prior.conditionOnFiber observe observed).map
+    (fun law => law.bind fun history => policy.prefixLawFrom start history steps) =
+      some result at hresult
+  rw [hposterior] at hresult
+  exact Option.some.inj hresult
+
 /-- A successful exact conditioning result, followed by finite continuation,
 has the analytic semantics obtained by binding its posterior atoms against
 the corresponding partial trajectories. -/
@@ -184,19 +200,7 @@ theorem measure_conditionalPrefixLawFrom_eq_bind_partialTraj
           (analytic.pathStepKernel
             A.toMeasurable_measurableSet_terminalSet)
           start (start + steps)) := by
-  have hresult' := hresult
-  change
-    (prior.conditionOnFiber observe observed).map
-        (fun posterior => posterior.bind fun history =>
-          policy.prefixLawFrom start history steps) =
-      some result at hresult'
-  rw [hposterior] at hresult'
-  simp only [Option.map_some] at hresult'
-  have hresultEq :
-      posterior.bind (fun history =>
-        policy.prefixLawFrom start history steps) = result :=
-    Option.some.inj hresult'
-  rw [← hresultEq]
+  rw [← policy.conditionalPrefixLawFrom_result hposterior hresult]
   exact policy.measure_posteriorContinuation_eq_bind_partialTraj
     analytic realizes start posterior steps
 
@@ -226,20 +230,8 @@ theorem measure_conditionalPrefixLawFrom_eq_bind_absolutePathMarginal
           A.toMeasurable_measurableSet_terminalSet start
           history).map
             (Preorder.frestrictLe (start + steps))) := by
-  rw [policy.measure_conditionalPrefixLawFrom_eq_bind_partialTraj
-    analytic realizes start prior observe observed steps posterior result
-    hposterior hresult]
-  congr 1
-  funext history
-  rw [MeasurableKernelArena.EventHistoryActionPolicy.absolutePathMeasureFromPrefix]
-  symm
-  exact
-    @Kernel.traj_map_frestrictLe_apply
-      (MeasurableKernelArena.EventAt A.toMeasurable)
-      (fun _ => inferInstance)
-      (analytic.pathStepKernel
-        A.toMeasurable_measurableSet_terminalSet)
-      (fun _ => inferInstance)
-      start (start + steps) history
+  rw [← policy.conditionalPrefixLawFrom_result hposterior hresult]
+  exact policy.measure_posteriorContinuation_eq_bind_absolutePathMarginal
+    analytic realizes start posterior steps
 
 end KernelArena.EventHistoryPolicy

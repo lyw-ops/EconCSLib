@@ -1842,8 +1842,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Path.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.absolutePathMeasureFromPrefix",
-          "line": 53,
-          "end_line": 59,
+          "line": 55,
+          "end_line": 61,
           "sha256": "508a4ede9e92c6206e3fd2069e5e4ebc76bdbbeedebcf050d9841c75545e5c6e"
         }
       ]
@@ -1867,8 +1867,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Path.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.tailEventPathMeasureFromPrefix",
-          "line": 111,
-          "end_line": 117,
+          "line": 113,
+          "end_line": 119,
           "sha256": "67194484735205bbcda929b8ecc5d43bff9a2f6b3052278395c40da0c44475fd"
         }
       ]
@@ -1892,8 +1892,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Path.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.tailStatePathMeasureFromPrefix",
-          "line": 229,
-          "end_line": 234,
+          "line": 231,
+          "end_line": 236,
           "sha256": "e5e4c50d5a20a1f12e7d486bfad5505c5e503f2766feaaf4ef88294241c288fd"
         }
       ]
@@ -3733,10 +3733,10 @@
       }
     },
     {
-      "checks": "The off-path executor has mass one, normalization fails at zero, and clock incompatibility has a joint finite witness. Clients check all fourteen Nash certificate routes, a profitable deviation, both SPE transfers and field reduction of supplied conditional data.",
+      "checks": "The off-path executor has mass one, normalization fails at zero, and clock incompatibility has a joint finite witness. Clients check all fourteen Nash certificate routes, a profitable deviation with compatibility at every Boolean-game history, both SPE transfers and field reduction of supplied conditional data.",
       "evidence": {
         "path": "tests/RestartClients.lean",
-        "sha256": "fd2d1e3a26aa7093afc17cbb138756513717fc8972ee7ace74846cab8c76607b"
+        "sha256": "3cb224d17fe309b029db4aa11c98c6224e4be045c947dc21ad54ce2d525bf501"
       }
     }
   ]

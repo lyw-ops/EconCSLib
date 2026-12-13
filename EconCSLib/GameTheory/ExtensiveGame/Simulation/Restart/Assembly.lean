@@ -205,6 +205,14 @@ def FreshRestartDeviationPartialStepCompatibleOn
     assembly.FreshRestartDeviationPartialStepCompatibleAt
       root profile
 
+/-- Every admitted deviation is compatible at a terminal history, at arbitrary depth. -/
+theorem freshRestartDeviationCompatibleAt_of_terminal
+    (assembly : presentation.ProfileAssembly) (profile : assembly.PlayerKernelProfile)
+    {root : CompleteHistory G} (terminal : G.base.isTerminal root.1) :
+    assembly.FreshRestartDeviationCompatibleAt root profile :=
+  ⟨KernelBehavioralProfile.isFreshRestartStateCompatibleAt_of_terminal _ terminal,
+    fun _ _ => KernelBehavioralProfile.isFreshRestartStateCompatibleAt_of_terminal _ terminal⟩
+
 section Certificates
 
 variable {assembly : presentation.ProfileAssembly} {root : CompleteHistory G}

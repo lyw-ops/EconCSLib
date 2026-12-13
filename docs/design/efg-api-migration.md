@@ -400,7 +400,14 @@ The following imports are relative to
   `FreshRestartDeviationCompatibleAt.terminates_iff` transports almost-sure
   absorption for the entire deviation family. The eventual-payoff theorems
   take one fresh termination certificate and construct the continuation
-  certificate. See [the client tests](../../tests/RestartClients.lean).
+  certificate. With a continuation certificate, first apply the reverse
+  implication of `terminates_iff`. Proof irrelevance identifies the results.
+  In [the one-step client](../../tests/RestartClients.lean) every admitted
+  replacement is compatible at all histories. At the initial decision both
+  clocks start at zero. At either terminal successor both state laws are
+  concentrated on the same constant path. At a later active decision, test
+  compatibility again. A clock-sensitive deviation can break it even when
+  the baseline is stationary.
 - `Equilibrium.Outcome` distinguishes a finite stopping bound from almost-sure
   terminal absorption. A bounded payoff converges along absorbing paths.
   Dominated convergence yields convergence of expectations under the

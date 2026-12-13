@@ -40,9 +40,11 @@ theorem comp_eq_of_map_eq_self_of_forall
   have h : κ.comap reset hreset = η.comap reset hreset :=
     Kernel.ext fun x => by
       rw [Kernel.comap_apply, Kernel.comap_apply, hkernel]
-  conv_lhs => rw [← hinvariant]
-  conv_rhs => rw [← hinvariant]
-  rw [← deterministic_comp_eq_map hreset, comp_assoc, comp_assoc,
-    Kernel.comp_deterministic_eq_comap, Kernel.comp_deterministic_eq_comap, h]
+  calc
+    κ ∘ₘ μ = κ ∘ₘ (μ.map reset) := by rw [hinvariant]
+    _ = η ∘ₘ (μ.map reset) := by
+      rw [← deterministic_comp_eq_map hreset, comp_assoc, comp_assoc,
+        Kernel.comp_deterministic_eq_comap, Kernel.comp_deterministic_eq_comap, h]
+    _ = η ∘ₘ μ := by rw [hinvariant]
 
 end MeasureTheory.Measure

@@ -129,7 +129,7 @@ theorem IsFreshRestartRootedActionKernelCompatible.at
       start initialPrefix :=
   hcompatible start initialPrefix
 
-section RootedSteps
+section LocalStepConditions
 
 variable (policy : A.EventHistoryActionPolicy) (hterminal : MeasurableSet A.terminalSet)
   (start : ℕ) (initialPrefix : A.ContinuationPrefix start)
@@ -204,7 +204,7 @@ def IsFreshRestartPartialStepCompatibleAt :
           hterminal start initialPrefix
           (start + offset)
 
-end RootedSteps
+end LocalStepConditions
 
 /-- Pointwise one-step compatibility implies the generated-law
 almost-everywhere certificate. -/

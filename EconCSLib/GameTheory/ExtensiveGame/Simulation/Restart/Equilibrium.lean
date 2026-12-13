@@ -199,10 +199,10 @@ end KernelBehavioralProfile
 
 namespace ProfileAssembly
 
-variable {assembly : presentation.ProfileAssembly} {profile : assembly.PlayerKernelProfile}
-
 /-- Transfer the termination certificates for the baseline and every admitted deviation. -/
-theorem FreshRestartDeviationCompatibleAt.terminates_iff {root : CompleteHistory G}
+theorem FreshRestartDeviationCompatibleAt.terminates_iff
+    {assembly : presentation.ProfileAssembly} {profile : assembly.PlayerKernelProfile}
+    {root : CompleteHistory G}
     (h : assembly.FreshRestartDeviationCompatibleAt root profile) :
     assembly.EventuallyTerminatesUnderFreshRestartDeviationsAt profile root ↔
       assembly.EventuallyTerminatesUnderContinuationDeviationsAt profile root :=
@@ -212,9 +212,10 @@ theorem FreshRestartDeviationCompatibleAt.terminates_iff {root : CompleteHistory
     fun i s => (h.2 i s).terminates_iff.mpr (t.deviation_terminates i s)⟩⟩
 
 /-- At the initial history both executors use the original law, even after a deviation. -/
-theorem freshRestartDeviationCompatibleAt_init (a : presentation.ProfileAssembly)
-    (p : a.PlayerKernelProfile) :
-    a.FreshRestartDeviationCompatibleAt (Arena.HistoryFrom.nil G.base.toArena G.base.init) p :=
+theorem freshRestartDeviationCompatibleAt_init (assembly : presentation.ProfileAssembly)
+    (profile : assembly.PlayerKernelProfile) :
+    assembly.FreshRestartDeviationCompatibleAt
+      (Arena.HistoryFrom.nil G.base.toArena G.base.init) profile :=
   ⟨(KernelBehavioralProfile.continuationStatePathMeasure_init _).symm,
     fun _ _ => (KernelBehavioralProfile.continuationStatePathMeasure_init _).symm⟩
 
@@ -224,74 +225,84 @@ end MeasurableKernelPresentation
 namespace MeasurableHistoryModel.BoundedTerminalPayoffExtension
 
 variable {model : MeasurableHistoryModel G} {presentation : G.MeasurableKernelPresentation model}
-  (u : MeasurableHistoryModel.BoundedTerminalPayoffExtension G model)
+  (payoff : MeasurableHistoryModel.BoundedTerminalPayoffExtension G model)
 
 /-- On compatible laws any two certificates give the same eventual expected payoff. -/
 theorem expectedEventualUtility_eq_of_compatible
-    {p : presentation.KernelBehavioralProfile} {r : CompleteHistory G}
-    (h : p.IsFreshRestartStateCompatibleAt r)
-    (tf : p.TerminatesAlmostSurely r) (tc : p.TerminatesInContinuationAlmostSurely r) (i : N) :
-    u.expectedEventualUtility p r tf i = u.continuationExpectedEventualUtility p r tc i := by
+    {profile : presentation.KernelBehavioralProfile} {root : CompleteHistory G}
+    (h : profile.IsFreshRestartStateCompatibleAt root)
+    (tf : profile.TerminatesAlmostSurely root)
+    (tc : profile.TerminatesInContinuationAlmostSurely root) (i : N) :
+    payoff.expectedEventualUtility profile root tf i =
+      payoff.continuationExpectedEventualUtility profile root tc i := by
   unfold MeasurableKernelPresentation.KernelBehavioralProfile.IsFreshRestartStateCompatibleAt
     MeasurableKernelPresentation.KernelBehavioralProfile.freshRestartStatePathMeasure at h
   unfold expectedEventualUtility continuationExpectedEventualUtility
   rw [h]
 
-variable {a : presentation.ProfileAssembly} {p : a.PlayerKernelProfile}
+variable {assembly : presentation.ProfileAssembly} {profile : assembly.PlayerKernelProfile}
 
 /-- Nash equivalence for eventual terminal payoffs at a single history. The fresh
 certificate suffices because compatible state laws transport almost-sure absorption. -/
-theorem isNashAtFreshRestart_iff_of_compatible {r : CompleteHistory G}
-    (h : a.FreshRestartDeviationCompatibleAt r p)
-    (t : a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r) :
-    u.IsNashAtFreshRestart a r p t ↔ u.IsNashAtContinuation a r p (h.terminates_iff.mp t) := by
+theorem isNashAtFreshRestart_iff_of_compatible {root : CompleteHistory G}
+    (h : assembly.FreshRestartDeviationCompatibleAt root profile)
+    (ht : assembly.EventuallyTerminatesUnderFreshRestartDeviationsAt profile root) :
+    payoff.IsNashAtFreshRestart assembly root profile ht ↔
+      payoff.IsNashAtContinuation assembly root profile (h.terminates_iff.mp ht) := by
   apply forall_congr'
   intro who
   apply forall_congr'
   intro strategy
   exact iff_of_eq <| congrArg₂ (· ≤ ·)
-    (u.expectedEventualUtility_eq_of_compatible (h.2 who strategy) _ _ who)
-    (u.expectedEventualUtility_eq_of_compatible h.1 _ _ who)
+    (payoff.expectedEventualUtility_eq_of_compatible (h.2 who strategy) _ _ who)
+    (payoff.expectedEventualUtility_eq_of_compatible h.1 _ _ who)
 
 section OnRoots
 
 variable {roots : CompleteHistory G → Prop}
-  (h : a.FreshRestartDeviationCompatibleOn roots p)
-  (t : ∀ r, roots r → a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r)
+  (h : assembly.FreshRestartDeviationCompatibleOn roots profile)
+  (ht : ∀ root, roots root →
+    assembly.EventuallyTerminatesUnderFreshRestartDeviationsAt profile root)
 
 private theorem nash_on_iff :
-    (∀ r, ∀ hr : roots r, u.IsNashAtFreshRestart a r p (t r hr)) ↔
-      ∀ r, ∀ hr : roots r,
-        u.IsNashAtContinuation a r p ((h r hr).terminates_iff.mp (t r hr)) :=
-  forall_congr' fun r => forall_congr' fun hr =>
-    u.isNashAtFreshRestart_iff_of_compatible (h r hr) (t r hr)
+    (∀ root, ∀ hr : roots root, payoff.IsNashAtFreshRestart assembly root profile (ht root hr)) ↔
+      ∀ root, ∀ hr : roots root,
+        payoff.IsNashAtContinuation assembly root profile
+          ((h root hr).terminates_iff.mp (ht root hr)) :=
+  forall_congr' fun root => forall_congr' fun hr =>
+    payoff.isNashAtFreshRestart_iff_of_compatible (h root hr) (ht root hr)
 
 end OnRoots
 
 /-- Compare eventual terminal payoffs at the roots of a specified presentation. -/
 theorem isNashOnFreshRestartPresentation_iff_of_compatible (roots : G.RootPresentation)
-    (h : a.FreshRestartDeviationCompatibleOn roots.IsRoot p)
-    (t : ∀ r, roots.IsRoot r → a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r) :
-    u.IsNashOnFreshRestartPresentation a roots p t ↔
-      u.IsNashOnPresentation a roots p (fun r hr => (h r hr).terminates_iff.mp (t r hr)) :=
-  u.nash_on_iff h t
+    (h : assembly.FreshRestartDeviationCompatibleOn roots.IsRoot profile)
+    (ht : ∀ root, roots.IsRoot root →
+      assembly.EventuallyTerminatesUnderFreshRestartDeviationsAt profile root) :
+    payoff.IsNashOnFreshRestartPresentation assembly roots profile ht ↔
+      payoff.IsNashOnPresentation assembly roots profile
+        (fun root hr => (h root hr).terminates_iff.mp (ht root hr)) :=
+  payoff.nash_on_iff h ht
 
 /-- Transfer eventual-payoff subgame perfection on a lawful, possibly restricted system. -/
-theorem isFreshRestartSubgamePerfectOn_iff_of_compatible (s : G.SubgameSystem)
-    (h : a.FreshRestartDeviationCompatibleOn s.IsRoot p)
-    (t : ∀ r, s.IsRoot r → a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r) :
-    u.IsFreshRestartSubgamePerfectOn a s p t ↔
-      u.IsSubgamePerfectOn a s p (fun r hr => (h r hr).terminates_iff.mp (t r hr)) :=
-  u.nash_on_iff h t
+theorem isFreshRestartSubgamePerfectOn_iff_of_compatible (system : G.SubgameSystem)
+    (h : assembly.FreshRestartDeviationCompatibleOn system.IsRoot profile)
+    (ht : ∀ root, system.IsRoot root →
+      assembly.EventuallyTerminatesUnderFreshRestartDeviationsAt profile root) :
+    payoff.IsFreshRestartSubgamePerfectOn assembly system profile ht ↔
+      payoff.IsSubgamePerfectOn assembly system profile
+        (fun root hr => (h root hr).terminates_iff.mp (ht root hr)) :=
+  payoff.nash_on_iff h ht
 
 /-- Standard SPE for eventual terminal payoffs requires a complete system of lawful roots. -/
-theorem isFreshRestartStandardSubgamePerfect_iff_of_compatible (s : G.CompleteSubgameSystem)
-    (h : a.FreshRestartDeviationCompatibleOn s.toSubgameSystem.IsRoot p)
-    (t : ∀ r, s.toSubgameSystem.IsRoot r →
-      a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r) :
-    u.IsFreshRestartStandardSubgamePerfect a s p t ↔
-      u.IsStandardSubgamePerfect a s p (fun r hr => (h r hr).terminates_iff.mp (t r hr)) :=
-  u.isFreshRestartSubgamePerfectOn_iff_of_compatible s.toSubgameSystem h t
+theorem isFreshRestartStandardSubgamePerfect_iff_of_compatible (system : G.CompleteSubgameSystem)
+    (h : assembly.FreshRestartDeviationCompatibleOn system.toSubgameSystem.IsRoot profile)
+    (ht : ∀ root, system.toSubgameSystem.IsRoot root →
+      assembly.EventuallyTerminatesUnderFreshRestartDeviationsAt profile root) :
+    payoff.IsFreshRestartStandardSubgamePerfect assembly system profile ht ↔
+      payoff.IsStandardSubgamePerfect assembly system profile
+        (fun root hr => (h root hr).terminates_iff.mp (ht root hr)) :=
+  payoff.isFreshRestartSubgamePerfectOn_iff_of_compatible system.toSubgameSystem h ht
 
 end MeasurableHistoryModel.BoundedTerminalPayoffExtension
 

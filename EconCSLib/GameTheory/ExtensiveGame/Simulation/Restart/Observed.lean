@@ -738,6 +738,31 @@ def IsFreshRestartStateCompatibleAt
   profile.freshRestartStatePathMeasure root =
     profile.continuationStatePathMeasure root
 
+/-- At a terminal history both clocks preserve the same constant state path. -/
+theorem isFreshRestartStateCompatibleAt_of_terminal
+    (profile : presentation.KernelBehavioralProfile) {root : CompleteHistory G}
+    (terminal : G.base.isTerminal root.1) :
+    profile.IsFreshRestartStateCompatibleAt root := by
+  let ht := model.toArena_terminalSet_measurable
+  have hfresh := profile.compiledPolicy.tailStatePathMeasureFromPrefix_of_terminal
+    ht 0 (fun _ => model.toArena.initialEvent root) terminal
+  have hterminal : IsEmpty (model.toArena.Action (MeasurableKernelArena.latestEventState
+      (MeasurableHistoryModel.canonicalContinuationStart root)
+      (model.canonicalContinuationPrefix root))) := by
+    rw [model.latestEventState_canonicalContinuationPrefix]
+    exact terminal
+  have htail := profile.compiledPolicy.tailStatePathMeasureFromPrefix_of_terminal
+    ht _ _ hterminal
+  rw [model.latestEventState_canonicalContinuationPrefix] at htail
+  have hshift : MeasurableKernelArena.EventHistoryActionPolicy.tailEventPath
+      (A := model.toArena) 0 = id := by
+    funext path n
+    simp [MeasurableKernelArena.EventHistoryActionPolicy.tailEventPath]
+  unfold MeasurableKernelArena.EventHistoryActionPolicy.tailStatePathMeasureFromPrefix
+    MeasurableKernelArena.EventHistoryActionPolicy.tailEventPathMeasureFromPrefix at hfresh
+  rw [hshift, Measure.map_id] at hfresh
+  exact hfresh.trans htail.symm
+
 /-- Complete normalized event compatibility implies state compatibility. -/
 theorem IsFreshRestartEventCompatibleAt.state
     {profile : presentation.KernelBehavioralProfile}

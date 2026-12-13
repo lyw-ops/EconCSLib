@@ -15,13 +15,15 @@ state. A genuine continuation of a time-inhomogeneous, event-history-dependent
 policy must instead retain both:
 
 * the absolute starting time `start`;
-* the complete joint state/action `EventPrefix start`.
+* the complete joint state/action `ContinuationPrefix start`.
 
 This module starts Mathlib's Ionescu--Tulcea trajectory at exactly that
 prefix. The resulting full path remains indexed by absolute time, so every
 future policy kernel sees the original prefix and the original clock.
 Tail-indexed event and state laws are then obtained by the measurable shift
-`offset ↦ start + offset`.
+`offset ↦ start + offset`. For a prefix ending at a terminal state,
+`tailStatePathMeasureFromPrefix_of_terminal` identifies the whole shifted
+state law with a point mass on the constant path.
 
 No conditioning claim is made. These are constructive continuations from an
 explicit supplied prefix, including prefixes whose probability under another
@@ -351,6 +353,64 @@ theorem tailStatePathMeasureFromPrefix_coordinate_one_of_nonterminal
     Kernel.comp_apply] using hmap
 
 end TailLaws
+
+section Terminal
+
+variable {A : MeasurableKernelArena.{uS, uA}} [MeasurableSingletonClass A.State]
+  (policy : A.EventHistoryActionPolicy) (hterminal : MeasurableSet A.terminalSet)
+  (start : ℕ) (initialPrefix : A.ContinuationPrefix start)
+  (terminal : IsEmpty (A.Action (latestEventState start initialPrefix)))
+
+include terminal
+
+-- Apply the terminal step on the joint law of the prefix and the next event.
+-- The proof only needs measurable state singletons, even for uncountable actions.
+private lemma ae_terminal_state (n : ℕ) :
+    ∀ᵐ path ∂policy.absolutePathMeasureFromPrefix hterminal start initialPrefix,
+      (path (start + n)).state = latestEventState start initialPrefix := by
+  let state := latestEventState start initialPrefix
+  let law := policy.absolutePathMeasureFromPrefix hterminal start initialPrefix
+  induction n with
+  | zero =>
+    have h : ∀ᵐ p ∂law.map (Preorder.frestrictLe start), latestEventState start p = state := by
+      dsimp only [law]
+      rw [policy.absolutePathMeasureFromPrefix_map_frestrictLe]
+      exact ae_dirac_iff (measurableSet_singleton state |>.preimage
+        (measurable_latestEventState start)) |>.2 rfl
+    exact ae_of_ae_map (Preorder.measurable_frestrictLe start).aemeasurable h
+  | succ n ih =>
+    let time := start + n
+    have h : ∀ᵐ p ∂law.map (Preorder.frestrictLe time), latestEventState time p = state :=
+      (ae_map_iff (Preorder.measurable_frestrictLe time).aemeasurable
+        ((measurableSet_singleton state).preimage (measurable_latestEventState time))).2 ih
+    have hnext : ∀ᵐ pair ∂law.map (Preorder.frestrictLe time) ⊗ₘ
+        policy.pathStepKernel hterminal time, pair.2.state = state := by
+      apply Measure.ae_compProd_of_ae_ae
+        ((measurableSet_singleton state).preimage (PathEvent.measurable_state.comp measurable_snd))
+      filter_upwards [h] with p hp
+      have ht : IsEmpty (A.Action (latestEventState time p)) := hp.symm ▸ terminal
+      rw [policy.pathStepKernel_apply_terminal hterminal time p ht]
+      exact (ae_dirac_iff
+        ((measurableSet_singleton state).preimage PathEvent.measurable_state)).2 hp
+    dsimp only [law, absolutePathMeasureFromPrefix] at hnext
+    rw [Kernel.traj_map_frestrictLe_apply,
+      Kernel.partialTraj_compProd_eq_map_traj (Nat.le_add_right start n)] at hnext
+    exact ae_of_ae_map (f := fun path : ℕ → A.PathEvent =>
+      (Preorder.frestrictLe time path, path (time + 1))) (by fun_prop) hnext
+
+/-- After a terminal prefix the entire future state path is constant, even when
+the retained final event records an incoming action. -/
+theorem tailStatePathMeasureFromPrefix_of_terminal :
+    policy.tailStatePathMeasureFromPrefix hterminal start initialPrefix =
+      Measure.dirac (fun _ => latestEventState start initialPrefix) := by
+  unfold tailStatePathMeasureFromPrefix tailEventPathMeasureFromPrefix
+  rw [Measure.map_map measurable_eventPathStates (measurable_tailEventPath start)]
+  have h := ae_all_iff.2 (policy.ae_terminal_state hterminal start initialPrefix terminal)
+  rw [Measure.map_congr (f := eventPathStates ∘ tailEventPath start)
+    (g := fun _ _ => latestEventState start initialPrefix)
+    (h.mono fun _ hpath => funext hpath), Measure.map_const, measure_univ, one_smul]
+
+end Terminal
 
 end EventHistoryActionPolicy
 

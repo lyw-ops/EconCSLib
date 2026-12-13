@@ -178,11 +178,28 @@ section Concrete
 
 open Examples.ObservedMeasurableKernelOutcomeBoundary
 
+-- The only histories are the initial decision and its two terminal successors.
+-- The replacement can inspect the clock, but cannot move after either successor.
+private lemma all_roots :
+    assembly.FreshRestartDeviationCompatibleOn (fun _ => True) baselineProfile := by
+  intro root _
+  cases h : root.1 with
+  | root =>
+    rw [eq_rootHistory_of_endpoint_root root h]
+    exact assembly.freshRestartDeviationCompatibleAt_init baselineProfile
+  | terminal action =>
+    apply assembly.freshRestartDeviationCompatibleAt_of_terminal
+    rw [h]
+    exact ⟨fun a => nomatch a⟩
+
 example : ¬ evaluation.IsNashAtContinuation assembly rootHistory baselineProfile := by
-  have h : assembly.FreshRestartDeviationCompatibleAt rootHistory baselineProfile :=
-    assembly.freshRestartDeviationCompatibleAt_init baselineProfile
-  exact fun hn => baseline_not_nash
-    ((evaluation.isNashAt_iff_isNashAtContinuation_of_compatible _ _ _ h).mpr hn)
+  apply mt (evaluation.isNashAt_iff_isNashAtContinuation_of_compatible
+    assembly rootHistory baselineProfile (all_roots rootHistory trivial)).mpr
+  exact baseline_not_nash
+
+example (action : Bool) :
+    assembly.FreshRestartDeviationCompatibleAt (terminalHistory action) baselineProfile :=
+  all_roots _ trivial
 
 end Concrete
 
