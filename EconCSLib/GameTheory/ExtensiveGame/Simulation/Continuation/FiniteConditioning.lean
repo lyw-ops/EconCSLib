@@ -50,9 +50,7 @@ universe uS uA uO
 
 variable {A : KernelArena}
 
-local notation "μ[" atoms "]" =>
-  List.foldr (fun (atom : _ × ℚ≥0) rest =>
-    ((Prod.snd atom : ℚ≥0) : ENNReal) • Measure.dirac (Prod.fst atom) + rest) 0 atoms
+open scoped FiniteLaw.MeasureNotation
 
 /-- Continuing every atom of an exact posterior and then interpreting the
 result as a measure is measure bind against the analytic partial trajectory.

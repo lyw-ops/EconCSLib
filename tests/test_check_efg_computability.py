@@ -230,7 +230,7 @@ class EFGComputabilityTest(unittest.TestCase):
         errors = review_violations(policy, entries + [sample], modules)
         self.assertTrue(any("protected executable boundary" in e for e in errors))
 
-    def test_conditioning_projections_and_stopped_payoff_stay_executable(self):
+    def test_supplied_projections_and_finite_operations_avoid_analytic_construction(self):
         policy = json.loads(DEFAULT_CLASSIFICATION.read_text(encoding="utf-8"))
         entries = load_baseline(DEFAULT_BASELINE)
         modules = audited_modules()
@@ -238,7 +238,12 @@ class EFGComputabilityTest(unittest.TestCase):
         observed = "ExtensiveGame.ObservedGame."
         profile = observed + "MeasurableKernelPresentation.KernelBehavioralProfile."
         utility = observed + "MeasurableHistoryModel."
+        # Projections consume external data. Their Lean status gives no algorithm
+        # for constructing a posterior or numerically evaluating a real integral.
         supplied = game + "Continuation.ObservedConditioning"
+        interfaces = {(r["module"], r["declaration"]) for r in policy["external_data_interfaces"]}
+        self.assertIn((supplied, profile + "ConditionalContinuation"), interfaces)
+        self.assertIn((supplied, utility + "BoundedPathUtility.ConditionalEvaluation"), interfaces)
         for identity in [
             (supplied, profile + "canonicalContinuationPrefixMass"),
             (supplied, profile + "conditionalContinuationEventPathMeasure"),

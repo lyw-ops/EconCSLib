@@ -34,7 +34,7 @@ open MeasureTheory ProbabilityTheory
 
 namespace MeasurableKernelArena
 
-variable {A : MeasurableKernelArena}
+universe uS uA
 
 /-- A complete absolute-time event prefix through `start`. -/
 abbrev ContinuationPrefix
@@ -44,24 +44,22 @@ abbrev ContinuationPrefix
 
 namespace EventHistoryActionPolicy
 
+section AbsoluteTime
+
+variable {A : MeasurableKernelArena.{uS, uA}}
+  (policy : A.EventHistoryActionPolicy) (hterminal : MeasurableSet A.terminalSet)
+  (start : ℕ) (initialPrefix : A.ContinuationPrefix start)
+
 /-- Full absolute-time event-path law continued from a supplied complete
 event prefix. -/
-noncomputable def absolutePathMeasureFromPrefix
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+noncomputable def absolutePathMeasureFromPrefix :
     Measure (ℕ → A.PathEvent) :=
   Kernel.traj
     (policy.pathStepKernel hterminal)
     start initialPrefix
 
 /-- The absolute continuation law is a probability measure. -/
-instance absolutePathMeasureFromPrefix_isProbability
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+instance absolutePathMeasureFromPrefix_isProbability :
     IsProbabilityMeasure
       (policy.absolutePathMeasureFromPrefix
         hterminal start initialPrefix) := by
@@ -70,11 +68,7 @@ instance absolutePathMeasureFromPrefix_isProbability
 
 /-- The full prefix marginal through the continuation time is exactly the
 supplied prefix. -/
-theorem absolutePathMeasureFromPrefix_map_frestrictLe
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+theorem absolutePathMeasureFromPrefix_map_frestrictLe :
     (policy.absolutePathMeasureFromPrefix
         hterminal start initialPrefix).map
         (Preorder.frestrictLe start) =
@@ -84,6 +78,12 @@ theorem absolutePathMeasureFromPrefix_map_frestrictLe
     Kernel.traj_map_frestrictLe_apply,
     Kernel.partialTraj_self,
     Kernel.id_apply]
+
+end AbsoluteTime
+
+section Shift
+
+variable {A : MeasurableKernelArena}
 
 /-- Reindex a full absolute-time event path by offsets from `start`. -/
 def tailEventPath
@@ -100,24 +100,24 @@ theorem measurable_tailEventPath
   exact Measurable.of_eval fun offset =>
     measurable_pi_apply (start + offset)
 
+end Shift
+
+section TailLaws
+
+variable {A : MeasurableKernelArena.{uS, uA}}
+  (policy : A.EventHistoryActionPolicy) (hterminal : MeasurableSet A.terminalSet)
+  (start : ℕ) (initialPrefix : A.ContinuationPrefix start)
+
 /-- Absolute continuation law viewed as a future event path whose coordinate
 zero is the latest event of the supplied prefix. -/
-noncomputable def tailEventPathMeasureFromPrefix
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+noncomputable def tailEventPathMeasureFromPrefix :
     Measure (ℕ → A.PathEvent) :=
   (policy.absolutePathMeasureFromPrefix
     hterminal start initialPrefix).map
       (tailEventPath start)
 
 /-- The tail event continuation law is a probability measure. -/
-instance tailEventPathMeasureFromPrefix_isProbability
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+instance tailEventPathMeasureFromPrefix_isProbability :
     IsProbabilityMeasure
       (policy.tailEventPathMeasureFromPrefix
         hterminal start initialPrefix) := by
@@ -127,11 +127,7 @@ instance tailEventPathMeasureFromPrefix_isProbability
 /-- Coordinate zero of the tail event law is exactly the latest supplied
 event. -/
 @[simp]
-theorem tailEventPathMeasureFromPrefix_coordinate_zero
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+theorem tailEventPathMeasureFromPrefix_coordinate_zero :
     (policy.tailEventPathMeasureFromPrefix
         hterminal start initialPrefix).map
         (fun path => path 0) =
@@ -165,11 +161,7 @@ kernel evaluated at the complete supplied prefix.
 
 In particular, the first continuation action is selected by the policy
 component at time `start`, not by its time-zero component. -/
-theorem tailEventPathMeasureFromPrefix_coordinate_one
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+theorem tailEventPathMeasureFromPrefix_coordinate_one :
     (policy.tailEventPathMeasureFromPrefix
         hterminal start initialPrefix).map
         (fun path => path 1) =
@@ -193,10 +185,6 @@ theorem tailEventPathMeasureFromPrefix_coordinate_one
 one has exactly the absolute-time policy law, tagged as an incoming action
 occurrence. -/
 theorem tailEventPathMeasureFromPrefix_coordinate_one_action
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (hnonterminal :
       ¬ IsEmpty
         (A.Action
@@ -239,22 +227,14 @@ theorem tailEventPathMeasureFromPrefix_coordinate_one_action
       measurable_inr] using hmap
 
 /-- Forget recorded actions from the tail event continuation law. -/
-noncomputable def tailStatePathMeasureFromPrefix
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+noncomputable def tailStatePathMeasureFromPrefix :
     Measure (ℕ → A.State) :=
   (policy.tailEventPathMeasureFromPrefix
     hterminal start initialPrefix).map
       eventPathStates
 
 /-- The tail state continuation law is a probability measure. -/
-instance tailStatePathMeasureFromPrefix_isProbability
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+instance tailStatePathMeasureFromPrefix_isProbability :
     IsProbabilityMeasure
       (policy.tailStatePathMeasureFromPrefix
         hterminal start initialPrefix) := by
@@ -264,11 +244,7 @@ instance tailStatePathMeasureFromPrefix_isProbability
 /-- Coordinate zero of the tail state law is exactly the latest state of the
 supplied absolute prefix. -/
 @[simp]
-theorem tailStatePathMeasureFromPrefix_coordinate_zero
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+theorem tailStatePathMeasureFromPrefix_coordinate_zero :
     (policy.tailStatePathMeasureFromPrefix
         hterminal start initialPrefix).map
         (fun path => path 0) =
@@ -313,11 +289,7 @@ theorem tailStatePathMeasureFromPrefix_coordinate_zero
 
 /-- Coordinate one of the tail state law is the state projection of the
 absolute-time path-step kernel at the complete supplied prefix. -/
-theorem tailStatePathMeasureFromPrefix_coordinate_one
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+theorem tailStatePathMeasureFromPrefix_coordinate_one :
     (policy.tailStatePathMeasureFromPrefix
         hterminal start initialPrefix).map
         (fun path => path 1) =
@@ -348,10 +320,6 @@ theorem tailStatePathMeasureFromPrefix_coordinate_one
 /-- At a nonterminal supplied prefix, tail state coordinate one is the arena
 transition integrated against the absolute-time action law. -/
 theorem tailStatePathMeasureFromPrefix_coordinate_one_of_nonterminal
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (hnonterminal :
       ¬ IsEmpty
         (A.Action
@@ -381,6 +349,8 @@ theorem tailStatePathMeasureFromPrefix_coordinate_one_of_nonterminal
       (policy.actionStepKernel start)
       PathEvent.measurable_state,
     Kernel.comp_apply] using hmap
+
+end TailLaws
 
 end EventHistoryActionPolicy
 

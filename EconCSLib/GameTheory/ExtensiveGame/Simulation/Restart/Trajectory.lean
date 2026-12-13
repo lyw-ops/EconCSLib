@@ -6,6 +6,7 @@ Authors: EconCSLib contributors
 module
 
 public import EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Core
+public import EconCSLib.Math.Probability.KernelInvariant
 
 /-!
 # Restart.Trajectory — spliced trajectory laws
@@ -22,7 +23,9 @@ open MeasureTheory ProbabilityTheory Preorder
 
 namespace MeasurableKernelArena
 
-variable {A : MeasurableKernelArena}
+universe uS uA
+
+variable {A : MeasurableKernelArena.{uS, uA}}
 
 namespace EventHistoryActionPolicy
 
@@ -57,13 +60,14 @@ theorem pathMeasure_map_setInitialEvent
       (κ := policy.pathStepKernel hterminal)
       (fun _ => A.initialEvent initialState)
 
+section SplicedLaws
+
+variable (policy : A.EventHistoryActionPolicy) (hterminal : MeasurableSet A.terminalSet)
+  (start : ℕ) (initialPrefix : A.ContinuationPrefix start)
+
 /-- Full absolute-coordinate law obtained by splicing a time-zero fresh path
 after a retained complete prefix. -/
-noncomputable def splicedFreshAbsolutePathMeasure
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+noncomputable def splicedFreshAbsolutePathMeasure :
     Measure (ℕ → A.PathEvent) :=
   (policy.pathMeasure
     hterminal
@@ -71,11 +75,7 @@ noncomputable def splicedFreshAbsolutePathMeasure
       (spliceContinuationPath start initialPrefix)
 
 /-- The spliced fresh law is a probability measure. -/
-instance splicedFreshAbsolutePathMeasure_isProbability
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+instance splicedFreshAbsolutePathMeasure_isProbability :
     IsProbabilityMeasure
       (policy.splicedFreshAbsolutePathMeasure
         hterminal start initialPrefix) := by
@@ -83,11 +83,7 @@ instance splicedFreshAbsolutePathMeasure_isProbability
   infer_instance
 
 /-- The spliced law has exactly the supplied retained-prefix marginal. -/
-theorem splicedFreshAbsolutePathMeasure_map_frestrictLe
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+theorem splicedFreshAbsolutePathMeasure_map_frestrictLe :
     (policy.splicedFreshAbsolutePathMeasure
         hterminal start initialPrefix).map
           (frestrictLe start) =
@@ -112,11 +108,7 @@ theorem splicedFreshAbsolutePathMeasure_map_frestrictLe
 
 /-- After tail-shifting and normalizing the root occurrence, the spliced law
 is exactly the original fresh-clock event-path law. -/
-theorem splicedFreshAbsolutePathMeasure_map_tail_freshen
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start) :
+theorem splicedFreshAbsolutePathMeasure_map_tail_freshen :
     ((policy.splicedFreshAbsolutePathMeasure
         hterminal start initialPrefix).map
           (tailEventPath start)).map
@@ -150,10 +142,6 @@ theorem splicedFreshAbsolutePathMeasure_map_tail_freshen
 /-- If the actual absolute trajectory is the spliced fresh trajectory, then
 its normalized tail law is the fresh-clock event law. -/
 theorem tailEventPathMeasureFromPrefix_map_freshen_eq_pathMeasure_of_eq_spliced
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (htrajectory :
       policy.absolutePathMeasureFromPrefix
           hterminal start initialPrefix =
@@ -171,10 +159,6 @@ theorem tailEventPathMeasureFromPrefix_map_freshen_eq_pathMeasure_of_eq_spliced
 
 /-- Finite absolute-coordinate marginal of the actual absolute trajectory. -/
 noncomputable def absoluteFinitePrefixMeasureFromPrefix
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (horizon : ℕ) :
     Measure (A.ContinuationPrefix horizon) :=
   (policy.absolutePathMeasureFromPrefix
@@ -183,10 +167,6 @@ noncomputable def absoluteFinitePrefixMeasureFromPrefix
 
 /-- Finite absolute-coordinate marginal of the spliced fresh trajectory. -/
 noncomputable def splicedFreshFinitePrefixMeasure
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (horizon : ℕ) :
     Measure (A.ContinuationPrefix horizon) :=
   (policy.splicedFreshAbsolutePathMeasure
@@ -196,10 +176,6 @@ noncomputable def splicedFreshFinitePrefixMeasure
 /-- Fresh-clock finite event-prefix law through `offset`, rooted at the
 latest state of the retained absolute prefix. -/
 noncomputable def freshRestartFinitePrefixMeasure
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (offset : ℕ) :
     Measure (A.ContinuationPrefix offset) :=
   Kernel.partialTraj
@@ -212,10 +188,6 @@ noncomputable def freshRestartFinitePrefixMeasure
 /-- The named fresh finite-prefix law is the matching finite marginal of the
 fresh infinite path law. -/
 theorem freshRestartFinitePrefixMeasure_eq_pathMeasure_map_frestrictLe
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (offset : ℕ) :
     policy.freshRestartFinitePrefixMeasure
         hterminal start initialPrefix offset =
@@ -239,10 +211,6 @@ theorem freshRestartFinitePrefixMeasure_eq_pathMeasure_map_frestrictLe
 coordinate zero to the canonical initial event. This avoids any
 measurable-singleton or measurable-diagonal premise. -/
 theorem freshRestartFinitePrefixMeasure_map_setInitialPrefix
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (offset : ℕ) :
     (policy.freshRestartFinitePrefixMeasure
         hterminal start initialPrefix offset).map
@@ -280,10 +248,10 @@ theorem freshRestartFinitePrefixMeasure_map_setInitialPrefix
         (latestEventState start initialPrefix)),
     policy.pathMeasure_map_setInitialEvent]
 
-/-- If a measure is invariant under a measurable reset and two kernels agree
-after that reset at every input, then their compositions with the invariant
-measure agree. This lemma avoids converting a possibly nonmeasurable
-fixed-point condition into an almost-everywhere proposition. -/
+end SplicedLaws
+
+/-- Compatibility name for the kernel identity used by the rooted restart test.
+The general proof is `Measure.comp_eq_of_map_eq_self_of_forall`. -/
 theorem measureComp_eq_of_map_eq_self_of_forall
     {X Y : Type*}
     [MeasurableSpace X]
@@ -295,40 +263,17 @@ theorem measureComp_eq_of_map_eq_self_of_forall
     (hinvariant : μ.map reset = μ)
     (hkernel :
       ∀ x, κ (reset x) = η (reset x)) :
-    κ ∘ₘ μ = η ∘ₘ μ := by
-  calc
-    κ ∘ₘ μ =
-      κ ∘ₘ (μ.map reset) := by
-        rw [hinvariant]
-    _ =
-      (κ.comap reset hreset) ∘ₘ μ := by
-        rw [
-          ← Measure.deterministic_comp_eq_map hreset,
-          Measure.comp_assoc,
-          Kernel.comp_deterministic_eq_comap]
-    _ =
-      (η.comap reset hreset) ∘ₘ μ := by
-        apply Measure.comp_congr
-        exact
-          Filter.Eventually.of_forall
-            (fun x => hkernel x)
-    _ =
-      η ∘ₘ (μ.map reset) := by
-        rw [
-          ← Measure.deterministic_comp_eq_map hreset,
-          Measure.comp_assoc,
-          Kernel.comp_deterministic_eq_comap]
-    _ =
-      η ∘ₘ μ := by
-        rw [hinvariant]
+    κ ∘ₘ μ = η ∘ₘ μ :=
+  Measure.comp_eq_of_map_eq_self_of_forall μ κ η reset hreset hinvariant hkernel
+
+section FiniteSteps
+
+variable (policy : A.EventHistoryActionPolicy) (hterminal : MeasurableSet A.terminalSet)
+  (start : ℕ) (initialPrefix : A.ContinuationPrefix start)
 
 /-- Fresh-clock finite-prefix laws satisfy their own one-step trajectory
 recursion. -/
 theorem freshRestartFinitePrefixMeasure_succ
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (offset : ℕ) :
     policy.freshRestartFinitePrefixMeasure
         hterminal start initialPrefix (offset + 1) =
@@ -358,10 +303,6 @@ theorem freshRestartFinitePrefixMeasure_succ
 /-- At horizon `start + offset`, the spliced full-path marginal is exactly
 the fresh partial trajectory through `offset` mapped by the finite splice. -/
 theorem splicedFreshFinitePrefixMeasure_add_eq_map_partialTraj
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (offset : ℕ) :
     policy.splicedFreshFinitePrefixMeasure
         hterminal start initialPrefix
@@ -404,10 +345,6 @@ theorem splicedFreshFinitePrefixMeasure_add_eq_map_partialTraj
 
 /-- Abbreviated finite-prefix representation of the spliced fresh law. -/
 theorem splicedFreshFinitePrefixMeasure_add_eq_map_freshRestart
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (offset : ℕ) :
     policy.splicedFreshFinitePrefixMeasure
         hterminal start initialPrefix
@@ -423,10 +360,6 @@ theorem splicedFreshFinitePrefixMeasure_add_eq_map_freshRestart
 /-- The actual absolute finite marginals satisfy the expected one-step
 `partialTraj` recursion after every offset from `start`. -/
 theorem absoluteFinitePrefixMeasureFromPrefix_succ
-    (policy : A.EventHistoryActionPolicy)
-    (hterminal : MeasurableSet A.terminalSet)
-    (start : ℕ)
-    (initialPrefix : A.ContinuationPrefix start)
     (offset : ℕ) :
     policy.absoluteFinitePrefixMeasureFromPrefix
         hterminal start initialPrefix
@@ -455,6 +388,8 @@ theorem absoluteFinitePrefixMeasureFromPrefix_succ
         (Nat.le_add_right start offset)
         (Nat.le_succ (start + offset)))
   exact hcompose.symm
+
+end FiniteSteps
 
 /-- A successor partial trajectory queried at a fixed prefix is just the
 one-event step law mapped by deterministic prefix extension. -/

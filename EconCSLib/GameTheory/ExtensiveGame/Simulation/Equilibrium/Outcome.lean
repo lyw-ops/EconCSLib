@@ -22,9 +22,9 @@ that must remain separate from execution:
 * `expectedUtility` requires that certificate rather than silently using the
   Bochner integral's default value for a non-integrable function;
 * `BoundedPathUtility` supplies integrability uniformly for every profile;
-* `ProfileAssembly.IsNashAmongIntegrableDeviations` and
-  `BoundedPathUtility.IsNashAt` quantify over the constructive player
-  deviations from the profile-assembly layer;
+* `ProfileAssembly.IsNashAmongIntegrableDeviations` restricts comparisons
+  to integrable deviations. `BoundedPathUtility.IsNashAt` compares every
+  admitted replacement, since bounded utilities are integrable.
 * terminal-payoff extensions and `TerminatesBy` provide an explicit safe
   finite-horizon bridge to the base game's terminal payoff;
 * `TerminatesAlmostSurely`, `eventualUtility`, and dominated convergence
@@ -188,7 +188,7 @@ theorem integrableAt
       profile initialHistory := by
   intro i
   let μ := profile.statePathMeasure initialHistory
-  let : IsProbabilityMeasure μ := by
+  have : IsProbabilityMeasure μ := by
     dsimp only [μ]
     unfold
       MeasurableKernelPresentation.KernelBehavioralProfile.statePathMeasure
@@ -291,7 +291,6 @@ variable
   {N : Type uN}
   {G : ObservedGame N ℝ}
   {model : MeasurableHistoryModel G}
-  (terminalPayoff : TerminalPayoffExtension G model)
 
 section StoppedUtility
 
@@ -311,6 +310,7 @@ def stoppedUtility
   else
     0
 
+variable (terminalPayoff : TerminalPayoffExtension G model) in
 /-- Finite-horizon stopped utility is measurable. -/
 theorem stoppedUtility_measurable
     [(state : G.base.State) → Decidable (G.base.isTerminal state)]
@@ -338,6 +338,8 @@ def stoppedPathUtility
   utility_measurable := by
     intro i
     exact terminalPayoff.stoppedUtility_measurable horizon i
+
+variable (terminalPayoff : TerminalPayoffExtension G model)
 
 /-- At a terminal horizon coordinate, stopped utility is exactly the base
 game's terminal payoff. -/
@@ -377,8 +379,6 @@ variable
   {N : Type uN}
   {G : ObservedGame N ℝ}
   {model : MeasurableHistoryModel G}
-  (terminalPayoff :
-    BoundedTerminalPayoffExtension G model)
 
 /-- The bounded finite-horizon terminal payoff as a bounded path utility. -/
 def stoppedBoundedPathUtility
@@ -415,6 +415,36 @@ def stoppedBoundedPathUtility
 
 end BoundedTerminalPayoffExtension
 
+namespace BoundedPathUtility
+
+variable
+  {model : MeasurableHistoryModel G}
+  (evaluation :
+    MeasurableHistoryModel.BoundedPathUtility model)
+
+/-- Constructive Nash optimality for a bounded path utility. Every certified
+player strategy is compared because boundedness supplies integrability for
+both the original and deviated profiles. -/
+def IsNashAt
+    {presentation : G.MeasurableKernelPresentation model}
+    (assembly : presentation.ProfileAssembly)
+    (initialHistory : CompleteHistory G)
+    (profile : assembly.PlayerKernelProfile) :
+    Prop :=
+  ∀ (who : N)
+    (strategy : assembly.PlayerStrategy who),
+    evaluation.expectedUtility
+        (assembly.toKernelBehavioralProfile
+          (MeasurableKernelPresentation.ProfileAssembly.PlayerKernelProfile.deviate
+            (assembly := assembly)
+            profile who strategy))
+        initialHistory who ≤
+      evaluation.expectedUtility
+        (assembly.toKernelBehavioralProfile profile)
+        initialHistory who
+
+end BoundedPathUtility
+
 end MeasurableHistoryModel
 
 namespace MeasurableKernelPresentation
@@ -429,9 +459,10 @@ variable
 /-- Nash optimality among constructive deviations whose resulting path
 utilities are integrable.
 
-This predicate is appropriate for an unbounded path utility. A deviation is
-compared exactly when its expected utility is mathematically defined by the
-explicit integrability certificate. -/
+For an unbounded utility the integrability requirement restricts the comparison
+set. In particular, a deviation with infinite positive expectation cannot
+refute this predicate. For bounded payoffs, `BoundedPathUtility.IsNashAt`
+compares every admitted deviation. -/
 def IsNashAmongIntegrableDeviations
     (evaluation : model.PathUtility)
     (initialHistory : CompleteHistory G)
@@ -483,40 +514,10 @@ end ProfileAssembly
 
 end MeasurableKernelPresentation
 
-namespace MeasurableHistoryModel
-namespace BoundedPathUtility
-
-variable
-  {model : MeasurableHistoryModel G}
-  (evaluation :
-    MeasurableHistoryModel.BoundedPathUtility model)
-
-/-- Constructive Nash optimality for a bounded path utility. Every certified
-player strategy is compared because boundedness supplies integrability for
-both the original and deviated profiles. -/
-def IsNashAt
-    {presentation : G.MeasurableKernelPresentation model}
-    (assembly : presentation.ProfileAssembly)
-    (initialHistory : CompleteHistory G)
-    (profile : assembly.PlayerKernelProfile) :
-    Prop :=
-  ∀ (who : N)
-    (strategy : assembly.PlayerStrategy who),
-    evaluation.expectedUtility
-        (assembly.toKernelBehavioralProfile
-          (MeasurableKernelPresentation.ProfileAssembly.PlayerKernelProfile.deviate
-            (assembly := assembly)
-            profile who strategy))
-        initialHistory who ≤
-      evaluation.expectedUtility
-        (assembly.toKernelBehavioralProfile profile)
-        initialHistory who
-
-end BoundedPathUtility
-end MeasurableHistoryModel
-
 namespace MeasurableKernelPresentation
 namespace KernelBehavioralProfile
+
+section FiniteTime
 
 variable
   {model : MeasurableHistoryModel G}
@@ -532,113 +533,7 @@ def TerminatesBy
   ∀ᵐ path ∂profile.statePathMeasure initialHistory,
     G.base.isTerminal (path horizon).1
 
-end KernelBehavioralProfile
-end MeasurableKernelPresentation
-
-namespace MeasurableHistoryModel
-namespace TerminalPayoffExtension
-
-variable
-  {N : Type uN}
-  {G : ObservedGame N ℝ}
-  {model : MeasurableHistoryModel G}
-  (terminalPayoff : TerminalPayoffExtension G model)
-
-/-- Under an explicit finite-horizon termination certificate, expected
-stopped utility equals the expectation of the measurable terminal-payoff
-extension at that coordinate. -/
-theorem expectedUtility_eq_integral_payoff_of_terminatesBy
-    [(state : G.base.State) → Decidable (G.base.isTerminal state)]
-    {presentation : G.MeasurableKernelPresentation model}
-    (profile : presentation.KernelBehavioralProfile)
-    (initialHistory : CompleteHistory G)
-    (horizon : ℕ)
-    (hintegrable :
-      (terminalPayoff.stoppedPathUtility horizon).IntegrableAt
-        profile initialHistory)
-    (hterminates :
-      profile.TerminatesBy initialHistory horizon)
-    (i : N) :
-    (terminalPayoff.stoppedPathUtility horizon).expectedUtility
-        profile initialHistory hintegrable i =
-      ∫ path,
-        terminalPayoff.payoff i (path horizon)
-        ∂profile.statePathMeasure initialHistory := by
-  unfold PathUtility.expectedUtility
-  apply integral_congr_ae
-  filter_upwards [hterminates] with path hterminal
-  change
-    terminalPayoff.stoppedUtility horizon i path =
-      terminalPayoff.payoff i (path horizon)
-  unfold stoppedUtility
-  rw [ite_eq_left hterminal]
-
-end TerminalPayoffExtension
-end MeasurableHistoryModel
-
-namespace MeasurableHistoryModel
-namespace BoundedTerminalPayoffExtension
-
-variable
-  {N : Type uN}
-  {G : ObservedGame N ℝ}
-  {model : MeasurableHistoryModel G}
-  (terminalPayoff :
-    BoundedTerminalPayoffExtension G model)
-
-/-- For a bounded terminal-payoff extension and a fixed-horizon termination
-certificate, expected stopped utility is the terminal-payoff integral against
-the matching one-coordinate state law. -/
-theorem expectedUtility_eq_integral_stateCoordinate_of_terminatesBy
-    [(state : G.base.State) → Decidable (G.base.isTerminal state)]
-    {presentation : G.MeasurableKernelPresentation model}
-    (profile : presentation.KernelBehavioralProfile)
-    (initialHistory : CompleteHistory G)
-    (horizon : ℕ)
-    (hterminates :
-      profile.TerminatesBy initialHistory horizon)
-    (i : N) :
-    (terminalPayoff.stoppedBoundedPathUtility horizon).expectedUtility
-        profile initialHistory i =
-      ∫ history,
-        terminalPayoff.payoff i history
-        ∂profile.compiledPolicy.stateCoordinateMeasure
-          model.toArena_terminalSet_measurable
-          initialHistory horizon := by
-  unfold BoundedPathUtility.expectedUtility
-  change
-    (terminalPayoff.toTerminalPayoffExtension.stoppedPathUtility horizon).expectedUtility
-        profile initialHistory
-        ((terminalPayoff.stoppedBoundedPathUtility horizon).integrableAt
-          profile initialHistory)
-        i =
-      _
-  rw [
-    TerminalPayoffExtension.expectedUtility_eq_integral_payoff_of_terminatesBy
-      terminalPayoff.toTerminalPayoffExtension
-      profile initialHistory horizon
-      ((terminalPayoff.stoppedBoundedPathUtility horizon).integrableAt
-        profile initialHistory)
-      hterminates i]
-  change
-    (∫ path,
-      terminalPayoff.payoff i (path horizon)
-      ∂profile.statePathMeasure initialHistory) =
-      ∫ history,
-        terminalPayoff.payoff i history
-        ∂(profile.statePathMeasure initialHistory).map
-          (fun path => path horizon)
-  symm
-  exact
-    integral_map
-      (measurable_pi_apply horizon).aemeasurable
-      (terminalPayoff.payoff_measurable i).aestronglyMeasurable
-
-end BoundedTerminalPayoffExtension
-end MeasurableHistoryModel
-
-namespace MeasurableKernelPresentation
-namespace KernelBehavioralProfile
+end FiniteTime
 
 variable
   {N : Type uN}
@@ -813,6 +708,45 @@ end KernelBehavioralProfile
 end MeasurableKernelPresentation
 
 namespace MeasurableHistoryModel
+namespace TerminalPayoffExtension
+
+variable
+  {N : Type uN}
+  {G : ObservedGame N ℝ}
+  {model : MeasurableHistoryModel G}
+  (terminalPayoff : TerminalPayoffExtension G model)
+
+/-- Under an explicit finite-horizon termination certificate, expected
+stopped utility equals the expectation of the measurable terminal-payoff
+extension at that coordinate. -/
+theorem expectedUtility_eq_integral_payoff_of_terminatesBy
+    [(state : G.base.State) → Decidable (G.base.isTerminal state)]
+    {presentation : G.MeasurableKernelPresentation model}
+    (profile : presentation.KernelBehavioralProfile)
+    (initialHistory : CompleteHistory G)
+    (horizon : ℕ)
+    (hintegrable :
+      (terminalPayoff.stoppedPathUtility horizon).IntegrableAt
+        profile initialHistory)
+    (hterminates :
+      profile.TerminatesBy initialHistory horizon)
+    (i : N) :
+    (terminalPayoff.stoppedPathUtility horizon).expectedUtility
+        profile initialHistory hintegrable i =
+      ∫ path,
+        terminalPayoff.payoff i (path horizon)
+        ∂profile.statePathMeasure initialHistory := by
+  unfold PathUtility.expectedUtility
+  apply integral_congr_ae
+  filter_upwards [hterminates] with path hterminal
+  change
+    terminalPayoff.stoppedUtility horizon i path =
+      terminalPayoff.payoff i (path horizon)
+  unfold stoppedUtility
+  rw [ite_eq_left hterminal]
+
+end TerminalPayoffExtension
+
 namespace BoundedTerminalPayoffExtension
 
 variable
@@ -821,6 +755,54 @@ variable
   {model : MeasurableHistoryModel G}
   (terminalPayoff :
     BoundedTerminalPayoffExtension G model)
+
+/-- For a bounded terminal-payoff extension and a fixed-horizon termination
+certificate, expected stopped utility is the terminal-payoff integral against
+the matching one-coordinate state law. -/
+theorem expectedUtility_eq_integral_stateCoordinate_of_terminatesBy
+    [(state : G.base.State) → Decidable (G.base.isTerminal state)]
+    {presentation : G.MeasurableKernelPresentation model}
+    (profile : presentation.KernelBehavioralProfile)
+    (initialHistory : CompleteHistory G)
+    (horizon : ℕ)
+    (hterminates :
+      profile.TerminatesBy initialHistory horizon)
+    (i : N) :
+    (terminalPayoff.stoppedBoundedPathUtility horizon).expectedUtility
+        profile initialHistory i =
+      ∫ history,
+        terminalPayoff.payoff i history
+        ∂profile.compiledPolicy.stateCoordinateMeasure
+          model.toArena_terminalSet_measurable
+          initialHistory horizon := by
+  unfold BoundedPathUtility.expectedUtility
+  change
+    (terminalPayoff.toTerminalPayoffExtension.stoppedPathUtility horizon).expectedUtility
+        profile initialHistory
+        ((terminalPayoff.stoppedBoundedPathUtility horizon).integrableAt
+          profile initialHistory)
+        i =
+      _
+  rw [
+    TerminalPayoffExtension.expectedUtility_eq_integral_payoff_of_terminatesBy
+      terminalPayoff.toTerminalPayoffExtension
+      profile initialHistory horizon
+      ((terminalPayoff.stoppedBoundedPathUtility horizon).integrableAt
+        profile initialHistory)
+      hterminates i]
+  change
+    (∫ path,
+      terminalPayoff.payoff i (path horizon)
+      ∂profile.statePathMeasure initialHistory) =
+      ∫ history,
+        terminalPayoff.payoff i history
+        ∂(profile.statePathMeasure initialHistory).map
+          (fun path => path horizon)
+  symm
+  exact
+    integral_map
+      (measurable_pi_apply horizon).aemeasurable
+      (terminalPayoff.payoff_measurable i).aestronglyMeasurable
 
 /-- Eventual terminal payoff, with explicit value zero on paths that do not
 eventually absorb at one terminal history. -/
@@ -837,6 +819,21 @@ noncomputable def eventualUtility
     else
       0
 
+/-- The payoff at any absorbing terminal time equals the eventual payoff.
+The two witnesses give the same history at the later of their two times. -/
+theorem eventualUtility_eq_of_absorbs (i : N) (path : ℕ → model.toArena.State) (hit : ℕ)
+    (terminal : G.base.isTerminal (path hit).1)
+    (absorbs : ∀ n, hit ≤ n → path n = path hit) :
+    terminalPayoff.eventualUtility i path = terminalPayoff.payoff i (path hit) := by
+  classical
+  have h : MeasurableKernelPresentation.KernelBehavioralProfile.EventuallyAbsorbsAtTerminal
+      (G := G) (model := model) path := ⟨hit, terminal, absorbs⟩
+  rw [eventualUtility, dite_eq_left h]
+  have hfind := Nat.find_spec h
+  exact congrArg (terminalPayoff.payoff i)
+    ((hfind.2 (max (Nat.find h) hit) (le_max_left _ _)).symm.trans
+      (absorbs _ (le_max_right _ _)))
+
 section StoppedConvergence
 
 /-- On an eventually terminal-absorbing path, fixed-horizon stopped utility
@@ -852,26 +849,14 @@ theorem stoppedUtility_eventuallyEq_eventualUtility
       terminalPayoff.toTerminalPayoffExtension.stoppedUtility
         horizon i path) =ᶠ[Filter.atTop]
       fun _ => terminalPayoff.eventualUtility i path := by
-  classical
-  -- Select the same classical least hit as `eventualUtility`; this choice is
-  -- confined to the convergence proof, not the bounded evaluator.
-  let (state : G.base.State) : Decidable (G.base.isTerminal state) :=
-    Classical.propDecidable _
-  let hit := Nat.find habsorbs
-  have hspec := Nat.find_spec habsorbs
+  obtain ⟨hit, terminal, absorbs⟩ := habsorbs
   refine Filter.eventually_atTop.2 ⟨hit, ?_⟩
   intro horizon hhorizon
-  have hstate :
-      path horizon = path hit :=
-    hspec.2 horizon hhorizon
-  have hterminal :
-      G.base.isTerminal (path horizon).1 := by
-    rw [hstate]
-    exact hspec.1
-  dsimp only [TerminalPayoffExtension.stoppedUtility, eventualUtility]
-  rw [ite_eq_left hterminal, dite_eq_left habsorbs]
-  dsimp only [hit] at hstate
-  exact congrArg (terminalPayoff.payoff i) hstate
+  have hstate := absorbs horizon hhorizon
+  have hterminal : G.base.isTerminal (path horizon).1 := hstate.symm ▸ terminal
+  dsimp only [TerminalPayoffExtension.stoppedUtility]
+  rw [terminalPayoff.eventualUtility_eq_of_absorbs i path hit terminal absorbs,
+    ite_eq_left hterminal, hstate]
 
 /-- Fixed-horizon stopped utility converges on every eventually
 terminal-absorbing path. -/

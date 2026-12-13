@@ -7,6 +7,7 @@ module
 import EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning
 import EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Equilibrium
 import EconCSLib.Examples.ExtensiveGame.MeasurableKernelFreshRestartClockBoundary
+import EconCSLib.Examples.ExtensiveGame.ObservedMeasurableKernelOutcomeBoundary
 import EconCSLib.Examples.ExtensiveGame.ObservedNonAtomicKernelBoundary
 
 /-!
@@ -43,7 +44,8 @@ attribute [local instance] stateMeasurableSingletonClass actionBundleMeasurableS
 
 private lemma off_path :
     policy.prefixMeasure terminalSet_measurable .root 0 {freshSecondPrefix} = 0 := by
-  erw [initial_law policy terminalSet_measurable Node.root, dirac_eq_zero_iff_notMem (measurableSet_singleton _)]
+  erw [initial_law policy terminalSet_measurable Node.root,
+    dirac_eq_zero_iff_notMem (measurableSet_singleton _)]
   intro h
   have heq := congrFun (Set.mem_singleton_iff.mp h) ⟨0, by simp⟩
   cases heq
@@ -136,6 +138,79 @@ example (h : a.FreshRestartDeviationRootedActionKernelCompatibleOn roots p) : On
 example (h : a.FreshRestartDeviationRootedActionKernelCompatible p) : OnRoots :=
   u.isNashOnFreshRestarts_iff_isNashOnContinuations_of_compatible a roots p (h.on roots).state
 
+variable (v : MeasurableHistoryModel.BoundedTerminalPayoffExtension G model)
+
+example (h : a.FreshRestartDeviationCompatibleAt r p)
+    (t : a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r) :
+    v.IsNashAtFreshRestart a r p t ↔ v.IsNashAtContinuation a r p (h.terminates_iff.mp t) :=
+  v.isNashAtFreshRestart_iff_of_compatible h t
+
+example (s : G.RootPresentation) (h : a.FreshRestartDeviationCompatibleOn s.IsRoot p)
+    (t : ∀ x, s.IsRoot x → a.EventuallyTerminatesUnderFreshRestartDeviationsAt p x) :
+    (u.IsNashOnFreshRestartPresentation a s p ↔ u.IsNashOnPresentation a s p) ∧
+    (v.IsNashOnFreshRestartPresentation a s p t ↔
+      v.IsNashOnPresentation a s p (fun x hx => (h x hx).terminates_iff.mp (t x hx))) :=
+  ⟨u.isNashOnFreshRestartPresentation_iff_isNashOnPresentation_of_compatible a s p h,
+    v.isNashOnFreshRestartPresentation_iff_of_compatible s h t⟩
+
+example (s : G.SubgameSystem) (h : a.FreshRestartDeviationCompatibleOn s.IsRoot p)
+    (t : ∀ x, s.IsRoot x → a.EventuallyTerminatesUnderFreshRestartDeviationsAt p x) :
+    (u.IsFreshRestartSubgamePerfectOn a s p ↔ u.IsSubgamePerfectOn a s p) ∧
+    (v.IsFreshRestartSubgamePerfectOn a s p t ↔
+      v.IsSubgamePerfectOn a s p (fun x hx => (h x hx).terminates_iff.mp (t x hx))) :=
+  ⟨u.isFreshRestartSubgamePerfectOn_iff_isSubgamePerfectOn_of_compatible a s p h,
+    v.isFreshRestartSubgamePerfectOn_iff_of_compatible s h t⟩
+
+example (s : G.CompleteSubgameSystem)
+    (h : a.FreshRestartDeviationCompatibleOn s.toSubgameSystem.IsRoot p)
+    (t : ∀ x, s.toSubgameSystem.IsRoot x →
+      a.EventuallyTerminatesUnderFreshRestartDeviationsAt p x) :
+    (u.IsFreshRestartStandardSubgamePerfect a s p ↔ u.IsStandardSubgamePerfect a s p) ∧
+    (v.IsFreshRestartStandardSubgamePerfect a s p t ↔
+      v.IsStandardSubgamePerfect a s p (fun x hx => (h x hx).terminates_iff.mp (t x hx))) :=
+  ⟨u.isFreshRestartStandardSubgamePerfect_iff_isStandardSubgamePerfect_of_compatible a s p h,
+    v.isFreshRestartStandardSubgamePerfect_iff_of_compatible s h t⟩
+
 end Deviations
+
+-- Both clocks admit the same profitable replacement in the one-step Boolean game.
+section Concrete
+
+open Examples.ObservedMeasurableKernelOutcomeBoundary
+
+example : ¬ evaluation.IsNashAtContinuation assembly rootHistory baselineProfile := by
+  have h : assembly.FreshRestartDeviationCompatibleAt rootHistory baselineProfile :=
+    assembly.freshRestartDeviationCompatibleAt_init baselineProfile
+  exact fun hn => baseline_not_nash
+    ((evaluation.isNashAt_iff_isNashAtContinuation_of_compatible _ _ _ h).mpr hn)
+
+end Concrete
+
+section SuppliedData
+
+open ExtensiveGame ObservedGame MeasurableKernelPresentation.KernelBehavioralProfile
+  MeasurableHistoryModel.BoundedPathUtility
+
+variable {N : Type*} {G : ObservedGame N ℝ} {model : G.MeasurableHistoryModel}
+  {presentation : G.MeasurableKernelPresentation model}
+  (profile : presentation.KernelBehavioralProfile) [laws : ConditionalContinuation profile]
+  (i r : CompleteHistory G)
+
+-- Each projection reduces to the caller's data, even when no integral can be computed.
+example : profile.canonicalContinuationPrefixMass i r = laws.prefixMass i r := rfl
+
+variable [StandardBorelSpace (ℕ → model.toArena.PathEvent)]
+  [Nonempty (ℕ → model.toArena.PathEvent)] (h : laws.prefixMass i r ≠ 0)
+
+example : profile.conditionalContinuationEventPathMeasure i r h = laws.eventLaw i r h := rfl
+
+example : profile.conditionalContinuationStatePathMeasure i r h = laws.stateLaw i r h := rfl
+
+example (u : MeasurableHistoryModel.BoundedPathUtility model)
+    [values : ConditionalEvaluation u profile] (player : N) :
+    u.conditionalContinuationExpectedUtility profile i r h player = values.value i r h player :=
+  rfl
+
+end SuppliedData
 
 end RestartClients

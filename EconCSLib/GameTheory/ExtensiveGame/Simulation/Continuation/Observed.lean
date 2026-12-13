@@ -17,34 +17,27 @@ recorded past action occurrence. A dependent base history is first encoded as
 its canonical joint event prefix. Mathlib's Ionescu--Tulcea trajectory then
 continues from that prefix at the history's absolute depth.
 
-This is deliberately not a conditioning API. No theorem here identifies a
-constructive continuation law at `root` with a regular conditional
-distribution of a law started at the empty history. Such an identification
-needs an explicit conditioning theorem and is especially delicate at
-histories of zero probability.
+Constructing this law does not require the prefix to have positive mass.
+For comparison with a regular conditional distribution at a positive atom,
+see the companion module `Continuation.ObservedConditioning`.
 
-The main definitions are:
+## Comparing the two clocks
 
-* `KernelBehavioralProfile.continuationStatePathMeasure`, the absolute-clock,
-  full-prefix continuation law;
-* `BoundedPathUtility.IsNashOnPresentation`, constructive Nash
-  optimality at every presentation-designated continuation root under that
-  absolute-prefix semantics;
-* `ProfileAssembly.EventuallyTerminatesUnderContinuationDeviationsAt`, the
-  termination certificate for baseline and unilateral continuation laws;
-* `KernelBehavioralProfile.freshRestartStatePathMeasure`, the law obtained by
-  starting the executor at a supplied complete history with event time reset
-  to zero;
-* `BoundedPathUtility.IsNashOnFreshRestarts`, constructive Nash optimality at
-  every root selected by a predicate under that semantics;
-* `BoundedPathUtility.IsNashOnDesignatedFreshRestarts`, the corresponding
-  all-designated-root predicate;
-* `ProfileAssembly.EventuallyTerminatesUnderFreshRestartDeviationsAt`, the
-  termination certificate needed to compare eventual terminal payoffs under
-  every constructive unilateral fresh-clock deviation;
+* `KernelBehavioralProfile.continuationStatePathMeasure` continues the full
+  prefix at its absolute time. `BoundedPathUtility.IsNashOnPresentation`
+  tests Nash optimality at every root selected by the root presentation.
+* `KernelBehavioralProfile.freshRestartStatePathMeasure` starts the executor
+  at the supplied history with event time zero.
+  `BoundedPathUtility.IsNashOnFreshRestarts` tests a predicate on roots.
+  `BoundedPathUtility.IsNashOnFreshRestartPresentation` uses the predicate
+  supplied by a root presentation.
+* `ProfileAssembly.EventuallyTerminatesUnderContinuationDeviationsAt` and
+  `ProfileAssembly.EventuallyTerminatesUnderFreshRestartDeviationsAt`
+  require almost-sure termination for both the baseline and all admitted
+  unilateral deviations under their respective clocks.
 * `BoundedTerminalPayoffExtension.IsNashAtFreshRestart` and
-  `.IsNashOnDesignatedFreshRestarts`, the corresponding almost-sure
-  terminal-payoff solution concepts.
+  `BoundedTerminalPayoffExtension.IsNashOnFreshRestartPresentation`
+  compare expected eventual terminal payoffs under those guarantees.
 
 The fresh-restart qualifier matters. Presentations may use time-dependent
 information spaces, abstract actions, realizations, and kernels. Restarting

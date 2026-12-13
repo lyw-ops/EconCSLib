@@ -1001,8 +1001,8 @@
         {
           "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelAlmostSureOutcomeBoundary.lean",
           "declaration": "Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary.historyModel",
-          "line": 562,
-          "end_line": 565,
+          "line": 561,
+          "end_line": 564,
           "sha256": "40cbee47269c8b15e14eb4bedfa7234626509b8d8ee1a604be40846ba4b5df68"
         }
       ]
@@ -1662,8 +1662,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Conditioning.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.conditionalTailKernel",
-          "line": 127,
-          "end_line": 142,
+          "line": 124,
+          "end_line": 139,
           "sha256": "9e4ee17b13e8d6c17ad5eeb17779e5ebe37ecae63b5e7806463d136173d60471"
         }
       ]
@@ -1688,8 +1688,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Conditioning.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.continuationTailKernel",
-          "line": 53,
-          "end_line": 65,
+          "line": 50,
+          "end_line": 62,
           "sha256": "36d47417f65170d1317f8b5b4c51288f8597360a98d6deadb06ad42c3a3d9095"
         }
       ]
@@ -1715,8 +1715,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility.continuationExpectedUtility",
-          "line": 399,
-          "end_line": 408,
+          "line": 392,
+          "end_line": 401,
           "sha256": "01348e9f25b76705a30dfd351025d1122b66dd95e40382a11881acd032d17ae1"
         }
       ]
@@ -1743,8 +1743,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.continuationExpectedEventualUtility",
-          "line": 854,
-          "end_line": 865,
+          "line": 847,
+          "end_line": 858,
           "sha256": "6a36c3aab14d6d71224785b2c33028d7db170db5d72dfadf0a5ac75915ed11d8"
         }
       ]
@@ -1768,8 +1768,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationEventPathMeasure",
-          "line": 234,
-          "end_line": 246,
+          "line": 227,
+          "end_line": 239,
           "sha256": "f453896e2f2bd420df99de50d52d7d74c723065c39d70f572f9c69df047407ee"
         }
       ]
@@ -1793,8 +1793,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.continuationStatePathMeasure",
-          "line": 248,
-          "end_line": 257,
+          "line": 241,
+          "end_line": 250,
           "sha256": "f6665f98a567106301b1f7fa90114aaa92713dfa7e795f0f27b0ce68bcc7b80d"
         }
       ]
@@ -1817,8 +1817,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Observed.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.freshRestartStatePathMeasure",
-          "line": 352,
-          "end_line": 362,
+          "line": 345,
+          "end_line": 355,
           "sha256": "e14020c7691b23e8a39572fce6627cc8934ed5de1d53013f83968b002b2e3887"
         }
       ]
@@ -1842,9 +1842,9 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Path.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.absolutePathMeasureFromPrefix",
-          "line": 47,
-          "end_line": 57,
-          "sha256": "f1b7ad84f500463ec52bb665096609a10b3259a56a0ba77eb41d8ffc55ae5814"
+          "line": 53,
+          "end_line": 59,
+          "sha256": "508a4ede9e92c6206e3fd2069e5e4ebc76bdbbeedebcf050d9841c75545e5c6e"
         }
       ]
     },
@@ -1867,9 +1867,9 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Path.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.tailEventPathMeasureFromPrefix",
-          "line": 103,
-          "end_line": 113,
-          "sha256": "3b812c50d24eff111e8e95943236c0adce94195b34dfdb1633b08776874e4398"
+          "line": 111,
+          "end_line": 117,
+          "sha256": "67194484735205bbcda929b8ecc5d43bff9a2f6b3052278395c40da0c44475fd"
         }
       ]
     },
@@ -1892,9 +1892,9 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/Path.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.tailStatePathMeasureFromPrefix",
-          "line": 241,
-          "end_line": 250,
-          "sha256": "317903b9c7605c7591dd4a9e94f9521b9b0b01321df4eee8323c33a01b100b72"
+          "line": 229,
+          "end_line": 234,
+          "sha256": "e5e4c50d5a20a1f12e7d486bfad5505c5e503f2766feaaf4ef88294241c288fd"
         }
       ]
     },
@@ -1940,8 +1940,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Equilibrium/Outcome.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.eventualUtility",
-          "line": 825,
-          "end_line": 838,
+          "line": 807,
+          "end_line": 820,
           "sha256": "6b6d74bf5967528ef218f3709f8d34d2c45b2104e21edd5e2867042ab453b280"
         }
       ]
@@ -1968,8 +1968,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Equilibrium/Outcome.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedTerminalPayoffExtension.expectedEventualUtility",
-          "line": 982,
-          "end_line": 993,
+          "line": 967,
+          "end_line": 978,
           "sha256": "efe253184ece267e22750c51708fa26b4548b4df7c5e72a1043d59e92e9071ac"
         }
       ]
@@ -2019,8 +2019,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Equilibrium/Outcome.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.unfinishedMass",
-          "line": 698,
-          "end_line": 706,
+          "line": 593,
+          "end_line": 601,
           "sha256": "c2cce8252a5b78942f7a145038b05be732451ba2374dbd6a175aaba4f1f907b0"
         }
       ]
@@ -2790,8 +2790,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Observed.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.freshRestartEventPathMeasure",
-          "line": 45,
-          "end_line": 52,
+          "line": 42,
+          "end_line": 49,
           "sha256": "cfc01e39f0f757d91a0b1c96656431a0dbf1b9c4c023e10ec59c4ec7e5f25060"
         }
       ]
@@ -2815,8 +2815,8 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Observed.lean",
           "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.normalizedContinuationEventPathMeasure",
-          "line": 54,
-          "end_line": 61,
+          "line": 51,
+          "end_line": 58,
           "sha256": "6c06195f94b7927ca02f433a80f5a478ce482fb3e3288dfe489c2219d96a2e0f"
         }
       ]
@@ -2840,9 +2840,9 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Trajectory.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.absoluteFinitePrefixMeasureFromPrefix",
-          "line": 172,
-          "end_line": 182,
-          "sha256": "82d8a663f6bdb661d0029faf0fbeea31a2cda5e8b5766287bb2c395f78bb1eab"
+          "line": 160,
+          "end_line": 166,
+          "sha256": "0bfed81411180e646e65cc1f1625b908a8ec8994219acd4f1c571507b88bd3ef"
         }
       ]
     },
@@ -2865,9 +2865,9 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Trajectory.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.freshRestartFinitePrefixMeasure",
-          "line": 196,
-          "end_line": 210,
-          "sha256": "6bbd5b0570f5805f1ff695186f1f88f73a9dda6485b32fc53183d0f0212d242d"
+          "line": 176,
+          "end_line": 186,
+          "sha256": "51631d72a3a9de21855a237066ddbfba40b908611d92971d2fdef36fc2ee532e"
         }
       ]
     },
@@ -2890,9 +2890,9 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Trajectory.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.splicedFreshAbsolutePathMeasure",
-          "line": 60,
-          "end_line": 71,
-          "sha256": "c7baa6211a9f49c49d84c7a931a6a6c23cdde552d44c291086fe8adf5ed73b7e"
+          "line": 68,
+          "end_line": 75,
+          "sha256": "5e5ebfe7955d289aba2c676ff54eff9b4e891bf2eb8d27759d035c96ff967111"
         }
       ]
     },
@@ -2915,9 +2915,9 @@
         {
           "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Restart/Trajectory.lean",
           "declaration": "MeasurableKernelArena.EventHistoryActionPolicy.splicedFreshFinitePrefixMeasure",
-          "line": 184,
-          "end_line": 194,
-          "sha256": "4b4a95b5c3965b5967a77bb9082bea38510df7013eb12d6555911e30896f5942"
+          "line": 168,
+          "end_line": 174,
+          "sha256": "10834dc43467a1638beda250e3b129f4e5b651f47e57e88658ceaca6e7577efd"
         }
       ]
     }
@@ -3122,6 +3122,7 @@
     "EconCSLib.Math.Probability.FiniteMarkovChain",
     "EconCSLib.Math.Probability.FiniteMarkovChain.Semantics",
     "EconCSLib.Math.Probability.JointPrefixes",
+    "EconCSLib.Math.Probability.KernelInvariant",
     "EconCSLib.Math.Probability.PMF.ToMeasure",
     "EconCSLib.Math.Probability.RationalIntervalUnion",
     "EconCSLib.Math.Probability.RationalIntervalUnion.Volume"
@@ -3497,19 +3498,19 @@
     {
       "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
       "declaration": "ExtensiveGame.ObservedGame.MeasurableKernelPresentation.KernelBehavioralProfile.ConditionalContinuation",
-      "requirements": "Supply exact prefix masses and conditional event and state laws at positive atoms. The laws must agree with conditional distribution and state projection.",
+      "requirements": "The projections only read supplied fields. Supply exact prefix masses and conditional event and state laws at positive atoms. The laws must agree with conditional distribution and state projection.",
       "evidence": {
         "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/ObservedConditioning.lean",
-        "sha256": "a40438064310be6d478f2d77f29ed8cbe026161c177da7d42051498ecb614150"
+        "sha256": "7612b35f803ed578466d61d90c00b6fbf65502cb99f020b9243c481b42541499"
       }
     },
     {
       "module": "EconCSLib.GameTheory.ExtensiveGame.Simulation.Continuation.ObservedConditioning",
       "declaration": "ExtensiveGame.ObservedGame.MeasurableHistoryModel.BoundedPathUtility.ConditionalEvaluation",
-      "requirements": "Supply the integral for each positive prefix and player, with an equality certificate under the supplied state law.",
+      "requirements": "The projection reads a supplied real value. Supply the integral for each positive prefix and player, with an equality certificate under the supplied state law.",
       "evidence": {
         "path": "EconCSLib/GameTheory/ExtensiveGame/Simulation/Continuation/ObservedConditioning.lean",
-        "sha256": "a40438064310be6d478f2d77f29ed8cbe026161c177da7d42051498ecb614150"
+        "sha256": "7612b35f803ed578466d61d90c00b6fbf65502cb99f020b9243c481b42541499"
       }
     }
   ],
@@ -3714,7 +3715,7 @@
       "checks": "Under the given finite marginals survival has mass two to the minus n, giving almost-sure absorption without any finite bound.",
       "evidence": {
         "path": "EconCSLib/Examples/ExtensiveGame/ObservedMeasurableKernelAlmostSureOutcomeBoundary.lean",
-        "sha256": "165aa7f9538cf95471b39f4e31289db42e0d1be7e7c00deb172fdbd7f45f6410"
+        "sha256": "85910a44bb895c00d7ad82896a2225b39ada4ca0974d7a5d62a69389b1aeb864"
       }
     },
     {
@@ -3732,10 +3733,10 @@
       }
     },
     {
-      "checks": "The off-path executor has mass one, normalization fails at zero, and clock incompatibility has a joint finite witness. All fourteen Nash certificate routes are clients.",
+      "checks": "The off-path executor has mass one, normalization fails at zero, and clock incompatibility has a joint finite witness. Clients check all fourteen Nash certificate routes, a profitable deviation, both SPE transfers and field reduction of supplied conditional data.",
       "evidence": {
         "path": "tests/RestartClients.lean",
-        "sha256": "0cbc15f93d898b41686cdf0f40722943148551caa9beceba738318187346fe1d"
+        "sha256": "fd2d1e3a26aa7093afc17cbb138756513717fc8972ee7ace74846cab8c76607b"
       }
     }
   ]

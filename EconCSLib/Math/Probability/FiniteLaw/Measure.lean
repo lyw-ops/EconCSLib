@@ -40,9 +40,17 @@ namespace FiniteLaw
 
 universe uα uβ
 
-local notation "μ[" atoms "]" =>
+namespace MeasureNotation
+
+/-- Interpret a finite list of weighted atoms as the sum of their scaled Dirac measures.
+The scoped notation expands to the fold without adding a measure-valued definition. -/
+scoped notation "μ[" atoms "]" =>
   List.foldr (fun (atom : _ × ℚ≥0) rest =>
     ((Prod.snd atom : ℚ≥0) : ENNReal) • Measure.dirac (Prod.fst atom) + rest) 0 atoms
+
+end MeasureNotation
+
+open scoped MeasureNotation
 
 section Basic
 

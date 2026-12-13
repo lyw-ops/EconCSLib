@@ -32,16 +32,14 @@ does not manufacture a general infinite path measure from finite data.
 
 ## Main results
 
-* `AnalyticRepresentation` — the two local weighted-Dirac representation
-  certificates;
-* `compiledPolicy_analyticallyRealizedBy` — exact raw-policy correspondence;
-* `measure_finitePrefixLawFrom_eq_partialTraj` — exact finite path marginals;
-* `ObservedGame.KernelBehavioralProfile.effective_compiledPolicy_analyticallyRealizedBy`
-  — specialization to the existing high-level profile over the discrete
-  complete-history compatibility model;
+* `AnalyticRepresentation` supplies the two local weighted-Dirac certificates.
+* `compiledPolicy_analyticallyRealizedBy` identifies the raw policies.
+* `measure_finitePrefixLawFrom_eq_partialTraj` gives exact finite path marginals.
+* In `MeasurableKernelPresentation.KernelBehavioralProfile`,
+  `effective_compiledPolicy_analyticallyRealizedBy` specializes the result to
+  the discrete complete-history compatibility model.
 * `effective_measure_finitePrefixLawFrom_map_states_eq_statePathMeasure_map_frestrictLe`
-  — exact complete finite state-prefix marginals of the original high-level
-  state-path law.
+  gives the finite state-prefix marginals of the original state-path law.
 -/
 
 @[expose] public section
@@ -50,10 +48,7 @@ open MeasureTheory ProbabilityTheory
 
 section Representation
 
-local notation "μ[" atoms "]" =>
-  List.foldr (fun (atom : _ × ℚ≥0) rest =>
-    ((Prod.snd atom : ℚ≥0) : ENNReal) •
-      Measure.dirac (Prod.fst atom) + rest) 0 atoms
+open scoped FiniteLaw.MeasureNotation
 
 local macro "μᵇ[" arena:term "|" atoms:term "]" : term =>
   `(List.foldr (fun (atom : _ × ℚ≥0) rest =>

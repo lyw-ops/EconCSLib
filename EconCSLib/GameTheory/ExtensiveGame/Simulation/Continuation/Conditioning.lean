@@ -45,10 +45,7 @@ variable {A : MeasurableKernelArena}
 
 namespace EventHistoryActionPolicy
 
-local notation "μ[" atoms "]" =>
-  List.foldr (fun (atom : _ × ℚ≥0) rest =>
-    ((Prod.snd atom : ℚ≥0) : ENNReal) •
-      Measure.dirac (Prod.fst atom) + rest) 0 atoms
+open scoped FiniteLaw.MeasureNotation
 
 /-- Kernel assigning to each complete prefix through `start` its constructive
 absolute-clock shifted future event-path law. -/

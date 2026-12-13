@@ -38,11 +38,10 @@ namespace Examples.ObservedMeasurableKernelAlmostSureOutcomeBoundary
 open ExtensiveGame
 open MeasurableKernelArena
 
+open scoped FiniteLaw.MeasureNotation
+
 local macro "finiteLawMeasure(" law:term ")" : term =>
-  `(($law).atoms.foldr
-      (fun atom rest =>
-        (atom.2 : ENNReal) • Measure.dirac atom.1 + rest)
-      0)
+  `(μ[($law).atoms])
 
 local macro "finiteLawMeasureTop(" law:term ")" : term =>
   `(($law).atoms.foldr

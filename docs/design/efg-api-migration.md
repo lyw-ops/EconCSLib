@@ -384,7 +384,9 @@ The following imports are relative to
   space. The constructed continuation has mass one there.
 - `Continuation.ObservedConditioning` projects supplied conditional laws
   and expectations only with a nonzero prefix mass witness. The two
-  existence proofs choose no global instances. `Continuation.FiniteConditioning`
+  existence proofs choose no global instances. The guards on these projections
+  check that they only read caller-supplied data. They give no numerical
+  conditioning or integration algorithm. `Continuation.FiniteConditioning`
   interprets a finite posterior by integrating over all retained prefixes.
 - `Restart.Certificates` characterizes spliced trajectory equality by
   equality of all **joint** prefix laws. Checking individual coordinates
@@ -394,7 +396,11 @@ The following imports are relative to
   under state-law equality. Nash transfer also requires compatibility for
   every admitted unilateral deviation. A selected family of roots gives
   the corresponding restricted comparison. Standard SPE uses a complete
-  system of lawful roots. See [the client tests](../../tests/RestartClients.lean).
+  system of lawful roots. With the same compatibility hypotheses,
+  `FreshRestartDeviationCompatibleAt.terminates_iff` transports almost-sure
+  absorption for the entire deviation family. The eventual-payoff theorems
+  take one fresh termination certificate and construct the continuation
+  certificate. See [the client tests](../../tests/RestartClients.lean).
 - `Equilibrium.Outcome` distinguishes a finite stopping bound from almost-sure
   terminal absorption. A bounded payoff converges along absorbing paths.
   Dominated convergence yields convergence of expectations under the
@@ -405,7 +411,18 @@ The following imports are relative to
   and integrability remain explicit. The executable part computes finite
   rational quantities. It does not construct the full path measure.
 
+`ProfileAssembly.ForProfileAndDeviations` lifts each certificate to the
+baseline and all admitted unilateral changes. Its monotonicity lemma
+transports the whole family along a pointwise implication. For an unbounded
+payoff `IsNashAmongIntegrableDeviations` omits nonintegrable deviations,
+including those with infinite positive expectation.
+
 ### Updating earlier restart clients
+
+Use `open scoped FiniteLaw.MeasureNotation` for weighted sums of Dirac
+measures. The general kernel lemma `Measure.comp_eq_of_map_eq_self_of_forall`
+is available from `EconCSLib.Math.Probability.KernelInvariant`. The original
+policy-level theorem delegates to it and keeps its parameter order.
 
 The joint-prefix uniqueness theorem keeps its name in `Kernel.StatePath`.
 The effective normalized-tail theorem in `Restart.Observed` is now

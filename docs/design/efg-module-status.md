@@ -160,7 +160,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Assembly` | Internal | Baseline-and-deviation compatibility assembly |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Certificates` | Internal | Raw step/action/path restart certificates |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Core` | Internal | Root-event normalization and finite splicing |
-| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Equilibrium` | Internal | Canonical restart/continuation equilibrium transfer |
+| `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Equilibrium` | Internal | Transfer of bounded and eventual-payoff equilibria under deviation-complete state-law compatibility |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Factorization` | Internal | Statistic and information-rebase certificate constructors |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.FiniteExecution` | Internal | Semantic compatibility for fresh-clock, absolute-clock, and spliced executable restart prefixes at every horizon |
 | `EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Observed` | Internal | Observed-profile restart compatibility and effective-profile finite marginals for continuation event/state, fresh-restart state, and normalized continuation event laws |
@@ -206,6 +206,7 @@ semantics for existing clients. Experimental entries require explicit imports.
 | `EconCSLib.Math.Probability.FiniteMarkovChain` | Internal | Exact finite absorbing-chain execution, full-domain absorption checking, and rational Bellman solving with explicit failure |
 | `EconCSLib.Math.Probability.FiniteMarkovChain.Semantics` | Internal | Analytic correctness of the exact chain checker and solver via the original first-hit law, reward integral, and duration integral |
 | `EconCSLib.Math.Probability.JointPrefixes` | Internal | Probability laws on sequences determined by joint finite prefixes |
+| `EconCSLib.Math.Probability.KernelInvariant` | Internal | Kernel composition under an invariant input measure |
 | `EconCSLib.Math.Probability.PMF.ToMeasure` | Internal | PMF/Giry bridge for analytic consumers |
 | `EconCSLib.Math.Probability.RationalIntervalUnion` | Internal | Pure exact inclusion-exclusion evaluator for finite rational interval-union descriptions |
 | `EconCSLib.Math.Probability.RationalIntervalUnion.Volume` | Internal | Set and unit-interval volume semantics of the rational event evaluator, including probability bounds |

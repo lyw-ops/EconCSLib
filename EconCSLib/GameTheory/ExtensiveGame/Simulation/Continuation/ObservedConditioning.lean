@@ -26,6 +26,11 @@ utilities agree exactly with constructive absolute-prefix continuation.
 The conditional data projections require an explicit nonzero-mass witness;
 there is no conditional-law value at a null history. `Nonempty` theorems
 establish analytic existence without installing runtime instances.
+
+The four accessors below reduce to fields of supplied data. Protecting them
+from a `noncomputable` dependency checks this direction of data flow. It gives
+no algorithm for conditioning a measure, computing an integral or obtaining
+an instance from its existence proof.
 -/
 
 @[expose] public section

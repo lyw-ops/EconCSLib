@@ -98,6 +98,7 @@ class EFGGovernanceTest(unittest.TestCase):
             "Simulation.Kernel.Arena", "Simulation.Presentation.Kernel.ProfileAssembly",
         )} | {
             "EconCSLib.Math.Probability.JointPrefixes",
+            "EconCSLib.Math.Probability.KernelInvariant",
             "EconCSLib.Math.Probability.PMF.ToMeasure",
         }
         self.register.write_text("".join(

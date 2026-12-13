@@ -33,6 +33,22 @@ variable
   {model : MeasurableHistoryModel G}
   {presentation : G.MeasurableKernelPresentation model}
 
+/-- Require one profile predicate both before and after every admitted unilateral change. -/
+def ForProfileAndDeviations (assembly : presentation.ProfileAssembly)
+    (profile : assembly.PlayerKernelProfile) (P : presentation.KernelBehavioralProfile → Prop) :
+    Prop :=
+  P (assembly.toKernelBehavioralProfile profile) ∧
+    ∀ (who : N) (strategy : assembly.PlayerStrategy who),
+      P (assembly.toKernelBehavioralProfile
+        (PlayerKernelProfile.deviate (assembly := assembly) profile who strategy))
+
+/-- Lift a pointwise certificate implication to the entire deviation family. -/
+theorem ForProfileAndDeviations.mono {assembly : presentation.ProfileAssembly}
+    {profile : assembly.PlayerKernelProfile} {P Q : presentation.KernelBehavioralProfile → Prop}
+    (h : assembly.ForProfileAndDeviations profile P) (imp : ∀ p, P p → Q p) :
+    assembly.ForProfileAndDeviations profile Q :=
+  ⟨imp _ h.1, fun i s => imp _ (h.2 i s)⟩
+
 /-- Compatibility at one root for the baseline profile and every certified
 unilateral deviation compared by the Nash predicates. -/
 def FreshRestartDeviationCompatibleAt
@@ -40,16 +56,8 @@ def FreshRestartDeviationCompatibleAt
     (root : CompleteHistory G)
     (profile : assembly.PlayerKernelProfile) :
     Prop :=
-  KernelBehavioralProfile.IsFreshRestartStateCompatibleAt
-        (assembly.toKernelBehavioralProfile profile) root ∧
-    ∀ (who : N)
-      (strategy : assembly.PlayerStrategy who),
-      KernelBehavioralProfile.IsFreshRestartStateCompatibleAt
-          (assembly.toKernelBehavioralProfile
-            (PlayerKernelProfile.deviate
-              (assembly := assembly)
-              profile who strategy))
-          root
+  assembly.ForProfileAndDeviations profile fun p =>
+    p.IsFreshRestartStateCompatibleAt root
 
 /-- Compatibility at every root selected by `roots`, including all admitted
 unilateral deviations at each root. -/
@@ -69,16 +77,8 @@ def FreshRestartDeviationStepKernelCompatibleAt
     (root : CompleteHistory G)
     (profile : assembly.PlayerKernelProfile) :
     Prop :=
-  KernelBehavioralProfile.IsFreshRestartStepKernelCompatibleAt
-      (assembly.toKernelBehavioralProfile profile) root ∧
-    ∀ (who : N)
-      (strategy : assembly.PlayerStrategy who),
-      KernelBehavioralProfile.IsFreshRestartStepKernelCompatibleAt
-        (assembly.toKernelBehavioralProfile
-          (PlayerKernelProfile.deviate
-            (assembly := assembly)
-            profile who strategy))
-        root
+  assembly.ForProfileAndDeviations profile fun p =>
+    p.IsFreshRestartStepKernelCompatibleAt root
 
 /-- Generated-law almost-everywhere one-step kernel compatibility at every
 selected root, for both the baseline and every admitted deviation. -/
@@ -98,16 +98,8 @@ def FreshRestartDeviationPointwiseStepKernelCompatibleAt
     (root : CompleteHistory G)
     (profile : assembly.PlayerKernelProfile) :
     Prop :=
-  KernelBehavioralProfile.IsFreshRestartPointwiseStepKernelCompatibleAt
-      (assembly.toKernelBehavioralProfile profile) root ∧
-    ∀ (who : N)
-      (strategy : assembly.PlayerStrategy who),
-      KernelBehavioralProfile.IsFreshRestartPointwiseStepKernelCompatibleAt
-        (assembly.toKernelBehavioralProfile
-          (PlayerKernelProfile.deviate
-            (assembly := assembly)
-            profile who strategy))
-        root
+  assembly.ForProfileAndDeviations profile fun p =>
+    p.IsFreshRestartPointwiseStepKernelCompatibleAt root
 
 /-- Pointwise one-step kernel compatibility at every selected root, for the
 baseline and every admitted deviation. -/
@@ -127,16 +119,8 @@ def FreshRestartDeviationRootedStepKernelCompatibleAt
     (root : CompleteHistory G)
     (profile : assembly.PlayerKernelProfile) :
     Prop :=
-  KernelBehavioralProfile.IsFreshRestartRootedStepKernelCompatibleAt
-      (assembly.toKernelBehavioralProfile profile) root ∧
-    ∀ (who : N)
-      (strategy : assembly.PlayerStrategy who),
-      KernelBehavioralProfile.IsFreshRestartRootedStepKernelCompatibleAt
-        (assembly.toKernelBehavioralProfile
-          (PlayerKernelProfile.deviate
-            (assembly := assembly)
-            profile who strategy))
-        root
+  assembly.ForProfileAndDeviations profile fun p =>
+    p.IsFreshRestartRootedStepKernelCompatibleAt root
 
 /-- Canonically rooted pointwise one-step compatibility at every selected
 root for the baseline and every admitted deviation. -/
@@ -156,16 +140,8 @@ def FreshRestartDeviationRootedPathStepKernelCompatibleAt
     (root : CompleteHistory G)
     (profile : assembly.PlayerKernelProfile) :
     Prop :=
-  KernelBehavioralProfile.IsFreshRestartRootedPathStepKernelCompatibleAt
-      (assembly.toKernelBehavioralProfile profile) root ∧
-    ∀ (who : N)
-      (strategy : assembly.PlayerStrategy who),
-      KernelBehavioralProfile.IsFreshRestartRootedPathStepKernelCompatibleAt
-        (assembly.toKernelBehavioralProfile
-          (PlayerKernelProfile.deviate
-            (assembly := assembly)
-            profile who strategy))
-        root
+  assembly.ForProfileAndDeviations profile fun p =>
+    p.IsFreshRestartRootedPathStepKernelCompatibleAt root
 
 /-- Primitive canonically rooted next-event compatibility at every selected
 root for the baseline and every admitted deviation. -/
@@ -185,16 +161,8 @@ def FreshRestartDeviationRootedActionKernelCompatibleAt
     (root : CompleteHistory G)
     (profile : assembly.PlayerKernelProfile) :
     Prop :=
-  KernelBehavioralProfile.IsFreshRestartRootedActionKernelCompatibleAt
-      (assembly.toKernelBehavioralProfile profile) root ∧
-    ∀ (who : N)
-      (strategy : assembly.PlayerStrategy who),
-      KernelBehavioralProfile.IsFreshRestartRootedActionKernelCompatibleAt
-        (assembly.toKernelBehavioralProfile
-          (PlayerKernelProfile.deviate
-            (assembly := assembly)
-            profile who strategy))
-        root
+  assembly.ForProfileAndDeviations profile fun p =>
+    p.IsFreshRestartRootedActionKernelCompatibleAt root
 
 /-- Rooted behavioral action-kernel rebasing at every selected root for the
 baseline and every admitted deviation. -/
@@ -213,15 +181,8 @@ def FreshRestartDeviationRootedActionKernelCompatible
     (assembly : presentation.ProfileAssembly)
     (profile : assembly.PlayerKernelProfile) :
     Prop :=
-  KernelBehavioralProfile.IsFreshRestartRootedActionKernelCompatible
-      (assembly.toKernelBehavioralProfile profile) ∧
-    ∀ (who : N)
-      (strategy : assembly.PlayerStrategy who),
-      KernelBehavioralProfile.IsFreshRestartRootedActionKernelCompatible
-        (assembly.toKernelBehavioralProfile
-          (PlayerKernelProfile.deviate
-            (assembly := assembly)
-            profile who strategy))
+  assembly.ForProfileAndDeviations profile fun p =>
+    p.IsFreshRestartRootedActionKernelCompatible
 
 /-- Distributional local step compatibility at one root for the baseline and
 every certified unilateral deviation. -/
@@ -230,16 +191,8 @@ def FreshRestartDeviationPartialStepCompatibleAt
     (root : CompleteHistory G)
     (profile : assembly.PlayerKernelProfile) :
     Prop :=
-  KernelBehavioralProfile.IsFreshRestartPartialStepCompatibleAt
-      (assembly.toKernelBehavioralProfile profile) root ∧
-    ∀ (who : N)
-      (strategy : assembly.PlayerStrategy who),
-      KernelBehavioralProfile.IsFreshRestartPartialStepCompatibleAt
-        (assembly.toKernelBehavioralProfile
-          (PlayerKernelProfile.deviate
-            (assembly := assembly)
-            profile who strategy))
-        root
+  assembly.ForProfileAndDeviations profile fun p =>
+    p.IsFreshRestartPartialStepCompatibleAt root
 
 /-- Distributional local step compatibility at every root selected by
 `roots`, for both the baseline and all admitted deviations. -/
@@ -252,27 +205,24 @@ def FreshRestartDeviationPartialStepCompatibleOn
     assembly.FreshRestartDeviationPartialStepCompatibleAt
       root profile
 
+section Certificates
+
+variable {assembly : presentation.ProfileAssembly} {root : CompleteHistory G}
+  {roots : CompleteHistory G → Prop} {profile : assembly.PlayerKernelProfile}
+
 /-- Pointwise deviation-complete one-step compatibility implies the
 generated-law almost-everywhere condition. -/
 theorem FreshRestartDeviationPointwiseStepKernelCompatibleAt.stepKernel
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPointwiseStepKernelCompatibleAt
         root profile) :
     assembly.FreshRestartDeviationStepKernelCompatibleAt
       root profile :=
-  ⟨hcompatible.1.stepKernel,
-    fun who strategy =>
-      (hcompatible.2 who strategy).stepKernel⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.stepKernel
 
 /-- Selected-root pointwise compatibility implies selected-root
 generated-law almost-everywhere compatibility. -/
 theorem FreshRestartDeviationPointwiseStepKernelCompatibleOn.stepKernel
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPointwiseStepKernelCompatibleOn
         roots profile) :
@@ -284,24 +234,16 @@ theorem FreshRestartDeviationPointwiseStepKernelCompatibleOn.stepKernel
 /-- Global pointwise deviation-complete compatibility implies the weaker
 canonical-rooted condition. -/
 theorem FreshRestartDeviationPointwiseStepKernelCompatibleAt.rootedStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPointwiseStepKernelCompatibleAt
         root profile) :
     assembly.FreshRestartDeviationRootedStepKernelCompatibleAt
       root profile :=
-  ⟨hcompatible.1.rootedStep,
-    fun who strategy =>
-      (hcompatible.2 who strategy).rootedStep⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.rootedStep
 
 /-- Selected-root global pointwise compatibility implies selected-root
 canonical-rooted compatibility. -/
 theorem FreshRestartDeviationPointwiseStepKernelCompatibleOn.rootedStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPointwiseStepKernelCompatibleOn
         roots profile) :
@@ -321,9 +263,7 @@ theorem FreshRestartDeviationRootedActionKernelCompatible.at
     (root : CompleteHistory G) :
     assembly.FreshRestartDeviationRootedActionKernelCompatibleAt
       root profile :=
-  ⟨hcompatible.1.at root,
-    fun who strategy =>
-      (hcompatible.2 who strategy).at root⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.at root
 
 /-- A deviation-complete root-uniform behavioral certificate supplies the
 selected-root certificate for any root predicate. -/
@@ -342,24 +282,16 @@ theorem FreshRestartDeviationRootedActionKernelCompatible.on
 /-- Rooted behavioral action-kernel rebasing for the baseline and all
 admitted deviations implies primitive rooted next-event compatibility. -/
 theorem FreshRestartDeviationRootedActionKernelCompatibleAt.rootedPathStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedActionKernelCompatibleAt
         root profile) :
     assembly.FreshRestartDeviationRootedPathStepKernelCompatibleAt
       root profile :=
-  ⟨hcompatible.1.rootedPathStep,
-    fun who strategy =>
-      (hcompatible.2 who strategy).rootedPathStep⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.rootedPathStep
 
 /-- Selected-root behavioral action-kernel rebasing implies selected-root
 primitive next-event compatibility. -/
 theorem FreshRestartDeviationRootedActionKernelCompatibleOn.rootedPathStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedActionKernelCompatibleOn
         roots profile) :
@@ -371,24 +303,16 @@ theorem FreshRestartDeviationRootedActionKernelCompatibleOn.rootedPathStep
 /-- Primitive rooted next-event compatibility for the baseline and all
 admitted deviations implies rooted one-step compatibility. -/
 theorem FreshRestartDeviationRootedPathStepKernelCompatibleAt.rootedStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedPathStepKernelCompatibleAt
         root profile) :
     assembly.FreshRestartDeviationRootedStepKernelCompatibleAt
       root profile :=
-  ⟨hcompatible.1.rootedStep,
-    fun who strategy =>
-      (hcompatible.2 who strategy).rootedStep⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.rootedStep
 
 /-- Selected-root primitive rooted next-event compatibility implies
 selected-root rooted one-step compatibility. -/
 theorem FreshRestartDeviationRootedPathStepKernelCompatibleOn.rootedStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedPathStepKernelCompatibleOn
         roots profile) :
@@ -400,24 +324,16 @@ theorem FreshRestartDeviationRootedPathStepKernelCompatibleOn.rootedStep
 /-- Primitive rooted next-event compatibility for the baseline and all
 deviations recovers rooted behavioral action-kernel rebasing. -/
 theorem FreshRestartDeviationRootedPathStepKernelCompatibleAt.rootedAction
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedPathStepKernelCompatibleAt
         root profile) :
     assembly.FreshRestartDeviationRootedActionKernelCompatibleAt
       root profile :=
-  ⟨hcompatible.1.rootedAction,
-    fun who strategy =>
-      (hcompatible.2 who strategy).rootedAction⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.rootedAction
 
 /-- Selected-root primitive next-event compatibility recovers selected-root
 behavioral action-kernel rebasing. -/
 theorem FreshRestartDeviationRootedPathStepKernelCompatibleOn.rootedAction
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedPathStepKernelCompatibleOn
         roots profile) :
@@ -429,9 +345,6 @@ theorem FreshRestartDeviationRootedPathStepKernelCompatibleOn.rootedAction
 /-- Deviation-complete rooted behavioral action-kernel rebasing implies
 rooted one-step compatibility. -/
 theorem FreshRestartDeviationRootedActionKernelCompatibleAt.rootedStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedActionKernelCompatibleAt
         root profile) :
@@ -442,9 +355,6 @@ theorem FreshRestartDeviationRootedActionKernelCompatibleAt.rootedStep
 /-- Selected-root behavioral action-kernel rebasing implies selected-root
 rooted one-step compatibility. -/
 theorem FreshRestartDeviationRootedActionKernelCompatibleOn.rootedStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedActionKernelCompatibleOn
         roots profile) :
@@ -455,24 +365,16 @@ theorem FreshRestartDeviationRootedActionKernelCompatibleOn.rootedStep
 /-- Rooted one-step compatibility for the baseline and all deviations
 recovers primitive rooted next-event compatibility. -/
 theorem FreshRestartDeviationRootedStepKernelCompatibleAt.rootedPathStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedStepKernelCompatibleAt
         root profile) :
     assembly.FreshRestartDeviationRootedPathStepKernelCompatibleAt
       root profile :=
-  ⟨hcompatible.1.rootedPathStep,
-    fun who strategy =>
-      (hcompatible.2 who strategy).rootedPathStep⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.rootedPathStep
 
 /-- Selected-root rooted one-step compatibility recovers selected-root
 primitive rooted next-event compatibility. -/
 theorem FreshRestartDeviationRootedStepKernelCompatibleOn.rootedPathStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedStepKernelCompatibleOn
         roots profile) :
@@ -524,24 +426,16 @@ theorem freshRestartDeviationRootedActionKernelCompatibleAt_iff_rootedStep
 /-- Generated-law almost-everywhere deviation-complete one-step
 compatibility implies the distributional recurrence. -/
 theorem FreshRestartDeviationStepKernelCompatibleAt.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationStepKernelCompatibleAt
         root profile) :
     assembly.FreshRestartDeviationPartialStepCompatibleAt
       root profile :=
-  ⟨hcompatible.1.partialStep,
-    fun who strategy =>
-      (hcompatible.2 who strategy).partialStep⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.partialStep
 
 /-- Selected-root generated-law almost-everywhere compatibility implies the
 selected-root distributional recurrence. -/
 theorem FreshRestartDeviationStepKernelCompatibleOn.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationStepKernelCompatibleOn
         roots profile) :
@@ -553,24 +447,16 @@ theorem FreshRestartDeviationStepKernelCompatibleOn.partialStep
 /-- Canonically rooted deviation-complete one-step compatibility implies the
 distributional recurrence. -/
 theorem FreshRestartDeviationRootedStepKernelCompatibleAt.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedStepKernelCompatibleAt
         root profile) :
     assembly.FreshRestartDeviationPartialStepCompatibleAt
       root profile :=
-  ⟨hcompatible.1.partialStep,
-    fun who strategy =>
-      (hcompatible.2 who strategy).partialStep⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.partialStep
 
 /-- Selected-root canonical-rooted compatibility implies the selected-root
 distributional recurrence. -/
 theorem FreshRestartDeviationRootedStepKernelCompatibleOn.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedStepKernelCompatibleOn
         roots profile) :
@@ -582,9 +468,6 @@ theorem FreshRestartDeviationRootedStepKernelCompatibleOn.partialStep
 /-- Primitive rooted next-event compatibility for the baseline and every
 deviation implies the distributional recurrence. -/
 theorem FreshRestartDeviationRootedPathStepKernelCompatibleAt.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedPathStepKernelCompatibleAt
         root profile) :
@@ -595,9 +478,6 @@ theorem FreshRestartDeviationRootedPathStepKernelCompatibleAt.partialStep
 /-- Selected-root primitive rooted next-event compatibility implies the
 selected-root distributional recurrence. -/
 theorem FreshRestartDeviationRootedPathStepKernelCompatibleOn.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedPathStepKernelCompatibleOn
         roots profile) :
@@ -608,9 +488,6 @@ theorem FreshRestartDeviationRootedPathStepKernelCompatibleOn.partialStep
 /-- Rooted behavioral action-kernel rebasing for the baseline and every
 deviation implies the distributional recurrence. -/
 theorem FreshRestartDeviationRootedActionKernelCompatibleAt.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedActionKernelCompatibleAt
         root profile) :
@@ -621,9 +498,6 @@ theorem FreshRestartDeviationRootedActionKernelCompatibleAt.partialStep
 /-- Selected-root behavioral action-kernel rebasing implies the
 selected-root distributional recurrence. -/
 theorem FreshRestartDeviationRootedActionKernelCompatibleOn.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedActionKernelCompatibleOn
         roots profile) :
@@ -634,9 +508,6 @@ theorem FreshRestartDeviationRootedActionKernelCompatibleOn.partialStep
 /-- Pointwise deviation-complete one-step compatibility implies the
 distributional recurrence. -/
 theorem FreshRestartDeviationPointwiseStepKernelCompatibleAt.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPointwiseStepKernelCompatibleAt
         root profile) :
@@ -647,9 +518,6 @@ theorem FreshRestartDeviationPointwiseStepKernelCompatibleAt.partialStep
 /-- Selected-root pointwise compatibility implies the selected-root
 distributional recurrence. -/
 theorem FreshRestartDeviationPointwiseStepKernelCompatibleOn.partialStep
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPointwiseStepKernelCompatibleOn
         roots profile) :
@@ -660,24 +528,16 @@ theorem FreshRestartDeviationPointwiseStepKernelCompatibleOn.partialStep
 /-- Deviation-complete local step compatibility implies the semantic
 state-law compatibility used by the equilibrium transfer theorems. -/
 theorem FreshRestartDeviationPartialStepCompatibleAt.state
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPartialStepCompatibleAt
         root profile) :
     assembly.FreshRestartDeviationCompatibleAt
       root profile :=
-  ⟨hcompatible.1.state,
-    fun who strategy =>
-      (hcompatible.2 who strategy).state⟩
+  ForProfileAndDeviations.mono hcompatible fun _ h => h.state
 
 /-- Rootwise local step compatibility implies rootwise semantic state-law
 compatibility for the baseline and all deviations. -/
 theorem FreshRestartDeviationPartialStepCompatibleOn.state
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPartialStepCompatibleOn
         roots profile) :
@@ -689,9 +549,6 @@ theorem FreshRestartDeviationPartialStepCompatibleOn.state
 /-- Generated-law almost-everywhere deviation-complete one-step
 compatibility implies semantic state-law compatibility. -/
 theorem FreshRestartDeviationStepKernelCompatibleAt.state
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationStepKernelCompatibleAt
         root profile) :
@@ -702,9 +559,6 @@ theorem FreshRestartDeviationStepKernelCompatibleAt.state
 /-- Selected-root generated-law almost-everywhere compatibility implies
 selected-root semantic state-law compatibility. -/
 theorem FreshRestartDeviationStepKernelCompatibleOn.state
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationStepKernelCompatibleOn
         roots profile) :
@@ -715,9 +569,6 @@ theorem FreshRestartDeviationStepKernelCompatibleOn.state
 /-- Canonically rooted deviation-complete one-step compatibility implies
 semantic state-law compatibility. -/
 theorem FreshRestartDeviationRootedStepKernelCompatibleAt.state
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedStepKernelCompatibleAt
         root profile) :
@@ -728,9 +579,6 @@ theorem FreshRestartDeviationRootedStepKernelCompatibleAt.state
 /-- Selected-root canonical-rooted compatibility implies selected-root
 semantic state-law compatibility. -/
 theorem FreshRestartDeviationRootedStepKernelCompatibleOn.state
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedStepKernelCompatibleOn
         roots profile) :
@@ -741,9 +589,6 @@ theorem FreshRestartDeviationRootedStepKernelCompatibleOn.state
 /-- Primitive rooted next-event compatibility for the baseline and every
 deviation implies semantic state-law compatibility. -/
 theorem FreshRestartDeviationRootedPathStepKernelCompatibleAt.state
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedPathStepKernelCompatibleAt
         root profile) :
@@ -754,9 +599,6 @@ theorem FreshRestartDeviationRootedPathStepKernelCompatibleAt.state
 /-- Selected-root primitive rooted next-event compatibility implies
 selected-root semantic state-law compatibility. -/
 theorem FreshRestartDeviationRootedPathStepKernelCompatibleOn.state
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedPathStepKernelCompatibleOn
         roots profile) :
@@ -767,9 +609,6 @@ theorem FreshRestartDeviationRootedPathStepKernelCompatibleOn.state
 /-- Rooted behavioral action-kernel rebasing for the baseline and every
 deviation implies semantic state-law compatibility. -/
 theorem FreshRestartDeviationRootedActionKernelCompatibleAt.state
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedActionKernelCompatibleAt
         root profile) :
@@ -780,9 +619,6 @@ theorem FreshRestartDeviationRootedActionKernelCompatibleAt.state
 /-- Selected-root behavioral action-kernel rebasing implies selected-root
 semantic state-law compatibility. -/
 theorem FreshRestartDeviationRootedActionKernelCompatibleOn.state
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationRootedActionKernelCompatibleOn
         roots profile) :
@@ -793,9 +629,6 @@ theorem FreshRestartDeviationRootedActionKernelCompatibleOn.state
 /-- Pointwise deviation-complete one-step compatibility implies semantic
 state-law compatibility. -/
 theorem FreshRestartDeviationPointwiseStepKernelCompatibleAt.state
-    {assembly : presentation.ProfileAssembly}
-    {root : CompleteHistory G}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPointwiseStepKernelCompatibleAt
         root profile) :
@@ -806,15 +639,14 @@ theorem FreshRestartDeviationPointwiseStepKernelCompatibleAt.state
 /-- Selected-root pointwise compatibility implies selected-root semantic
 state-law compatibility. -/
 theorem FreshRestartDeviationPointwiseStepKernelCompatibleOn.state
-    {assembly : presentation.ProfileAssembly}
-    {roots : CompleteHistory G → Prop}
-    {profile : assembly.PlayerKernelProfile}
     (hcompatible :
       assembly.FreshRestartDeviationPointwiseStepKernelCompatibleOn
         roots profile) :
     assembly.FreshRestartDeviationCompatibleOn
       roots profile :=
   hcompatible.stepKernel.state
+
+end Certificates
 
 end MeasurableKernelPresentation.ProfileAssembly
 

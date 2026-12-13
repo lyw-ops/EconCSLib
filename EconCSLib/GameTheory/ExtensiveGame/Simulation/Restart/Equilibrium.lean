@@ -10,13 +10,12 @@ public import EconCSLib.GameTheory.ExtensiveGame.Simulation.Restart.Assembly
 /-!
 # Restart.Equilibrium — fresh-restart equilibrium transfer
 
-This implementation module contains the single maintained semantic proof
-route from state-law compatibility to expected-utility equality and
-deviation-complete designated-continuation Nash equivalence, with explicit
-subgame-perfection-on and complete standard-SPE specializations.
-Convert the local certificate to state-law compatibility with
-`.state` before applying the transfer. The client tests exercise each
-certificate at both a single root and a selected family of roots.
+Compatible state laws preserve bounded path utilities. Nash comparisons
+use the law for the baseline and for every admitted unilateral deviation.
+The same hypotheses transfer almost-sure terminal absorption, and hence
+Nash comparisons for expected eventual terminal payoffs. Both comparisons
+extend to root presentations, lawful subgame systems and standard SPE on
+a complete system. Convert a local certificate with `.state` first.
 -/
 
 @[expose] public section
@@ -180,5 +179,120 @@ theorem isFreshRestartStandardSubgamePerfect_iff_isStandardSubgamePerfect_of_com
     assembly system.toSubgameSystem profile hcompatible
 
 end MeasurableHistoryModel.BoundedPathUtility
+
+namespace MeasurableKernelPresentation
+
+variable {model : MeasurableHistoryModel G} {presentation : G.MeasurableKernelPresentation model}
+
+namespace KernelBehavioralProfile
+
+/-- Equal state laws give the same almost-sure absorption event. -/
+theorem IsFreshRestartStateCompatibleAt.terminates_iff
+    {profile : presentation.KernelBehavioralProfile} {root : CompleteHistory G}
+    (h : profile.IsFreshRestartStateCompatibleAt root) :
+    profile.TerminatesAlmostSurely root ↔ profile.TerminatesInContinuationAlmostSurely root := by
+  unfold IsFreshRestartStateCompatibleAt freshRestartStatePathMeasure at h
+  unfold TerminatesAlmostSurely TerminatesInContinuationAlmostSurely
+  rw [h]
+
+end KernelBehavioralProfile
+
+namespace ProfileAssembly
+
+variable {assembly : presentation.ProfileAssembly} {profile : assembly.PlayerKernelProfile}
+
+/-- Transfer the termination certificates for the baseline and every admitted deviation. -/
+theorem FreshRestartDeviationCompatibleAt.terminates_iff {root : CompleteHistory G}
+    (h : assembly.FreshRestartDeviationCompatibleAt root profile) :
+    assembly.EventuallyTerminatesUnderFreshRestartDeviationsAt profile root ↔
+      assembly.EventuallyTerminatesUnderContinuationDeviationsAt profile root :=
+  ⟨fun t => ⟨h.1.terminates_iff.mp t.profile_terminates,
+    fun i s => (h.2 i s).terminates_iff.mp (t.deviation_terminates i s)⟩,
+   fun t => ⟨h.1.terminates_iff.mpr t.profile_terminates,
+    fun i s => (h.2 i s).terminates_iff.mpr (t.deviation_terminates i s)⟩⟩
+
+/-- At the initial history both executors use the original law, even after a deviation. -/
+theorem freshRestartDeviationCompatibleAt_init (a : presentation.ProfileAssembly)
+    (p : a.PlayerKernelProfile) :
+    a.FreshRestartDeviationCompatibleAt (Arena.HistoryFrom.nil G.base.toArena G.base.init) p :=
+  ⟨(KernelBehavioralProfile.continuationStatePathMeasure_init _).symm,
+    fun _ _ => (KernelBehavioralProfile.continuationStatePathMeasure_init _).symm⟩
+
+end ProfileAssembly
+end MeasurableKernelPresentation
+
+namespace MeasurableHistoryModel.BoundedTerminalPayoffExtension
+
+variable {model : MeasurableHistoryModel G} {presentation : G.MeasurableKernelPresentation model}
+  (u : MeasurableHistoryModel.BoundedTerminalPayoffExtension G model)
+
+/-- On compatible laws any two certificates give the same eventual expected payoff. -/
+theorem expectedEventualUtility_eq_of_compatible
+    {p : presentation.KernelBehavioralProfile} {r : CompleteHistory G}
+    (h : p.IsFreshRestartStateCompatibleAt r)
+    (tf : p.TerminatesAlmostSurely r) (tc : p.TerminatesInContinuationAlmostSurely r) (i : N) :
+    u.expectedEventualUtility p r tf i = u.continuationExpectedEventualUtility p r tc i := by
+  unfold MeasurableKernelPresentation.KernelBehavioralProfile.IsFreshRestartStateCompatibleAt
+    MeasurableKernelPresentation.KernelBehavioralProfile.freshRestartStatePathMeasure at h
+  unfold expectedEventualUtility continuationExpectedEventualUtility
+  rw [h]
+
+variable {a : presentation.ProfileAssembly} {p : a.PlayerKernelProfile}
+
+/-- Nash equivalence for eventual terminal payoffs at a single history. The fresh
+certificate suffices because compatible state laws transport almost-sure absorption. -/
+theorem isNashAtFreshRestart_iff_of_compatible {r : CompleteHistory G}
+    (h : a.FreshRestartDeviationCompatibleAt r p)
+    (t : a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r) :
+    u.IsNashAtFreshRestart a r p t ↔ u.IsNashAtContinuation a r p (h.terminates_iff.mp t) := by
+  apply forall_congr'
+  intro who
+  apply forall_congr'
+  intro strategy
+  exact iff_of_eq <| congrArg₂ (· ≤ ·)
+    (u.expectedEventualUtility_eq_of_compatible (h.2 who strategy) _ _ who)
+    (u.expectedEventualUtility_eq_of_compatible h.1 _ _ who)
+
+section OnRoots
+
+variable {roots : CompleteHistory G → Prop}
+  (h : a.FreshRestartDeviationCompatibleOn roots p)
+  (t : ∀ r, roots r → a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r)
+
+private theorem nash_on_iff :
+    (∀ r, ∀ hr : roots r, u.IsNashAtFreshRestart a r p (t r hr)) ↔
+      ∀ r, ∀ hr : roots r,
+        u.IsNashAtContinuation a r p ((h r hr).terminates_iff.mp (t r hr)) :=
+  forall_congr' fun r => forall_congr' fun hr =>
+    u.isNashAtFreshRestart_iff_of_compatible (h r hr) (t r hr)
+
+end OnRoots
+
+/-- Compare eventual terminal payoffs at the roots of a specified presentation. -/
+theorem isNashOnFreshRestartPresentation_iff_of_compatible (roots : G.RootPresentation)
+    (h : a.FreshRestartDeviationCompatibleOn roots.IsRoot p)
+    (t : ∀ r, roots.IsRoot r → a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r) :
+    u.IsNashOnFreshRestartPresentation a roots p t ↔
+      u.IsNashOnPresentation a roots p (fun r hr => (h r hr).terminates_iff.mp (t r hr)) :=
+  u.nash_on_iff h t
+
+/-- Transfer eventual-payoff subgame perfection on a lawful, possibly restricted system. -/
+theorem isFreshRestartSubgamePerfectOn_iff_of_compatible (s : G.SubgameSystem)
+    (h : a.FreshRestartDeviationCompatibleOn s.IsRoot p)
+    (t : ∀ r, s.IsRoot r → a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r) :
+    u.IsFreshRestartSubgamePerfectOn a s p t ↔
+      u.IsSubgamePerfectOn a s p (fun r hr => (h r hr).terminates_iff.mp (t r hr)) :=
+  u.nash_on_iff h t
+
+/-- Standard SPE for eventual terminal payoffs requires a complete system of lawful roots. -/
+theorem isFreshRestartStandardSubgamePerfect_iff_of_compatible (s : G.CompleteSubgameSystem)
+    (h : a.FreshRestartDeviationCompatibleOn s.toSubgameSystem.IsRoot p)
+    (t : ∀ r, s.toSubgameSystem.IsRoot r →
+      a.EventuallyTerminatesUnderFreshRestartDeviationsAt p r) :
+    u.IsFreshRestartStandardSubgamePerfect a s p t ↔
+      u.IsStandardSubgamePerfect a s p (fun r hr => (h r hr).terminates_iff.mp (t r hr)) :=
+  u.isFreshRestartSubgamePerfectOn_iff_of_compatible s.toSubgameSystem h t
+
+end MeasurableHistoryModel.BoundedTerminalPayoffExtension
 
 end ExtensiveGame.ObservedGame

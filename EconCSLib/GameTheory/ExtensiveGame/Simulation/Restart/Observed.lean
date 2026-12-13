@@ -33,10 +33,7 @@ variable {G : ObservedGame N ℝ}
 
 namespace MeasurableKernelPresentation.KernelBehavioralProfile
 
-local notation "μ[" atoms "]" =>
-  List.foldr (fun (atom : _ × ℚ≥0) rest =>
-    ((Prod.snd atom : ℚ≥0) : ENNReal) •
-      Measure.dirac (Prod.fst atom) + rest) 0 atoms
+open scoped FiniteLaw.MeasureNotation
 
 variable
   {model : MeasurableHistoryModel G}
@@ -843,7 +840,7 @@ theorem isFreshRestartStateCompatibleAt_iff_finitePrefix
           (profile.continuationStatePathMeasure root).map
             (frestrictLe horizon) := by
   unfold IsFreshRestartStateCompatibleAt
-  let :
+  have :
       IsProbabilityMeasure
         (profile.freshRestartStatePathMeasure root) := by
     unfold freshRestartStatePathMeasure
